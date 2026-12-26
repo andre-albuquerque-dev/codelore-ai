@@ -144,3 +144,7 @@ npm run check        # formato, tipos e testes
 ```
 
 O código está em `src/` (leitura, contratos, agentes, laboratório e exportação), `portal/` (a interface) e `assistant/` (agentes e habilidades copiados para a pasta da documentação). O modelo de dados que todos compartilham é o [`src/model.ts`](src/model.ts).
+
+## Licença
+
+[MIT](LICENSE).

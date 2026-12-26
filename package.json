@@ -2,6 +2,7 @@
   "name": "codelore",
   "version": "2.0.0-alpha.0",
   "description": "Documentação viva para ecossistemas de muitos repositórios: fatos extraídos do código, texto escrito e conferido por agentes de IA, um portal só.",
+  "license": "MIT",
   "type": "module",
   "private": true,
   "bin": {
