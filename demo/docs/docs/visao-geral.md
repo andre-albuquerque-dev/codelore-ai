@@ -8,13 +8,15 @@ audience:
   - qa
   - manager
 author: agent
-written: a3ded52cfa7c
+written: 6b62c318a917
 review:
   runtime: assistente
-  rounds: 0
+  rounds: 1
   claims:
     supported: 16
     partial: 0
+read:
+  09f35936b435: 2026-03-02-identidade-visual.md
 basis:
   aurora-shell/route//: acfe3ea0ee82
   aurora-shell/route//produto/:id: 41410559721d
@@ -60,7 +62,7 @@ Quem vem de um sistema em um repositório só costuma se surpreender com três c
 
 - Uma parte pode derrubar a tela toda. Com o carrinho fora do ar, a página inteira fica em branco. [Simular](recipe:down%3Amodule%3Acart)
 - Nem toda falha tem o mesmo tamanho. Com o catálogo fora do ar, a tela perde só uma parte e avisa: "O catálogo está indisponível no momento. Tente novamente em alguns minutos". [Simular](recipe:down%3Amodule%3Acatalog)
-- As partes também dependem de avisos entre si. Se o `aurora-cart` não recebe o aviso `cart:add`, a tela para em "Carrinho 0", sem nenhuma mensagem de erro. [Simular](recipe:missing%3Acart%3Aadd)
+- As partes também dependem de avisos entre si. Se o `aurora-cart` não recebe o aviso `cart:add`, um número fica errado, sem nenhum aviso: mostra 0 em vez de 1. [Simular](recipe:missing%3Acart%3Aadd)
 
 ## Por onde começar
 

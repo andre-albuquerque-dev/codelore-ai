@@ -12,7 +12,7 @@ import { addressOf } from '../links.ts';
 import { useRoute, withQuery } from '../location.ts';
 import { formatRoute, type Query } from '../route.ts';
 import { CONTRACT_TEXT } from '../../../src/pages/blocks.ts';
-import { place } from '../report.ts';
+import { whereIs } from '../../../src/text.ts';
 import { LineMark } from './marks.tsx';
 
 /** What the drawer can show. Only one at a time, so opening one closes the other. */
@@ -57,7 +57,7 @@ export function Cite({ id, number }: { id: string; number?: number }) {
       open="fato"
       id={id}
       className={number ? 'cite cite-number' : 'cite'}
-      label={`Ver a prova${number ? ` ${number}` : ''} em ${proof ? place(proof) : fact.repo}`}
+      label={`Ver a prova${number ? ` ${number}` : ''} em ${proof ? whereIs(proof) : fact.repo}`}
     >
       {number ?? (
         <svg viewBox="0 0 12 12" aria-hidden="true">

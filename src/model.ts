@@ -14,6 +14,21 @@ export interface Evidence {
   quote: string;
   /** Of all the lines, when the quote shows only the first ones. */
   hash?: string;
+  /** In a document or a meeting, where the text is as people say it: `Planning, 12/12/2026, aos 0:52`. */
+  place?: string;
+}
+
+/** A document or a meeting that someone sent, kept as text in `acervo/`. */
+export interface Material {
+  file: string;
+  kind: 'document' | 'meeting';
+  title: string;
+  /** `2026-12-31` */
+  date?: string;
+  /** Where people read it: the whole document, or the page about the meeting. */
+  page: string;
+  /** Nobody said yet which pages it is for. */
+  unsorted?: true;
 }
 
 /** `null`: the code does not show it. Never told to anyone as a yes or as a no. */
@@ -279,7 +294,8 @@ export interface Observation {
 export type LabResult = Omit<Observation, 'verdict'> & { verdict: Observation['verdict'] | 'not-reached' };
 
 /** `library`: documents people already had, inside the repositories or loose on someone's machine. */
-export type Section = 'start' | 'features' | 'architecture' | 'repos' | 'tests' | 'operation' | 'library';
+export type Section =
+  'start' | 'features' | 'architecture' | 'repos' | 'tests' | 'operation' | 'meetings' | 'library';
 export type Audience = 'dev' | 'qa' | 'manager';
 
 export interface Page {
@@ -303,6 +319,10 @@ export interface Page {
   review?: Review;
   /** Who confirmed the page, with the code as it was on that day. */
   approval?: { by: string; at: string };
+  /** What people sent and this page already took into account: a mark of each excerpt and the file it is in. */
+  read?: Record<string, string>;
+  /** Files of `acervo/` that arrived after the page was written and say something about it. */
+  waiting?: string[];
   /** Original file, for pages of the library section. */
   source?: { repo?: string; file: string };
 }
@@ -310,6 +330,9 @@ export interface Page {
 /** A conclusion a page repeats is part of its basis too. It has no address in the code, so its text is the value. */
 export const ANALYSIS = 'analise/';
 export const isConclusion = (id: string) => id.startsWith(ANALYSIS);
+
+/** Stands in the place of the repository in a citation: `acervo/source/planning.md#L10`. */
+export const ACERVO = 'acervo';
 
 /** Proof that the text was checked, shown next to the page. A page with an unsupported claim is never saved. */
 export interface Review {
@@ -375,6 +398,8 @@ export interface Atlas {
   recipes: Recipe[];
   questions: OpenQuestion[];
   glossary: Term[];
+  /** What people sent, in `acervo/`. */
+  material: Material[];
   pages: Page[];
   exam?: Exam;
 }

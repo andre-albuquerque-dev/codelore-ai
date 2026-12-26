@@ -1,9 +1,10 @@
 import type { Evidence, Fact, FactKind } from '../../../src/model.ts';
-import { repos, titleOf } from '../data.ts';
-import { place, sourceLink } from '../report.ts';
-import { Scroll } from './parts.tsx';
+import { materials, repos, titleOf } from '../data.ts';
+import { whereIs } from '../../../src/text.ts';
+import { sourceLink } from '../report.ts';
+import { pageLink, Scroll } from './parts.tsx';
 
-export const FACT_TEXT: Record<FactKind, string> = {
+const FACT_TEXT: Record<FactKind, string> = {
   command: 'Comando',
   runtime: 'Versão exigida',
   dependency: 'Dependência',
@@ -32,6 +33,11 @@ export const FACT_TEXT: Record<FactKind, string> = {
   source: 'Trecho do código',
 };
 
+export function kindOf({ kind, evidence: [proof] }: Fact): string {
+  if (!proof?.place) return FACT_TEXT[kind];
+  return materials.get(proof.file)?.kind === 'meeting' ? 'O que foi dito' : 'Trecho do documento';
+}
+
 /** The literal lines behind a statement, and the way to them in the repository. */
 export function Proof({ fact, limit = Infinity }: { fact: Fact; limit?: number }) {
   return (
@@ -44,8 +50,9 @@ export function Proof({ fact, limit = Infinity }: { fact: Fact; limit?: number }
 }
 
 function Quote({ repo, proof }: { repo: string; proof: Evidence }) {
+  if (proof.place) return <Said proof={proof} />;
   const link = sourceLink(repos.get(repo), proof);
-  const where = <code>{place(proof)}</code>;
+  const where = <code>{whereIs(proof)}</code>;
   return (
     <figure className="quote">
       <figcaption>
@@ -55,7 +62,7 @@ function Quote({ repo, proof }: { repo: string; proof: Evidence }) {
             href={link}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Abrir ${place(proof)} no repositório`}
+            aria-label={`Abrir ${whereIs(proof)} no repositório`}
           >
             {where}
           </a>
@@ -63,7 +70,7 @@ function Quote({ repo, proof }: { repo: string; proof: Evidence }) {
           where
         )}
       </figcaption>
-      <Scroll as="pre" label={`Linhas de ${place(proof)}`}>
+      <Scroll as="pre" label={`Linhas de ${whereIs(proof)}`}>
         <code>
           {proof.quote.split('\n').map((line, i) => (
             <span key={i} data-line={proof.line + i}>
@@ -73,6 +80,17 @@ function Quote({ repo, proof }: { repo: string; proof: Evidence }) {
           ))}
         </code>
       </Scroll>
+    </figure>
+  );
+}
+
+/** Words of people, and not code: they flow with the width, and the number of the line says nothing. */
+function Said({ proof }: { proof: Evidence }) {
+  const from = materials.get(proof.file);
+  return (
+    <figure className="quote">
+      <figcaption>{from ? <a href={pageLink(from.page)}>{proof.place}</a> : proof.place}</figcaption>
+      <blockquote>{proof.quote.trim()}</blockquote>
     </figure>
   );
 }

@@ -3,7 +3,8 @@ import { parseArgs } from 'node:util';
 import { once } from 'node:events';
 import { basename, relative, resolve } from 'node:path';
 import { isConclusion, type Atlas, type LabResult, type Page } from './model.ts';
-import { count } from './text.ts';
+import type { Step } from './agents/team.ts';
+import { count, listed, nameOf } from './text.ts';
 import { createWorkspace, UserError, Workspace } from './workspace.ts';
 
 // On Windows, a `git.exe` or `claude.exe` inside the current folder would run in the place of the real one.
@@ -17,6 +18,8 @@ Começar
   init [pastas...]         cria a pasta da documentação. Aceita repositórios ou uma pasta cheia deles
   scan                     lê os repositórios e mostra o que encontrou (sem IA e sem rede)
   build                    gera o portal em um único arquivo HTML
+  add [arquivos...]        traz documentos soltos e reuniões: transcrição do Teams, Word, PDF, PowerPoint,
+                           Excel, página do Confluence ou uma pasta com tudo isso
 
 Escrever
   write [página...]        a equipe de IA escreve e confere as páginas que faltam ou ficaram para trás
@@ -85,64 +88,81 @@ const commands: Record<string, () => Promise<void> | void> = {
     for (const finding of findings) console.log(`  ${label[finding.severity].padEnd(6)} ${finding.title}`);
   },
 
+  async add() {
+    const workspace = open();
+    const { addFiles } = await import('./intake/add.ts');
+    const added = await addFiles(workspace, args);
+    if (!added.length)
+      throw new UserError(
+        'Diga quais arquivos ou pastas: codelore add "C:\\caminho\\Planning.vtt". Eles também podem ser colocados em acervo/ antes de rodar codelore add.',
+      );
+    for (const { from, file, note, people } of added) {
+      console.log(file ? `acervo/${file}\n  ${note}` : `${from}: não li: ${note}.`);
+      if (people.length) console.log(`  ${people.join('\n  ')}`);
+    }
+    const files = added.filter(({ file }) => file).length;
+    if (files !== added.length) process.exitCode = 1;
+    if (files)
+      console.log(
+        `\nLeia ${files === 1 ? 'o texto' : 'os textos'} antes de seguir, e apague o que não deve sair daqui: "codelore write" envia para a IA. O nome de quem só foi citado continua no texto. Documentos aparecem inteiros no portal. De reuniões, só os trechos que as páginas citam.\n\nPróximo passo: codelore write`,
+      );
+  },
+
   async write() {
     const workspace = open();
-    const atlas = await scan(workspace);
-    const { planPages } = await import('./pages/plan.ts');
-    const { advance, runTeam } = await import('./agents/team.ts');
+    const { workLeft } = await import('./agents/work.ts');
+    const { isTask, runTeam } = await import('./agents/team.ts');
     const { createRuntime } = await import('./agents/runtime.ts');
-    const state = (id: string) => atlas.pages.find((page) => page.id === id)!;
-    const chosen = planPages(atlas).filter(
-      ({ page }) =>
-        page.id !== 'glossario' &&
-        (!args.length || args.some((arg) => page.id.includes(arg) || page.section === arg)),
-    );
-    if (!chosen.length)
-      throw new UserError(
-        `Nenhuma página tem "${args.join(' ')}" no nome. Páginas: ${planPages(atlas)
-          .map(({ page }) => page.id)
-          .join(', ')}`,
-      );
-    // Without a filter, only what is missing or outdated. A page a person edited is never rewritten.
-    const pages = chosen.filter(
-      ({ page }) =>
-        state(page.id).author !== 'human' &&
-        (args.length > 0 || state(page.id).author === 'template' || state(page.id).status === 'stale'),
-    );
-    for (const { page } of chosen)
-      if (state(page.id).author === 'human' && state(page.id).status === 'stale')
-        console.log(
-          `${page.id}: o código mudou, mas uma pessoa editou esta página. Revise em docs/${page.id}.md`,
-        );
-    if (!pages.length) return console.log('Nenhuma página para escrever.');
-
-    const show = (step: ReturnType<typeof advance>) => {
+    const runtime = createRuntime(workspace.config.ai);
+    const label = { write: 'escrever', fix: 'corrigir', review: 'conferir', sort: 'dar destino' };
+    const show = (step: Step) => {
       if (step.do === 'saved')
         return console.log(
           `${step.page}: salva em docs/${step.page}.md, com ${count(step.saved.review!.claims.supported, 'afirmação provada', 'afirmações provadas')}`,
+        );
+      if (step.do === 'sorted')
+        return console.log(
+          `${step.page}: ${count(step.documents, 'documento', 'documentos')} com destino. Corrija ali o que não estiver certo.`,
         );
       if (step.do === 'stopped')
         return console.log(
           `${step.page}: parada, precisa de uma pessoa\n${step.problems.map((p) => `  - ${p}`).join('\n')}`,
         );
-      console.log(`${step.page}: ${{ write: 'escrever', fix: 'corrigir', review: 'conferir' }[step.do]}`);
+      console.log(`${step.page}: ${label[step.do]}`);
       for (const problem of step.problems) console.log(`  - ${problem}`);
       if (runtime) return;
       console.log(`  agente: ${step.agent}${step.skill ? `, habilidade ${step.skill}` : ''}`);
       console.log(`  ler: ${step.read.map(short).join(' ')}\n  salvar em: ${short(step.answer)}`);
     };
-    const runtime = createRuntime(workspace.config.ai);
-    if (runtime) {
-      console.log(
-        `${count(pages.length, 'página', 'páginas')} para escrever com ${runtime.name}. As ordens levam trechos de código para esse modelo.\n`,
-      );
-      await runTeam(workspace, atlas, pages, runtime, show);
-    } else {
-      for (const planned of pages) show(advance(workspace, atlas, planned, 'assistente'));
-      console.log(
-        '\nPeça ao seu assistente de IA para seguir a habilidade "documentar" ou configure ai.runtime no codelore.yml.',
-      );
+
+    // What a meeting agreed on reaches the other pages only after its own page is ready, so it goes in turns.
+    const done = new Set<string>();
+    for (;;) {
+      const atlas = await scan(workspace);
+      const work = workLeft(workspace, atlas, {
+        only: args,
+        done,
+        runtime: runtime?.name ?? 'assistente',
+      });
+      if (!done.size) tellOwners(atlas);
+      if (!work.length) break;
+      for (const { about } of work) done.add(about);
+      const jobs = work.map(({ next }) => next);
+      if (runtime) {
+        console.log(
+          `${count(jobs.length, 'tarefa', 'tarefas')} para ${runtime.name}. As ordens levam trechos do código, das reuniões e dos documentos para esse modelo.\n`,
+        );
+        await runTeam(workspace, jobs, runtime, show);
+        continue;
+      }
+      const steps = jobs.map((next) => next());
+      steps.forEach(show);
+      if (steps.some(isTask))
+        return console.log(
+          '\nPeça ao seu assistente de IA para seguir a habilidade "documentar" ou configure ai.runtime no codelore.yml.',
+        );
     }
+    if (!done.size) console.log('Nenhuma página para escrever.');
   },
 
   async exam() {
@@ -212,6 +232,7 @@ const commands: Record<string, () => Promise<void> | void> = {
         kept.map(([, line]) => line),
       ),
       approval: { by: values.by, at: new Date().toISOString().slice(0, 10) },
+      read: Object.fromEntries((workspace.excerpts.get(page.id) ?? []).map(({ mark, file }) => [mark, file])),
     });
     console.log(`${page.title}: aprovada por ${values.by}.`);
   },
@@ -355,6 +376,19 @@ async function signedIn() {
   process.stdin.pause();
 }
 
+/** The pages people wrote are theirs. They are told what changed, and decide what to do. */
+function tellOwners({ pages, material }: Atlas) {
+  for (const { id, author, section, status, waiting = [] } of pages) {
+    if (author !== 'human' || section === 'library' || (args.length && !args.some((arg) => id.includes(arg))))
+      continue;
+    const news = material.filter(({ file }) => waiting.includes(file)).map(nameOf);
+    if (status !== 'stale' && !news.length) continue;
+    console.log(
+      `docs/${id}.md: uma pessoa editou esta página, então não mexo nela.${status === 'stale' ? ' O código mudou.' : ''}${news.length ? ` Chegou material sobre ela: ${listed(news)}.` : ''} Depois de revisar: codelore approve ${id} --by "Nome"`,
+    );
+  }
+}
+
 function open(): Workspace {
   return new Workspace(values.folder);
 }
@@ -381,6 +415,11 @@ async function scan(workspace: Workspace): Promise<Atlas> {
     console.error(`[${++read}/${total}] ${id}${version}${note ? `: ${note}` : ''}`);
   });
   workspace.write(workspace.cache('atlas.json'), JSON.stringify(atlas));
+  const waiting = await workspace.readAcervo();
+  if (waiting.length)
+    console.error(
+      `Em acervo/, falta trazer ${count(waiting.length, 'arquivo', 'arquivos')}: ${waiting.slice(0, 5).join(', ')}${waiting.length > 5 ? ' e outros' : ''}. Rode: codelore add`,
+    );
   return atlas;
 }
 

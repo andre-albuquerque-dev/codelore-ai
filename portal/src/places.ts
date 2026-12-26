@@ -7,6 +7,7 @@ export const DESTINATIONS: [Exclude<View, 'pagina'>, string][] = [
   ['telas', 'Telas'],
   ['contratos', 'Contratos'],
   ['repositorios', 'Repositórios'],
+  ['acervo', 'Reuniões e documentos'],
   ['laboratorio', 'Laboratório'],
   ['painel', 'Painel'],
 ];
@@ -18,7 +19,8 @@ const HOME: Record<Section, View> = {
   features: 'telas',
   architecture: 'contratos',
   repos: 'repositorios',
-  library: 'repositorios',
+  meetings: 'acervo',
+  library: 'acervo',
   tests: 'laboratorio',
 };
 export const homeOf = (page: Page): View => HOME[page.section];

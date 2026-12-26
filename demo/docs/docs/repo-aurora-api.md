@@ -7,13 +7,15 @@ audience:
   - dev
   - qa
 author: agent
-written: 41925944f9b0
+written: 707df9113b48
 review:
   runtime: assistente
   rounds: 0
   claims:
-    supported: 45
+    supported: 49
     partial: 0
+read:
+  14d71788bf58: 2026-12-14-planning-da-sprint-12.md
 basis:
   aurora-api/endpoint/GET_/api/products: 6984689a75b3
   aurora-api/endpoint/POST_/api/orders: 25587b09fc00
@@ -29,23 +31,26 @@ basis:
   aurora-api/source/src/routes/account.ts#L6-L11: b2ce5a08455b
   aurora-api/runtime/node: 28ac18520cca
   aurora-api/env/PORT: 2bb665285009
-  aurora-catalog/source/src/api/products.ts#L1-L1: 3731eb92ef64
-  aurora-cart/source/src/api/orders.ts#L3-L3: 15fd1b30f472
-  aurora-account/source/src/api/account.ts#L1-L1: 0dad7c004038
+  aurora-catalog/source/src/api/products.ts#L1: 3731eb92ef64
+  aurora-cart/source/src/api/orders.ts#L3: 15fd1b30f472
+  aurora-account/source/src/api/account.ts#L1: 0dad7c004038
   aurora-catalog/source/src/api/products.ts#L12-L15: ca4158775e6d
   aurora-catalog/source/src/api/products.ts#L20-L23: cd2e1e1076d2
   aurora-cart/source/src/api/orders.ts#L11-L16: 896d10adf87c
   aurora-api/source/src/routes/orders.ts#L9-L14: a981ae295d1f
-  aurora-cart/source/src/api/orders.ts#L14-L14: fa2c945f5098
+  aurora-cart/source/src/api/orders.ts#L14: fa2c945f5098
   aurora-api/source/src/routes/orders.ts#L9-L11: 63ea132dadb1
   recipe:error:POST /api/orders: fe2bd93832ff
   aurora-cart/source/src/api/orders.ts#L10-L17: 5371f81b7545
   aurora-api/source/src/routes/account.ts#L7-L10: 51eb9e15c9cd
   aurora-account/source/src/api/account.ts#L3-L16: e2c29fa61db3
+  acervo/source/2026-12-14-planning-da-sprint-12.md#L56-L63: 2a4e8c391d54
+  acervo/source/2026-12-14-planning-da-sprint-12.md#L59-L60: 5bc672e5d937
+  acervo/source/2026-12-14-planning-da-sprint-12.md#L62-L63: a42be51ccd9e
   aurora-api/source/src/orderTotal.ts#L9-L12: 4108a6d382c2
   aurora-api/source/src/routes/orders.ts#L8-L14: 59be30258391
   aurora-api/source/src/orderTotal.ts#L10-L11: c14b7a2ccd5c
-  aurora-api/source/src/routes/orders.ts#L14-L14: 603f29ec440b
+  aurora-api/source/src/routes/orders.ts#L14: 603f29ec440b
   aurora-api/source/src/orderTotal.ts#L1-L12: 4cf349dff8be
   aurora-cart/source/src/components/Cart.tsx#L30-L38: 7d87ed8161d7
   aurora-cart/source/src/store/items.ts#L7-L10: 6044babbe277
@@ -54,7 +59,6 @@ basis:
   aurora-api/test/src/orderTotal.test.ts: 2d7a5c4f3b34
   aurora-api/pipeline/Testes: 2ea72a53a290
   aurora-api/doc/README.md: 4418f595e576
-  analise/494ad70d05a4: "Repositório aurora-api (API da loja): serviço, área Serviços."
   analise/64a9ed50a399: 'Defeito `recipe:error%3AGET%20%2Fapi%2Faccount`: GET /api/account responde erro 500. Visto no laboratório em /conta: Perde uma parte e avisa: "Não foi possível carregar sua conta". Esperado: Aparece uma mensagem que não culpa a pessoa. Existe um jeito de tentar de novo. O resto da tela continua utilizável.'
   analise/2ae884b72195: 'Defeito `recipe:error%3APOST%20%2Fapi%2Forders`: POST /api/orders responde erro 500. Visto no laboratório em /carrinho: A tela para em "Enviando pedido…", sem nenhuma mensagem de erro. Esperado: Fica claro que a ação não foi concluída. O que a pessoa digitou ou escolheu não se perde. O botão volta a funcionar.'
   analise/79ac9d79766f: 'Defeito `recipe:error%3AGET%20%2Fapi%2Fproducts`: GET /api/products responde erro 500. Visto no laboratório em /: Perde uma parte e avisa: "Não foi possível carregar os produtos" e "Tentar de novo". Esperado: Aparece uma mensagem que não culpa a pessoa. Existe um jeito de tentar de novo. O resto da tela continua utilizável.'
@@ -93,7 +97,7 @@ Três repositórios o chamam: `aurora-catalog`, `aurora-cart` e `aurora-account`
 
 {{env aurora-api}}
 
-O exemplo define `PORT` como 4000. É nessa porta que os outros repositórios procuram a API quando nada diz o contrário. [[aurora-api/env/PORT]] [[aurora-catalog/source/src/api/products.ts#L1-L1]] [[aurora-cart/source/src/api/orders.ts#L3-L3]] [[aurora-account/source/src/api/account.ts#L1-L1]]
+O exemplo define `PORT` como 4000. É nessa porta que os outros repositórios procuram a API quando nada diz o contrário. [[aurora-api/env/PORT]] [[aurora-catalog/source/src/api/products.ts#L1]] [[aurora-cart/source/src/api/orders.ts#L3]] [[aurora-account/source/src/api/account.ts#L1]]
 
 **Copiar o `.env.example` para `.env` não muda nada, porque nada no repositório carrega esse arquivo.** Para mudar um valor, defina a variável no terminal antes do comando, ou faça o comando carregar o arquivo, por exemplo com `node --env-file=.env`. [[aurora-api/env/PORT]]
 
@@ -103,9 +107,14 @@ O exemplo define `PORT` como 4000. É nessa porta que os outros repositórios pr
 
 - **Lista de produtos:** precisa continuar sendo uma lista. Se virar um objeto, a vitrine mostra erro. [[aurora-catalog/source/src/api/products.ts#L12-L15]]
 - **Detalhe de produto:** `price` precisa ser um número, ou o catálogo recusa a resposta. [[aurora-catalog/source/src/api/products.ts#L20-L23]]
-- **Pedido:** o carrinho envia `items` com `id` e `quantity`, e a API responde com `code` e `total`. [[aurora-cart/source/src/api/orders.ts#L11-L16]] [[aurora-api/source/src/routes/orders.ts#L9-L14]] Se o nome `items` mudar de um lado só, a API recusa o pedido como vazio. [[aurora-cart/source/src/api/orders.ts#L14-L14]] [[aurora-api/source/src/routes/orders.ts#L9-L11]]
+- **Pedido:** o carrinho envia `items` com `id` e `quantity`, e a API responde com `code` e `total`. [[aurora-cart/source/src/api/orders.ts#L11-L16]] [[aurora-api/source/src/routes/orders.ts#L9-L14]] Se o nome `items` mudar de um lado só, a API recusa o pedido como vazio. [[aurora-cart/source/src/api/orders.ts#L14]] [[aurora-api/source/src/routes/orders.ts#L9-L11]]
 - **Erro no pedido:** o carrinho não confere o status. No laboratório, um [erro 500](recipe:error%3APOST%20%2Fapi%2Forders) deixou a tela parada em "Enviando pedido…", sem mensagem. [[aurora-cart/call/POST_/api/orders]] [[aurora-cart/source/src/api/orders.ts#L10-L17]]
 - **Conta:** só o token `demo-token` é aceito. A conta confere se `name` é texto, e o formato que ela espera tem também `email` e `orders`. [[aurora-api/source/src/routes/account.ts#L7-L10]] [[aurora-account/source/src/api/account.ts#L3-L16]]
+
+## O que foi combinado
+
+- Em 14/12/2026, o time deixou em aberto como evitar o pedido em dobro quando a pessoa tenta de novo e o primeiro já tinha entrado. [[acervo/source/2026-12-14-planning-da-sprint-12.md#L56-L63]] A ideia levantada foi enviar um código para a API reconhecer o mesmo pedido, o que depende do time da API. [[acervo/source/2026-12-14-planning-da-sprint-12.md#L59-L60]] Hoje a API não faz esse reconhecimento: cada pedido aceito avança o contador e recebe o código seguinte. [[aurora-api/source/src/routes/orders.ts#L9-L14]]
+- Na mesma reunião, de 14/12/2026, ficou combinado levar o assunto ao time da API até o dia 16 e retomá-lo no refinamento. [[acervo/source/2026-12-14-planning-da-sprint-12.md#L62-L63]]
 
 ## Antes de mudar
 
@@ -113,7 +122,7 @@ O exemplo define `PORT` como 4000. É nessa porta que os outros repositórios pr
 
 **Produto desconhecido vale zero.** O pedido é aceito, e o item que não existe não soma nada ao total. [[aurora-api/source/src/routes/orders.ts#L8-L14]] [[aurora-api/source/src/orderTotal.ts#L10-L11]]
 
-**O total que a API devolve usa os preços dela.** [[aurora-api/source/src/routes/orders.ts#L14-L14]] [[aurora-api/source/src/orderTotal.ts#L1-L12]] O carrinho envia só `id` e `quantity`, mas exibe o preço que guardou quando o item entrou. Ao mudar um preço, os dois valores podem divergir. [[aurora-cart/source/src/api/orders.ts#L14-L14]] [[aurora-cart/source/src/components/Cart.tsx#L30-L38]] [[aurora-cart/source/src/store/items.ts#L7-L10]] [[aurora-cart/source/src/store/items.ts#L17-L18]]
+**O total que a API devolve usa os preços dela.** [[aurora-api/source/src/routes/orders.ts#L14]] [[aurora-api/source/src/orderTotal.ts#L1-L12]] O carrinho envia só `id` e `quantity`, mas exibe o preço que guardou quando o item entrou. Ao mudar um preço, os dois valores podem divergir. [[aurora-cart/source/src/api/orders.ts#L14]] [[aurora-cart/source/src/components/Cart.tsx#L30-L38]] [[aurora-cart/source/src/store/items.ts#L7-L10]] [[aurora-cart/source/src/store/items.ts#L17-L18]]
 
 **Os códigos de pedido se repetem depois de reiniciar.** O contador fica em memória e começa em 1000. [[aurora-api/source/src/routes/orders.ts#L6-L14]]
 

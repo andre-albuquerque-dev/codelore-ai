@@ -4,17 +4,18 @@ Tudo fica em uma pasta só, a da documentação, criada com `codelore init`. Ela
 
 O CodeLore lê o último commit da cópia que está na sua máquina e nunca escreve nos repositórios do produto. O que ainda não tem commit fica de fora. Uma pasta sem git é lida inteira.
 
-| Arquivo            | Quem escreve       | Para que serve                                                                              |
-| ------------------ | ------------------ | ------------------------------------------------------------------------------------------- |
-| `codelore.yml`     | Você               | Quais repositórios entram e como o time chama cada coisa.                                   |
-| `docs/`            | Agentes e pessoas  | [Páginas salvas](#páginas-em-docs). As outras são montadas do código na hora.               |
-| `acervo/`          | Pessoas            | Documentos soltos (`.md` ou `.txt`) que hoje estão na máquina de alguém.                    |
-| `respostas.yml`    | Pessoas            | Respostas ao que o código não diz.                                                          |
-| `perguntas.yml`    | Pessoas            | Dúvidas reais do time, para o `codelore exam` medir a documentação.                         |
-| `laboratorio.json` | `codelore lab`     | O que aconteceu quando cada defeito foi provocado. Vale até o código daquela ligação mudar. |
-| `prova.json`       | `codelore exam`    | Quantas dúvidas a documentação respondeu, antes e depois. Vale até as perguntas mudarem.    |
-| `.codelore/`       | CodeLore           | Arquivos de trabalho. Fica fora do git.                                                     |
-| `portal/`, `out/`  | `build` e `export` | O que foi gerado para publicar. Fica fora do git.                                           |
+| Arquivo            | Quem escreve       | Para que serve                                                                                    |
+| ------------------ | ------------------ | ------------------------------------------------------------------------------------------------- |
+| `codelore.yml`     | Você               | Quais repositórios entram e como o time chama cada coisa.                                         |
+| `docs/`            | Agentes e pessoas  | [Páginas salvas](#páginas-em-docs). As outras são montadas do código na hora.                     |
+| `acervo/`          | `codelore add`     | Reuniões e documentos soltos, já em texto limpo. Também aceita um `.md` ou `.txt` colocado à mão. |
+| `destinos.yml`     | Agente e pessoas   | A que páginas interessa cada documento do acervo.                                                 |
+| `respostas.yml`    | Pessoas            | Respostas ao que o código não diz.                                                                |
+| `perguntas.yml`    | Pessoas            | Dúvidas reais do time, para o `codelore exam` medir a documentação.                               |
+| `laboratorio.json` | `codelore lab`     | O que aconteceu quando cada defeito foi provocado. Vale até o código daquela ligação mudar.       |
+| `prova.json`       | `codelore exam`    | Quantas dúvidas a documentação respondeu, antes e depois. Vale até as perguntas mudarem.          |
+| `.codelore/`       | CodeLore           | Arquivos de trabalho. Fica fora do git.                                                           |
+| `portal/`, `out/`  | `build` e `export` | O que foi gerado para publicar. Fica fora do git.                                                 |
 
 ## `codelore.yml`
 
@@ -108,7 +109,7 @@ ai:
 | `openai`  | Um servidor compatível com a API da OpenAI: o da sua empresa ou um modelo local.       | `baseUrl` (https, menos na sua máquina) e `model`. A chave vai em `CODELORE_API_KEY`. |
 | `command` | Qualquer programa que leia a ordem na entrada padrão e escreva a resposta na de saída. | `command`, com o programa e os argumentos.                                            |
 
-As ordens levam trechos do código para o modelo escolhido. Use só um que a sua empresa já aprovou.
+As ordens levam trechos do código, dos documentos e das reuniões para o modelo escolhido. Use só um que a sua empresa já aprovou.
 
 Com `claude`, o CodeLore ignora chaves de API do ambiente e para se o uso for cobrado à parte.
 
@@ -129,6 +130,16 @@ O carrinho fica guardado no navegador. [[aurora-cart/source/src/store/cartStore.
 - **Quem edita vira autor.** Depois de uma edição, a IA não escreve mais por cima da página. Ela só avisa quando o código muda.
 - **Aprovar é confirmar.** `codelore approve <página> --by "Nome"` registra quem leu e anota como está hoje cada prova citada. Uma edição posterior pede outra aprovação.
 - **Só o que tem citação é acompanhado.** Em um texto escrito por uma pessoa, o CodeLore não sabe quando uma frase sem `[[...]]` deixou de valer.
+
+## `destinos.yml`
+
+Diz quais páginas recebem cada documento. O `codelore write` pede a sugestão a um agente e guarda aqui. Corrija à vontade: o que já está no arquivo não é trocado. Uma lista vazia deixa o documento só na busca.
+
+```yaml
+guia-de-acesso.md: [rodar-na-sua-maquina, como-publicar]
+```
+
+As reuniões não entram aqui. Quem liga cada decisão à página é o resumo da reunião.
 
 ## `respostas.yml`
 

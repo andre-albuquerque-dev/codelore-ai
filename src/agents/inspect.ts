@@ -6,7 +6,7 @@ import { piecesOf } from '../pages/markdown.ts';
 import { decoded } from '../text.ts';
 import { claimsOf, type Draft } from './draft.ts';
 
-const VIEWS = ['map', 'lab', 'panel', 'start', 'screens', 'contracts', 'repos'];
+const VIEWS = ['map', 'lab', 'panel', 'start', 'screens', 'contracts', 'repos', 'documents'];
 const INLINE_CODE = /`([^`\n]+)`/g;
 const EMPTY_WORDS =
   /\b(simplesmente|facilmente|obviamente|robust[oa]s?|poderos[oa]s?|vale (?:ressaltar|destacar|lembrar|notar)|é importante (?:notar|ressaltar|destacar|lembrar)|em resumo|neste documento|nesta página)\b/i;

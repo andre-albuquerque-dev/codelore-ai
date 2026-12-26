@@ -132,6 +132,7 @@ const atlas: Atlas = {
   })),
   recipes: [recipe],
   questions: [],
+  material: [],
   glossary: [],
   pages: [page('visao-geral', 'start', { body: HOSTILE, title: HOSTILE })],
 };

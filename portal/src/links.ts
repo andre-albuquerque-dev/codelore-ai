@@ -10,6 +10,7 @@ const VIEWS: Record<string, View> = {
   screens: 'telas',
   contracts: 'contratos',
   repos: 'repositorios',
+  documents: 'acervo',
 };
 
 /** Pages of screens and repositories live under their own destination. */

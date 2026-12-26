@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join } from 'node:path';
 import { shortHash } from '../hash.ts';
 import type { Atlas, Page } from '../model.ts';
+import { codeBlock, codeSpan } from '../text.ts';
 import { UserError } from '../workspace.ts';
 import {
   about,
@@ -29,22 +30,16 @@ export function mermaid(nodes: string[], edges: Edge[]): string {
   ].join('\n');
 }
 
-export function fenced(language: string, text: string): string {
-  const longest = Math.max(2, ...[...text.matchAll(/`+/g)].map((m) => m[0].length));
-  const fence = '`'.repeat(longest + 1);
-  return `${fence}${language}\n${text}\n${fence}`;
-}
-
 const format: Format = {
   link: (to, text, anchor) => `[${text}](${to.key}.md${anchor ? `#${anchor}` : ''})`,
   cite: (n) => `[^${n}]`,
   sources: (list) =>
-    list.map((s) => `[^${s.n}]: ${s.url ? `[${s.place}](${s.url})` : `\`${s.place}\``}`).join('\n'),
-  diagram: (nodes, edges) => fenced('mermaid', mermaid(nodes, edges)),
+    list.map((s) => `[^${s.n}]: ${s.url ? `[${s.place}](${s.url})` : codeSpan(s.place)}`).join('\n'),
+  diagram: (nodes, edges) => codeBlock('mermaid', mermaid(nodes, edges)),
   code: (language, text, collapsed) =>
     collapsed
-      ? `<details>\n<summary>${collapsed}</summary>\n\n${fenced(language, text)}\n\n</details>`
-      : fenced(language, text),
+      ? `<details>\n<summary>${collapsed}</summary>\n\n${codeBlock(language, text)}\n\n</details>`
+      : codeBlock(language, text),
   anchor: (name) => `<a id="${name}"></a>\n\n`,
 };
 

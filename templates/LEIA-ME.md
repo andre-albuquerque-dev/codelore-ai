@@ -11,7 +11,7 @@ Nos dois fluxos, troque os itens marcados com `AJUSTE`. As ações estão presas
 
 ## Antes de publicar: quem vai poder ler
 
-O portal mostra trechos de código, nomes de serviços e pontos fracos do produto. Confira quem enxerga o site antes do primeiro envio.
+O portal mostra trechos de código, falas de reuniões, nomes de serviços e pontos fracos do produto. Confira quem enxerga o site antes do primeiro envio.
 
 - **GitHub Enterprise Cloud:** o site de um repositório privado ou interno pode ser privado. Só vê quem tem leitura no repositório. Escolha em Settings > Pages > Visibility, pois o padrão pode ser público.
 - **GitHub Enterprise Server:** não existe esse controle por repositório. Quem alcança o site depende de como a instância foi configurada (modo privado e páginas públicas). Pergunte a quem administra.

@@ -8,7 +8,7 @@ import { pool } from '../pool.ts';
 import type { Workspace } from '../workspace.ts';
 import { claimsOf, parseDraft, type Claim } from './draft.ts';
 import { inspectDraft, inspectPage } from './inspect.ts';
-import { scopeHash, writeOrder } from './order.ts';
+import { receivedBy, scopeHash, writeOrder } from './order.ts';
 import { readVerdict, reviewOrder } from './review.ts';
 import type { Runtime } from './runtime.ts';
 
@@ -23,18 +23,23 @@ const FILES = {
   state: 'estado.json',
 };
 
+/** Something an agent has to do now. */
+interface Task {
+  page: string;
+  do: 'write' | 'fix' | 'review' | 'sort';
+  agent: 'escritor' | 'verificador' | 'arquivista';
+  skill?: string;
+  read: string[];
+  answer: string;
+  problems: string[];
+}
 export type Step =
-  | {
-      page: string;
-      do: 'write' | 'fix' | 'review';
-      agent: 'escritor' | 'verificador';
-      skill?: string;
-      read: string[];
-      answer: string;
-      problems: string[];
-    }
+  | Task
   | { page: string; do: 'saved'; saved: Page }
+  | { page: string; do: 'sorted'; documents: number }
   | { page: string; do: 'stopped'; problems: string[] };
+
+export const isTask = (step: Step): step is Task => 'agent' in step;
 
 interface State {
   /** The code the order is about. */
@@ -71,7 +76,8 @@ export function advance(workspace: Workspace, atlas: Atlas, planned: PlannedPage
       problems: [`Uma pessoa editou docs/${page.id}.md. A IA não escreve por cima do texto dela.`],
     };
   const known = conclusions(atlas, planned);
-  const scope = scopeHash(atlas, planned, known);
+  const received = receivedBy(workspace, atlas, page, saved?.read);
+  const scope = scopeHash(atlas, planned, known, received);
   const base = saved ? textHash(saved) : '';
   const text = read('draft');
   const hash = shortHash(text ?? '');
@@ -99,6 +105,7 @@ export function advance(workspace: Workspace, atlas: Atlas, planned: PlannedPage
       planned,
       saved ? upToDate(workspace, atlas)(saved, planned) : page,
       known,
+      received,
     );
     workspace.write(path('order'), order);
     save();
@@ -189,6 +196,7 @@ export function advance(workspace: Workspace, atlas: Atlas, planned: PlannedPage
       rounds: progress.rounds,
       claims: { supported: count('supported'), partial: count('partial') },
     },
+    read: received.read,
   };
   savePage(workspace, written);
   // The verdicts stay: when the code changes, only the sentences it touches are read again.
@@ -197,31 +205,29 @@ export function advance(workspace: Workspace, atlas: Atlas, planned: PlannedPage
   return { page: page.id, do: 'saved', saved: written };
 }
 
-/** Calls the model for every step until each page is saved or stopped. */
+/** Calls the model for every step of each job, until it is done or stopped. */
 export async function runTeam(
   workspace: Workspace,
-  atlas: Atlas,
-  pages: PlannedPage[],
+  jobs: (() => Step)[],
   runtime: Runtime,
   onStep: (step: Step) => void,
 ): Promise<Step[]> {
-  return pool(pages, 3, async (planned) => {
+  return pool(jobs, 3, async (next) => {
     for (let turn = 0; ; turn++) {
-      const step = advance(workspace, atlas, planned, runtime.name);
+      const step = next();
       onStep(step);
-      if (step.do === 'saved' || step.do === 'stopped') return step;
-      // Two reviews may come back unreadable; more than that is a model that cannot do the job.
+      if (!isTask(step)) return step;
+      // Two answers may come back unreadable; more than that is a model that cannot do the job.
       if (turn > 2 * MAX_ROUNDS + 2) return { page: step.page, do: 'stopped', problems: step.problems };
       const input = step.read.map((file) => readFileSync(file, 'utf8')).join('\n\n---\n\n');
+      // The writer already finds the problems in the file it has to read.
+      const refused = step.agent === 'escritor' ? undefined : step.problems[0];
       workspace.write(
         step.answer,
         await runtime.ask(
           step.agent,
           step.skill,
-          input +
-            (step.do === 'review' && step.problems.length
-              ? `\n\nA resposta anterior foi recusada: ${step.problems[0]}`
-              : ''),
+          input + (refused ? `\n\nA resposta anterior foi recusada: ${refused}` : ''),
         ),
       );
     }

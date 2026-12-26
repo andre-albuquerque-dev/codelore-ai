@@ -11,6 +11,7 @@ export const SECTION_TEXT: Record<Section, string> = {
   repos: 'Repositórios',
   tests: 'Testes',
   operation: 'Operação',
+  meetings: 'Reuniões',
   library: 'Documentos que já existiam',
 };
 
@@ -90,10 +91,11 @@ export function documents(atlas: Atlas): Doc[] {
 export function about({ page }: Doc): string[] {
   if (!page) return ['Gerado pelo CodeLore a partir do código.', 'Não passa por aprovação.'];
   if (page.section === 'library')
-    return ['Documento que já existia, copiado como estava.', 'O CodeLore não conferiu o conteúdo.'];
+    return ['Documento do time, mostrado como foi escrito.', 'O CodeLore não conferiu o conteúdo.'];
+  const meeting = page.section === 'meetings';
   const origin = {
-    template: 'Gerado pelo CodeLore a partir do código, sem IA.',
-    agent: 'Texto escrito por IA e conferido contra o código pelo CodeLore.',
+    template: meeting ? 'Reunião ainda sem resumo.' : 'Gerado pelo CodeLore a partir do código, sem IA.',
+    agent: `Texto escrito por IA e conferido contra ${meeting ? 'o que foi dito na reunião' : 'o código'} pelo CodeLore.`,
     human: 'Texto editado por uma pessoa.',
   }[page.author];
   const approval = page.approval
@@ -101,12 +103,18 @@ export function about({ page }: Doc): string[] {
     : 'Ainda não aprovado por ninguém.';
   return [
     origin,
-    page.status === 'stale' ? `${approval} O código mudou depois deste texto: revise.` : approval,
+    page.status === 'stale'
+      ? `${approval} ${meeting ? 'O registro da reunião' : 'O código'} mudou depois deste texto: revise.`
+      : approval,
+    ...(page.waiting && !meeting
+      ? ['Há reunião ou documento mais novo que esta página ainda não considera.']
+      : []),
   ];
 }
 
 export function place(atlas: Atlas, fact: Fact): { place: string; url?: string } {
-  const { file, line, endLine } = fact.evidence[0]!;
+  const { file, line, endLine, place: told } = fact.evidence[0]!;
+  if (told) return { place: told };
   const repo = atlas.repos.find((r) => r.id === fact.repo);
   const text = `${fact.repo} ${file}:${line}`;
   if (!repo?.url || !repo.commit || !/^https?:\/\//.test(repo.url)) return { place: text };

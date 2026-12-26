@@ -16,7 +16,7 @@ import { planPages, type PlannedPage } from './plan.ts';
 const FrontMatter = z.object({
   id: z.string().optional(),
   section: z
-    .enum(['start', 'features', 'architecture', 'repos', 'tests', 'operation', 'library'])
+    .enum(['start', 'features', 'architecture', 'repos', 'tests', 'operation', 'meetings', 'library'])
     .default('start'),
   title: z.string(),
   summary: z.string().default(''),
@@ -34,6 +34,7 @@ const FrontMatter = z.object({
       claims: z.object({ supported: z.number(), partial: z.number() }),
     })
     .optional(),
+  read: z.record(z.string(), z.string()).optional(),
 });
 
 /** Of everything a person reads as the text of the page. */
@@ -41,7 +42,7 @@ export const textHash = ({ title, summary, body }: Pick<Page, 'title' | 'summary
   shortHash([title, summary, body.trim()].join('\n'));
 
 export function serializePage(page: Page): string {
-  const { id, section, title, summary, audience, author, basis, review, approval } = page;
+  const { id, section, title, summary, audience, author, basis, review, approval, read } = page;
   const text = textHash(page);
   const head = {
     id,
@@ -53,6 +54,7 @@ export function serializePage(page: Page): string {
     written: author === 'agent' ? text : undefined,
     approval: approval && { ...approval, text },
     review,
+    read: read && Object.keys(read).length ? read : undefined,
     basis,
   };
   return `---\n${stringify(JSON.parse(JSON.stringify(head)), { lineWidth: 0 })}---\n\n${page.body.trim()}\n`;

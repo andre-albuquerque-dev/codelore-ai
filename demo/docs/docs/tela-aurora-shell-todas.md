@@ -7,13 +7,17 @@ audience:
   - dev
   - qa
 author: agent
-written: 75e657ad446f
+written: 65f9254ad429
 review:
   runtime: assistente
-  rounds: 1
+  rounds: 2
   claims:
-    supported: 42
+    supported: 49
     partial: 0
+read:
+  942a532fa25c: 2026-12-14-planning-da-sprint-12.md
+  2767a5e5bcd1: 2026-12-14-planning-da-sprint-12.md
+  b290a9545bd0: 2026-12-14-planning-da-sprint-12.md
 basis:
   aurora-shell/source/src/App.tsx#L22-L33: e65d6f7bf194
   aurora-shell/source/src/components/Header.tsx#L15-L36: 6433264789c7
@@ -58,12 +62,13 @@ basis:
   recipe:invalid:aurora.cart: be9efae3b3df
   aurora-shell/testid/sign-in: 4d3165115572
   aurora-cart/testid/cart-badge: 0a0980855e87
+  acervo/source/2026-12-14-planning-da-sprint-12.md#L94-L108: ac1c27a26912
+  acervo/source/2026-12-14-planning-da-sprint-12.md#L94-L112: b3f298f022cc
   recipe:missing:module:cart: 42c5ac0e28ab
-  analise/580160458a77: Este conteúdo fica em volta de todas as telas do aurora-shell. Se ele quebrar, nenhuma tela escapa.
-  analise/b37b4d327b17: "Gravidade 1: a página inteira fica em branco. cart fora do ar; cart publicado de novo com a tela aberta; aurora.cart guardado com conteúdo corrompido."
   analise/77301c5f2c1a: "Problema: Se cart/Badge não carregar, a tela inteira do aurora-shell pode cair. Nenhum error boundary cobre todos os lugares que usam esse módulo. Suspense só cobre a espera, não a falha. Correção sugerida: Envolva o módulo em um error boundary com uma mensagem de reserva, como nas demais telas protegidas."
   analise/e605564a369c: aurora.cart fica em localStorage, que continua no navegador depois de fechar a aba ou o próprio navegador.
   analise/fc5a83ec5d60: "Os contratos mais urgentes para testar, porque quebraram no laboratório e não aparecem em nenhum teste: cart/Badge."
+  analise/b37b4d327b17: "Gravidade 1: a página inteira fica em branco. cart fora do ar; cart publicado de novo com a tela aberta; aurora.cart guardado com conteúdo corrompido."
   analise/17eeb3e49680: "Problema: Um valor corrompido em aurora.cart derruba o aurora-cart. O texto guardado no navegador vai direto para JSON.parse, sem proteção. Basta uma gravação interrompida ou de uma versão antiga. Correção sugerida: Coloque a leitura em um try/catch e recomece com um valor vazio quando ela falhar."
 ---
 
@@ -123,6 +128,12 @@ A sessão é o segundo ponto. O aurora-account lê `aurora.session` direto do na
 Para saber se a pessoa entrou, procure a saudação ou o botão de entrar: o cabeçalho mostra um ou outro. [[aurora-shell/testid/greeting]] [[aurora-shell/testid/sign-in]] [[aurora-shell/source/src/components/Header.tsx#L29-L35]] O número do carrinho tem identificador próprio, definido no aurora-cart. [[aurora-cart/testid/cart-badge]]
 
 {{testids journey:aurora-shell:*}}
+
+## O que foi combinado
+
+- Na planning de 14/12/2026, o time decidiu pôr o contador do cabeçalho na mesma proteção que a vitrine já tinha. Sem o carrinho, o cabeçalho ficaria só com o link, sem o número. [[acervo/source/2026-12-14-planning-da-sprint-12.md#L94-L108]] Isso ainda não existe: o contador só tem a espera do carregamento, sem a proteção que a vitrine usa. [[aurora-shell/source/src/components/Header.tsx#L23-L28]] [[aurora-shell/source/src/pages/HomePage.tsx#L10-L14]]
+- O time decidiu não pôr aviso no cabeçalho, porque quem clicar em "Carrinho" já vê o aviso de indisponível. [[acervo/source/2026-12-14-planning-da-sprint-12.md#L94-L108]] A tela do carrinho tem esse aviso. [[aurora-shell/source/src/pages/CartPage.tsx#L8-L12]]
+- Uma pessoa do time prometeu entregar a correção do cabeçalho até o dia 16. [[acervo/source/2026-12-14-planning-da-sprint-12.md#L94-L112]] No código atual, o contador continua sem essa proteção. [[aurora-shell/source/src/components/Header.tsx#L23-L28]]
 
 ## Defeitos para simular
 

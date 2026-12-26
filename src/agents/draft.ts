@@ -27,9 +27,13 @@ export interface Claim {
   proof: string[];
 }
 
+/** `Vale para o [Carrinho](page:x).` sends the item to a page and says nothing about the product. */
+const POINTER =
+  /(?<=^|\s)Vale para (?:(?:,? e |, )?(?:[oa]s? )?\[[^\]\n]*\]\(page:[^)\s]*\))+(?:\.(?=\s|$)|$)/gm;
+
 /** Every sentence a reader of the page sees, titles included. What is not here was not checked. */
 export function claimsOf({ title, summary, body }: Draft): Claim[] {
-  const pieces = piecesOf(body);
+  const pieces = piecesOf(body.replace(POINTER, ''));
   const all = pieces.flatMap((piece) => piece.proof);
   const under = (at: number) => {
     const next = pieces.findIndex(

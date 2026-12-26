@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-25T22:31:50.577Z",
+  "ranAt": "2026-12-26T11:36:06.021Z",
   "runtime": "assistente",
   "questions": [
     {
@@ -30,7 +30,7 @@
       "question": "Copiei o .env.example do back pra .env, troquei a porta e ele continua subindo na 4000. O que tô fazendo errado?",
       "mark": "94933b71ebb5",
       "before": false,
-      "after": false
+      "after": true
     },
     {
       "question": "Se eu derrubar o serviço do carrinho e abrir a loja, o que aparece na tela?",
@@ -48,13 +48,13 @@
       "question": "Aquele aviso de que o catálogo tá indisponível tem data-testid? Como eu pego ele no teste?",
       "mark": "f2bcd39a4f42",
       "before": false,
-      "after": false
+      "after": true
     },
     {
       "question": "O teste que faz a compra no navegador roda sozinho quando abro PR?",
       "mark": "cbc88bd3f68d",
       "before": false,
-      "after": true
+      "after": false
     },
     {
       "question": "Quero testar a vitrine sem nenhum produto. Como provoco isso e o que tem que aparecer?",
@@ -72,12 +72,12 @@
       "question": "Vou mexer no jeito que o preço aparece, lá no componente compartilhado. Que partes da loja vão sentir?",
       "mark": "29a9bb858546",
       "before": false,
-      "after": false
+      "after": true
     },
     {
       "question": "Quero mandar a foto do produto junto quando a pessoa adiciona no carrinho. Onde tenho que mexer?",
       "mark": "4a4a3504f653",
-      "before": false,
+      "before": true,
       "after": true
     },
     {
@@ -126,7 +126,7 @@
       "question": "É a Ana ou o Bruno que precisa aprovar mudança nas páginas da casca da loja?",
       "mark": "037007e24235",
       "before": false,
-      "after": true
+      "after": false
     },
     {
       "question": "Como o carrinho vai pra produção? Tem algum pipeline de deploy que eu possa acompanhar?",

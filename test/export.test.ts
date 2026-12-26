@@ -91,6 +91,7 @@ const atlas: Atlas = {
     recipe('store', { type: 'storage', area: 'localStorage', key: NASTY, value: null }),
   ],
   questions: [],
+  material: [],
   glossary: [],
   pages: [page],
 };
@@ -160,7 +161,7 @@ test('a document that already existed keeps its words and its code, never its HT
 
 Veja o [guia](docs/a.md). &#xE000;999&#xE001;
 `;
-  const document = libraryPage('README.md', readme, atlas.repos[0]);
+  const document = libraryPage('README.md', readme, { repo: 'loja' });
   assert.equal(document.title, 'Loja');
   assert.equal(document.summary.slice(0, 32), 'Vende luminárias em <sua-cidade>');
   const text = renderPage(atlas, document);

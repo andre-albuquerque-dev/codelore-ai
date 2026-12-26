@@ -9,10 +9,11 @@ import { shortHash } from './hash.ts';
 import type { Atlas, Exam, LabResult, Repo } from './model.ts';
 import { addresses, tellApart } from './names.ts';
 import { libraryPage } from './pages/library.ts';
+import { findExcerpts, markWaiting } from './pages/material.ts';
 import { mergePages, savedPages } from './pages/store.ts';
 import { pool } from './pool.ts';
 import { scanRepo } from './scan/index.ts';
-import { listed } from './text.ts';
+import { listed, slug } from './text.ts';
 import type { Workspace } from './workspace.ts';
 
 /** Reads every repository and joins them. Uses no AI and no network. */
@@ -87,18 +88,37 @@ export async function buildAtlas(
     recipes,
     questions,
     glossary: config.glossary,
+    material: [],
     pages: [],
     exam: exam && { ...exam, questions: exam.questions.filter(({ mark }) => asked.has(mark)) },
   };
+  await workspace.readAcervo();
+  const notes = [...workspace.notes.values()];
   const library = [
-    ...scans.flatMap((scan) => scan.documents.map(({ file, text }) => libraryPage(file, text, scan.repo))),
-    ...(await workspace.looseDocuments()),
+    ...scans.flatMap(({ repo, documents }) =>
+      documents.map(({ file, text }) => libraryPage(file, text, { repo: repo.id })),
+    ),
+    ...notes
+      .filter(({ kind }) => kind === 'document')
+      .map(({ file, body, title }) => libraryPage(file, body, { name: title })),
   ];
   const address = addresses();
   for (const page of library)
     page.id = address(page.id, `-${shortHash(JSON.stringify(page.source)).slice(0, 4)}`);
+  const read = new Map(library.map(({ id, source }) => [source!.repo ? '' : source!.file, id]));
+  const { destinations } = workspace;
+  atlas.material = notes.map(({ file, kind, title, date }) => ({
+    file,
+    kind,
+    title,
+    date,
+    page: read.get(file) ?? address(`reuniao-${slug(file.replace(/\.\w+$/, ''))}`, '-'),
+    ...(kind === 'document' && !(file in destinations) && { unsorted: true as const }),
+  }));
   // The library comes in before the other pages, because their tables point to it.
   atlas.pages.push(...library);
   atlas.pages = [...mergePages(workspace, atlas, saved), ...library];
+  workspace.excerpts = findExcerpts(workspace, atlas);
+  markWaiting(workspace, atlas);
   return atlas;
 }

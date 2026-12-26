@@ -7,18 +7,21 @@ audience:
   - qa
   - dev
 author: agent
-written: 601b13fca1de
+written: db43b7ebba6d
 review:
   runtime: assistente
-  rounds: 0
+  rounds: 1
   claims:
-    supported: 34
+    supported: 35
     partial: 0
+read:
+  14ad53807dfa: 2026-12-14-planning-da-sprint-12.md
 basis:
   aurora-shell/import/cart/Badge: dee08d2ad62c
   recipe:down:module:cart: 879a3dc27fe2
   aurora-cart/call/POST_/api/orders: 20ad2d253af6
   recipe:error:POST /api/orders: fe2bd93832ff
+  acervo/source/2026-12-14-planning-da-sprint-12.md#L92-L110: c117f95c14f5
   recipe:missing:module:cart: 42c5ac0e28ab
   aurora-cart/storage/read_aurora.cart: dc5b13b2021f
   recipe:invalid:aurora.cart: be9efae3b3df
@@ -59,6 +62,10 @@ basis:
 
 O maior risco hoje está no carrinho: se ele não carrega, a página inteira fica em branco e a pessoa não consegue usar a loja. [[aurora-shell/import/cart/Badge]] [Simular](recipe:down%3Amodule%3Acart) Na hora de fechar o pedido, um erro da API deixa a tela parada, sem nenhuma mensagem. [[aurora-cart/call/POST_/api/orders]] [Simular](recipe:error%3APOST%20%2Fapi%2Forders)
 
+## O que foi combinado
+
+- Em 14/12/2026, na planning da sprint 12, a loja em branco foi considerada o mais grave de três problemas, porque derruba a loja toda. [[acervo/source/2026-12-14-planning-da-sprint-12.md#L92-L110]]
+
 ## Comece por aqui
 
 Os casos vão do mais grave ao menos grave.
@@ -69,8 +76,8 @@ Os casos vão do mais grave ao menos grave.
 4. **Faça `POST /api/orders` responder erro 500 ao finalizar.** A tela para em "Enviando pedido…". O esperado é uma mensagem de erro e uma forma de tentar de novo. [[aurora-cart/call/POST_/api/orders]] [Simular](recipe:error%3APOST%20%2Fapi%2Forders)
 5. **Expire a sessão durante o mesmo envio.** A tela para em "Enviando pedido…", sem mensagem. O esperado é a tela pedir para entrar de novo e, depois do login, a pessoa voltar ao mesmo ponto. [[aurora-cart/call/POST_/api/orders]] [Simular](recipe:expired%3APOST%20%2Fapi%2Forders)
 6. **Faça a API responder o pedido num formato diferente.** A tela para no mesmo ponto, sem mensagem. O esperado é um erro visível. [[aurora-cart/call/POST_/api/orders]] [Simular](recipe:invalid%3APOST%20%2Fapi%2Forders)
-7. **Impeça o carrinho de receber `cart:add`.** A tela para em "Carrinho 0", sem mensagem. O esperado é a pessoa ver que a ação não teve efeito, e os dois módulos não mostrarem informações diferentes. [[aurora-cart/subscribe/cart:add]] [Simular](recipe:missing%3Acart%3Aadd)
-8. **Entregue `cart:add` duas vezes.** O contador era "Carrinho 1" e fica "Carrinho 2". O esperado é continuar "Carrinho 1". [[aurora-cart/subscribe/cart:add]] [Simular](recipe:duplicate%3Acart%3Aadd)
+7. **Impeça o carrinho de receber `cart:add`.** Um número mostra 0 em vez de 1, sem nenhum aviso. O esperado é a pessoa ver que a ação não teve efeito, e os dois módulos não mostrarem informações diferentes. [[aurora-cart/subscribe/cart:add]] [Simular](recipe:missing%3Acart%3Aadd)
+8. **Entregue `cart:add` duas vezes.** A repetição muda o resultado: um número vai de 1 para 2. O esperado é o mesmo resultado de um aviso só. [[aurora-cart/subscribe/cart:add]] [Simular](recipe:duplicate%3Acart%3Aadd)
 
 ## O que testar em cada mudança
 

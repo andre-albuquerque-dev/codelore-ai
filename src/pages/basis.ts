@@ -10,12 +10,12 @@ import {
   type Page,
   type Recipe,
 } from '../model.ts';
-import { listed } from '../text.ts';
+import { listed, whereIs } from '../text.ts';
 import type { Workspace } from '../workspace.ts';
 import { CONTRACT_TEXT, ROLE_TEXT } from './blocks.ts';
 import { findSource } from './cite.ts';
 import { piecesOf } from './markdown.ts';
-import { UNDESCRIBED, type PlannedPage } from './plan.ts';
+import { UNDESCRIBED, UNWRITTEN, type PlannedPage } from './plan.ts';
 
 export interface Proof {
   /** Where it is today. Lines of code move, and then this is not the id that was cited. */
@@ -50,10 +50,10 @@ export function proofs(workspace: Workspace, atlas: Atlas): Find {
     return {
       id: fact.id,
       mark: source?.mark ?? factHash(fact),
-      says: [about, ...quotes.map((e) => e.quote)].join('\n'),
+      says: [about, ...quotes.map((e) => `${e.place ?? ''}\n${e.quote}`)].join('\n'),
       shown: [
         about && `${fact.kind} ${about}`,
-        ...quotes.map((e) => `${fact.repo}/${e.file}:${e.line}\n${e.quote.replace(/^/gm, '    ')}`),
+        ...quotes.map((e) => `${fact.repo}/${whereIs(e)}\n${e.quote.replace(/^/gm, '    ')}`),
       ].join('\n'),
       fact,
     };
@@ -100,6 +100,7 @@ export function conclusions(atlas: Atlas, { page, facts, repos, journeys }: Plan
   // What a README says about itself is not a conclusion. Whoever repeats it has to cite it.
   const unproven = new Set([
     UNDESCRIBED,
+    UNWRITTEN,
     ...atlas.repos.filter((repo) => !repo.told).flatMap(({ summary }) => summary.split('\n')),
   ]);
   return [

@@ -8,6 +8,7 @@ export const VIEWS = [
   'telas',
   'contratos',
   'repositorios',
+  'acervo',
   'laboratorio',
   'painel',
   'pagina',

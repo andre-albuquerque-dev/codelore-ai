@@ -482,6 +482,13 @@ pre code {
   padding-block: var(--space-xs);
   overflow: auto;
 }
+.quote blockquote {
+  max-block-size: 24rem;
+  margin: 0;
+  padding: var(--space-sm);
+  overflow: auto;
+  white-space: pre-line;
+}
 .quote [data-line] {
   display: block;
   padding-inline: 3rem var(--space-sm);

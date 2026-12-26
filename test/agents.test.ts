@@ -267,8 +267,7 @@ test('what a person wrote in the meantime is never written over', async () => {
   const mine = '---\ntitle: Loja\n---\n\nTexto de uma pessoa.\n';
   const [step] = await runTeam(
     workspace,
-    atlas,
-    [planned],
+    [() => advance(workspace, atlas, planned, 'teste')],
     {
       name: 'teste',
       ask: async (agent, _skill, input) => {
@@ -294,8 +293,7 @@ test('the team corrects, reviews and saves by itself, and gives up instead of in
   });
   const [saved] = await runTeam(
     workspace,
-    atlas,
-    [planned],
+    [() => advance(workspace, atlas, planned, 'teste')],
     model(() => draftOf(planned.page, drafts++ ? GOOD : 'Leva 45 minutos.')),
     () => {},
   );
@@ -303,8 +301,7 @@ test('the team corrects, reviews and saves by itself, and gives up instead of in
   rmSync(workspace.path('docs', 'repo-loja.md'));
   const [stopped] = await runTeam(
     workspace,
-    atlas,
-    [planned],
+    [() => advance(workspace, atlas, planned, 'teste')],
     model(() => draftOf(planned.page, `Leva ${40 + drafts++} minutos.`)),
     () => {},
   );

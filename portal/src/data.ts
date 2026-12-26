@@ -1,4 +1,12 @@
-import type { Atlas, Fact, FactKind, FactOf, Journey, Repo } from '../../src/model.ts';
+import {
+  ACERVO,
+  type Atlas,
+  type Fact,
+  type FactKind,
+  type FactOf,
+  type Journey,
+  type Repo,
+} from '../../src/model.ts';
 
 const element = document.getElementById('atlas')!;
 export const atlas = JSON.parse(element.textContent) as Atlas;
@@ -18,6 +26,14 @@ export const journeys = index(atlas.journeys, id);
 
 /** The product's screens, without what surrounds all of them. */
 export const screens: Journey[] = atlas.journeys.filter((journey) => journey.route !== '*');
+
+export const materials = index(atlas.material, ({ file }) => file);
+/** The pages that cite this meeting or document, without the one that tells the meeting. */
+export const usedIn = (file: string) =>
+  atlas.pages.filter(
+    ({ section, basis }) =>
+      section !== 'meetings' && Object.keys(basis).some((id) => id.startsWith(`${ACERVO}/source/${file}#`)),
+  );
 
 export const titleOf = (repo: string) => repos.get(repo)?.title ?? repo;
 export const named = (repo: Repo) => repo.title !== repo.id;

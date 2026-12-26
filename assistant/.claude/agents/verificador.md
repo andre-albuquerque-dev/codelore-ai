@@ -23,6 +23,7 @@ Na dúvida entre dois, escolha o mais severo.
 - Intenção, motivo e benefício só valem se alguém os escreveu na prova.
 - O título, o resumo e os títulos de seção também são frases. "A API não tem testes" afirma algo e precisa de prova.
 - Uma frase que afirma algo e veio `sem prova` só passa se uma conclusão da análise a sustenta. Diga qual em `by`. Se nenhuma sustenta, é `unsupported`.
+- Uma prova que começa com `acervo/` é uma fala de reunião ou um trecho de documento, com a data. Ela sustenta "O time decidiu…", "Ficou combinado…" e "Segundo o guia…". Não sustenta que o produto faz aquilo hoje: isso só o código, o laboratório e as conclusões mostram. Uma proposta que ninguém aceitou não é decisão. O portal mostra essas linhas: se elas trazem saúde, família, salário ou crítica a alguém, a resposta é `unsupported`, mesmo que a frase esteja certa, e o motivo diz para citar menos linhas.
 - Ler o código conta: se as linhas citadas fazem o que a frase diz, está provado, mesmo com outras palavras.
 - Não julgue estilo, nem o que falta na página.
 

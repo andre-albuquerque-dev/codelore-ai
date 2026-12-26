@@ -1,8 +1,8 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { isConclusion, type Page } from '../../../src/model.ts';
 import { resolveBlock } from '../../../src/pages/blocks.ts';
-import { count } from '../../../src/text.ts';
-import { atlas, facts, pages, recipes, repos } from '../data.ts';
+import { count, listed, nameOf } from '../../../src/text.ts';
+import { atlas, facts, materials, pages, recipes, repos } from '../data.ts';
 import { PageBlock } from '../blocks.tsx';
 import { openable } from '../links.ts';
 import { withQuery } from '../location.ts';
@@ -10,8 +10,9 @@ import { renderInline, renderMarkdown, renderText, type Handlers } from '../mark
 import { formatRoute, type Route } from '../route.ts';
 import { ResultMark } from '../ui/marks.tsx';
 import { Cite, Command, DetailLink, Scroll } from '../ui/parts.tsx';
-import { FACT_TEXT } from '../ui/proof.tsx';
+import { kindOf } from '../ui/proof.tsx';
 import { day } from '../words.ts';
+import { UsedIn } from './material.tsx';
 
 /** Citations are numbered in the order they are read. A block the tool does not know leaves only a warning. */
 export function handlersFor(source?: Page['source']): Handlers {
@@ -104,13 +105,15 @@ function Reading({ page, section }: { page: Page; section?: string }) {
         {page.section === 'library' ? (
           <p>
             O texto vem do arquivo <code>{page.source?.file}</code>
-            {page.source?.repo && (
+            {page.source?.repo ? (
               <>
                 {' '}
                 do repositório <code>{page.source.repo}</code>
               </>
+            ) : (
+              ', na pasta da documentação'
             )}
-            . Mude o arquivo original e leia os repositórios de novo.
+            . Mude o arquivo e leia tudo de novo.
           </p>
         ) : (
           <>
@@ -129,25 +132,43 @@ function Reading({ page, section }: { page: Page; section?: string }) {
 /** Who wrote the page and how far it can be trusted, in words. */
 function State({ page }: { page: Page }) {
   const parts: ReactNode[] = [];
+  const meeting = page.section === 'meetings';
+  const own = atlas.material.find((one) => one.page === page.id);
+  const news = page.waiting?.flatMap((file) => materials.get(file) ?? []).map(nameOf) ?? [];
   if (page.section === 'library')
-    parts.push('Escrito por pessoas do time, antes do CodeLore. O conteúdo não foi conferido com o código.');
+    parts.push(
+      `Escrito por pessoas do time${own?.date ? `, com data de ${day(own.date)}` : ''}. O conteúdo não foi conferido com o código.`,
+    );
+  else if (page.author === 'template' && meeting) parts.push('Ainda sem resumo.');
   else if (page.author === 'template') parts.push('Montada a partir do código.');
   else if (page.author === 'human') parts.push('Editada por uma pessoa.');
   else if (page.review) {
     const { supported, partial } = page.review.claims;
     parts.push(
-      `Escrita por IA e conferida com o código: ${count(supported, 'afirmação confirmada', 'afirmações confirmadas')}${partial ? `, ${partial} em parte` : ''}.`,
+      `${meeting ? 'Resumo escrito por IA e conferido com o que foi dito' : 'Escrita por IA e conferida com o código'}: ${count(supported, 'afirmação confirmada', 'afirmações confirmadas')}${partial ? `, ${partial} em parte` : ''}.`,
     );
   } else parts.push('Escrita por IA.');
   if (page.approval) parts.push(`Validada por ${page.approval.by} em ${day(page.approval.at)}.`);
   return (
     <div className="page-state">
       <p>{parts.join(' ')}</p>
+      {own && (
+        <p>
+          <UsedIn file={own.file} />
+        </p>
+      )}
+      {news.length > 0 && !meeting && (
+        <p className="with-mark">
+          <ResultMark effect="degraded" />
+          Chegou material que esta página ainda não considera: {listed(news)}.
+        </p>
+      )}
       {page.status === 'stale' && (
         <>
           <p className="with-mark">
-            <ResultMark effect="degraded" />O código mudou desde a última revisão. Confira antes de confiar no
-            texto.
+            <ResultMark effect="degraded" />
+            {meeting ? 'O registro da reunião' : 'O código'} mudou desde a última revisão. Confira antes de
+            confiar no texto.
           </p>
           <details>
             <summary>Ver o que mudou</summary>
@@ -179,7 +200,7 @@ function Changed({ id, was }: { id: string; was: string }) {
     );
   return (
     <DetailLink open="fato" id={id}>
-      {FACT_TEXT[fact.kind]}: <code>{fact.name}</code>
+      {kindOf(fact)}: <code>{fact.name}</code>
     </DetailLink>
   );
 }

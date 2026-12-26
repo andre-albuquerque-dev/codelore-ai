@@ -11,7 +11,7 @@ import { KINDS } from '../map/layout.ts';
 import { FAILURE_TEXT, resultOf, SEVERITY_TEXT, SIDES, TO_CONFIRM } from '../words.ts';
 import { KindName, LineMark, Result, RoleName } from './marks.tsx';
 import { closeDetail, Command, ContractLink, DetailLink, pageLink, RepoLink, useChunks } from './parts.tsx';
-import { FACT_TEXT, Proof } from './proof.tsx';
+import { kindOf, Proof } from './proof.tsx';
 
 /** The one place where proof appears, whatever the person clicked and wherever they were. */
 export function drawerFor(
@@ -20,7 +20,7 @@ export function drawerFor(
   const { fato, problema, repo, contrato } = route.query;
   const close = closeDetail();
   const fact = facts.get(fato ?? '');
-  if (fact) return { key: fact.id, title: FACT_TEXT[fact.kind], close, body: <FactDetail id={fact.id} /> };
+  if (fact) return { key: fact.id, title: kindOf(fact), close, body: <FactDetail id={fact.id} /> };
   const finding = findings.get(problema ?? '');
   if (finding)
     return { key: finding.id, title: finding.title, close, body: <FindingDetail finding={finding} /> };

@@ -22,6 +22,7 @@ const SECRET_FILE = new RegExp(
 const MAX_BYTES = 1_000_000;
 const isWorthReading = (path: string) =>
   !IGNORED_FOLDER.test(path) && !IGNORED_FILE.test(path) && !SECRET_FILE.test(path);
+export const isSecretFile = (path: string) => SECRET_FILE.test(path.replaceAll('\\', '/'));
 
 /** An e-mail in CODEOWNERS says who the person is. The domain says enough, and the proof leads to the rest. */
 const withoutPeople = (path: string, text: string) =>
@@ -56,7 +57,8 @@ export async function listFiles(root: string): Promise<string[]> {
   return paths.filter(isWorthReading).sort();
 }
 
-function walkFolder(root: string, prefix = ''): string[] {
+/** Every file of a folder, committed or not, ignored or not, as forward-slash paths. */
+export function walkFolder(root: string, prefix = ''): string[] {
   return readdirSync(join(root, prefix), { withFileTypes: true }).flatMap((entry) => {
     const path = prefix + entry.name;
     if (entry.isDirectory()) return IGNORED_FOLDER.test(`${path}/`) ? [] : walkFolder(root, `${path}/`);

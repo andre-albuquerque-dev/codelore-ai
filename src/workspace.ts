@@ -9,12 +9,14 @@ import {
 } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stringify } from 'yaml';
+import { parseDocument, stringify } from 'yaml';
 import { z } from 'zod';
-import { listFiles, readText } from './files.ts';
+import { READABLE, readNote, type Note } from './acervo.ts';
+import { listFiles, readText, walkFolder } from './files.ts';
 import { shortHash } from './hash.ts';
-import type { Page } from './model.ts';
-import { libraryPage } from './pages/library.ts';
+import { titleFrom, transcriptIn } from './intake/meeting.ts';
+import { ACERVO } from './model.ts';
+import type { Excerpt } from './pages/material.ts';
 import { UserError } from './user-error.ts';
 import { parseYaml, validated } from './yaml.ts';
 
@@ -110,6 +112,10 @@ export class Workspace {
         throw new UserError(`O repositório "${repo.path}" do codelore.yml não é uma pasta: ${folder}`);
       if (this.inside(folder) === '') throw sharedRoot(folder);
       repo.id ??= basename(folder).replace(/[^\w.-]+/g, '-');
+      if (repo.id === ACERVO)
+        throw new UserError(
+          'O nome "acervo" é o da pasta dos documentos. Dê outro "id" a esse repositório no codelore.yml.',
+        );
       if (seen.has(repo.id))
         throw new UserError(
           `Dois repositórios ficaram com o nome "${repo.id}". Dê um "id" diferente a um deles no codelore.yml.`,
@@ -130,6 +136,10 @@ export class Workspace {
 
   /** What was read of each repository, by name and path. A citation can only point to something here. */
   readonly sources = new Map<string, Map<string, string>>();
+  /** What was read of `acervo/`, by file. */
+  readonly notes = new Map<string, Note>();
+  /** What each page has to take into account of it, by page. */
+  excerpts = new Map<string, Excerpt[]>();
 
   /** Generated files live in `.codelore`, which the workspace ignores in git. */
   cache(...parts: string[]): string {
@@ -148,17 +158,49 @@ export class Workspace {
     writeFileSync(path, content);
   }
 
-  /** Documents that lived on someone's machine, dropped in `acervo/`. */
-  async looseDocuments(): Promise<Page[]> {
-    const folder = this.path('acervo');
+  /** Reads the documents and meetings of `acervo/`. Returns the files that still have to be turned into text. */
+  async readAcervo(): Promise<string[]> {
+    const folder = this.path(ACERVO);
+    const texts = new Map<string, string>();
+    this.sources.set(ACERVO, texts);
+    this.notes.clear();
     if (!existsSync(folder)) return [];
-    const files = (await listFiles(folder)).filter(
-      (file) => /\.(md|txt)$/i.test(file) && !/^leia-me\.md$/i.test(file),
-    );
-    return files.flatMap((file) => {
-      const read = readText(folder, file);
-      return read?.text.trim() ? [libraryPage(file, read.text)] : [];
-    });
+    const isText = (file: string) => /\.(md|txt)$/i.test(file);
+    const raw: string[] = [];
+    for (const file of await listFiles(folder)) {
+      if (!isText(file) || /^leia-me\.md$/i.test(file)) continue;
+      const text = readText(folder, file)?.text;
+      if (!text?.trim()) continue;
+      // A transcript that nobody brought with `add` still has the names of the people.
+      if (!text.startsWith('---\n') && transcriptIn(text, titleFrom(file))) raw.push(file);
+      else {
+        this.notes.set(file, readNote(file, text));
+        texts.set(file, text);
+      }
+    }
+    const known = new Set([...this.notes.values()].map(({ mark }) => mark));
+    const others = walkFolder(folder).filter((file) => READABLE.test(file) && !isText(file));
+    const markOf = (file: string) => shortHash(readFileSync(join(folder, file), 'latin1'));
+    return [...raw, ...others].sort().filter((file) => !known.has(markOf(file)));
+  }
+
+  /** `destinos.yml`: which pages each document of `acervo/` is about. An agent suggests it and people correct it. */
+  get destinations(): Record<string, string[]> {
+    const file = this.path('destinos.yml');
+    const Destinations = z.record(z.string(), z.array(z.string()));
+    return existsSync(file) ? validated('destinos.yml', Destinations, readYaml(file) ?? {}) : {};
+  }
+
+  /** Adds to what is there. What a person wrote in the file stays, comments included. */
+  addDestinations(added: Record<string, string[]>) {
+    const file = this.path('destinos.yml');
+    const now = existsSync(file)
+      ? readFileSync(file, 'utf8')
+      : '# A quais páginas cada documento do acervo interessa. A IA sugere. Corrija aqui, se precisar.\n';
+    const document = parseDocument(now);
+    for (const [name, pages] of Object.entries(added))
+      document.set(name, document.createNode(pages, { flow: true }));
+    this.write(file, document.toString({ lineWidth: 0 }));
   }
 
   /** People answer in `respostas.yml`: question id, answer, who and when. */
@@ -224,11 +266,12 @@ export function createWorkspace(root: string, name: string, paths: string[]): st
     'codelore.yml': `# Todas as opções: https://github.com/andre-albuquerque-dev/codelore-ai/blob/main/docs/configuracao.md\n${stringify({ name, summary: '', repos: repos.length ? repos.map((path) => ({ path: fromRoot(path) })) : [{ path: '../meu-repositorio' }] }, { lineWidth: 0 })}`,
     '.mcp.json': `${JSON.stringify({ mcpServers: { codelore: server } }, null, 2)}\n`,
     [join('.vscode', 'mcp.json')]: `${JSON.stringify({ servers: { codelore: server } }, null, 2)}\n`,
-    '.gitignore': '.codelore/\nportal/\nout/\n',
+    // The original files may have names and pictures of people. What `add` writes is what goes to git.
+    '.gitignore': '.codelore/\nportal/\nout/\nacervo/**\n!acervo/**/\n!acervo/**/*.md\n!acervo/**/*.txt\n',
     'respostas.yml':
       '# Respostas das pessoas às perguntas que o código não responde.\n# O portal mostra o identificador de cada pergunta e monta este trecho para você copiar.\n',
     [join('acervo', 'LEIA-ME.md')]:
-      '# Acervo\n\nColoque aqui os documentos soltos que hoje estão na máquina das pessoas (.md ou .txt). Eles entram na busca do portal, marcados como não verificados.\n',
+      '# Acervo\n\nAqui ficam os documentos soltos e as reuniões, como texto. Para trazer um arquivo:\n\n    codelore add "C:\\caminho\\Planning da sprint 12.vtt" "C:\\caminho\\pasta com documentos"\n\nAceita transcrição do Teams (.vtt ou .docx), Word, PDF, PowerPoint, Excel, página do Confluence, .csv, .txt e .md. O arquivo original não é alterado nem copiado.\n\nLeia o texto antes de rodar "codelore write": ele vai para a IA. Quem falou em uma reunião aparece como Pessoa 1, Pessoa 2. O nome de quem só foi citado continua no texto: apague se não precisar.\n',
     ...Object.fromEntries(
       readdirSync(ASSISTANT, { recursive: true, withFileTypes: true })
         .filter((entry) => entry.isFile())

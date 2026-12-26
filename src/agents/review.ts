@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Proof } from '../pages/basis.ts';
 import { oneLine } from '../text.ts';
+import { readAnswer } from './answer.ts';
 import type { Claim } from './draft.ts';
 import { fenced, withinRoom } from './order.ts';
 
@@ -60,16 +61,10 @@ export function readVerdict(
   conclusions: string[],
   hash: string,
 ): Verdict['claims'] | string {
-  const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
-  let parsed;
-  try {
-    parsed = Verdict.safeParse(JSON.parse(json));
-  } catch {
-    return 'A resposta não é um JSON válido.';
-  }
-  if (!parsed.success) return `O JSON não segue o formato pedido: ${z.prettifyError(parsed.error)}`;
-  if (parsed.data.draft !== hash) return `Esta conferência é de outro rascunho. O atual é ${hash}.`;
-  const given = new Map(parsed.data.claims.map((claim) => [claim.id, claim]));
+  const verdict = readAnswer(Verdict, text);
+  if (typeof verdict === 'string') return verdict;
+  if (verdict.draft !== hash) return `Esta conferência é de outro rascunho. O atual é ${hash}.`;
+  const given = new Map(verdict.claims.map((claim) => [claim.id, claim]));
   const lines = new Map(conclusions.map((line, i) => [`C${i + 1}`, line]));
   const missing = claims.filter(({ id }) => !given.has(id)).map(({ id }) => id);
   if (missing.length) return `Faltou conferir: ${missing.join(', ')}.`;

@@ -7,12 +7,13 @@ import type {
   Finding,
   Journey,
   JourneyStep,
+  Material,
   Page,
   Repo,
   Section,
 } from '../model.ts';
 import { neededFor } from '../impact.ts';
-import { count, listed } from '../text.ts';
+import { count, day, listed } from '../text.ts';
 import { concerns, CONTRACT_TEXT, ROLE_TEXT } from './blocks.ts';
 
 /** Which writing skill fits the page. The names are folders in `skills/`. */
@@ -22,7 +23,8 @@ export type Skill =
   | 'escrever-arquitetura'
   | 'escrever-repositorio'
   | 'escrever-testes'
-  | 'escrever-operacao';
+  | 'escrever-operacao'
+  | 'escrever-reuniao';
 
 export interface PlannedPage {
   page: Page;
@@ -36,6 +38,10 @@ export interface PlannedPage {
 /** True only until someone writes the page, so no text can rest on it. */
 export const UNDESCRIBED =
   'Ninguém escreveu para que serve este repositório. O que está abaixo foi lido do código.';
+
+/** The same, for a meeting. */
+export const UNWRITTEN =
+  'Ninguém escreveu o resumo ainda. A conversa está na pasta `acervo/` e não aparece aqui. Para escrever, rode `codelore write`.';
 
 const cite = (...facts: (Fact | undefined)[]) =>
   facts.flatMap((fact) => (fact ? ` [[${fact.id}]]` : [])).join('');
@@ -88,6 +94,7 @@ export function planPages(atlas: Atlas): PlannedPage[] {
     testing(),
     troubleshooting(),
     releases(),
+    ...atlas.material.filter(({ kind }) => kind === 'meeting').map(meeting),
   ];
 
   function overview() {
@@ -394,6 +401,19 @@ export function planPages(atlas: Atlas): PlannedPage[] {
         '{{repos}}',
       ],
       { facts: [...broken, ...suspects].flatMap((r) => r.facts) },
+    );
+  }
+
+  function meeting({ page, title, date }: Material) {
+    return plan(
+      page,
+      'meetings',
+      'escrever-reuniao',
+      title,
+      `Reunião${date ? ` de ${day(date)}` : ''}, ainda sem resumo.`,
+      ['dev', 'qa', 'manager'],
+      [date ? `A reunião foi em ${day(date)}.` : '', UNWRITTEN],
+      { facts: [], repos: [] },
     );
   }
 

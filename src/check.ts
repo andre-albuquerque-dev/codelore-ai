@@ -1,7 +1,7 @@
 import { inspectPage } from './agents/inspect.ts';
 import { isConclusion, type Atlas, type Page } from './model.ts';
 import { citationsIn } from './pages/cite.ts';
-import { count, listed } from './text.ts';
+import { count, listed, nameOf } from './text.ts';
 
 export interface Health {
   /** Pages whose code changed after they were written. */
@@ -16,6 +16,12 @@ export function checkHealth(atlas: Atlas): Health {
   const facts = new Set(atlas.facts.map((fact) => fact.id));
   const written = atlas.pages.filter((page) => page.author !== 'template' && page.section !== 'library');
   const stale = written.filter((page) => page.status === 'stale');
+  const titleOf = new Map(atlas.material.map((one) => [one.file, nameOf(one)]));
+  const waiting = written.filter((page) => page.waiting);
+  const unsorted = atlas.material.filter((one) => one.unsorted);
+  const unwritten = atlas.pages.filter(
+    ({ section, author }) => section === 'meetings' && author === 'template',
+  );
   const broken = written
     .map((page) => {
       const problems = inspectPage(page.body, atlas, (id) => facts.has(id));
@@ -79,7 +85,22 @@ export function checkHealth(atlas: Atlas): Health {
           `- **${page.title}** (\`${page.id}\`)\n${problems.map((p) => `  - ${p}`).join('\n')}`,
       ),
     ),
-    stale.length
+    ...list(
+      'Chegou material que a página ainda não considera',
+      waiting.map(
+        (page) =>
+          `- **${page.title}** (\`${page.id}\`): ${listed(page.waiting!.map((file) => titleOf.get(file)!))}`,
+      ),
+    ),
+    ...list(
+      'Reuniões ainda sem resumo',
+      unwritten.map(({ id, title }) => `- **${title}** (\`${id}\`)`),
+    ),
+    ...list(
+      'Documentos ainda sem destino',
+      unsorted.map((one) => `- **${nameOf(one)}** (\`acervo/${one.file}\`)`),
+    ),
+    stale.length || waiting.length || unwritten.length || unsorted.length
       ? 'Para atualizar: `codelore write`. Se a página ainda está certa: `codelore approve <página> --by "Nome"`.'
       : '',
   ];

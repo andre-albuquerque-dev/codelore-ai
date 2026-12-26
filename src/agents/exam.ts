@@ -5,6 +5,7 @@ import type { Atlas, Exam, Page } from '../model.ts';
 import { createSearch } from '../search.ts';
 import { escapeRegExp } from '../text.ts';
 import { UserError, type Workspace } from '../workspace.ts';
+import { readAnswer } from './answer.ts';
 import { fenced, withoutTags } from './order.ts';
 
 const Answers = z.object({
@@ -108,13 +109,9 @@ function examOrder(atlas: Atlas, pages: Page[], questions: { id: string; questio
 }
 
 function readAnswers(text: string): Map<string, string> | string {
-  try {
-    const parsed = Answers.safeParse(JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)));
-    if (!parsed.success) return `O JSON não segue o formato pedido: ${z.prettifyError(parsed.error)}`;
-    return new Map(parsed.data.answers.flatMap(({ id, found, answer }) => (found ? [[id, answer]] : [])));
-  } catch {
-    return 'A resposta não é um JSON válido.';
-  }
+  const given = readAnswer(Answers, text);
+  if (typeof given === 'string') return given;
+  return new Map(given.answers.flatMap(({ id, found, answer }) => (found ? [[id, answer]] : [])));
 }
 
 const fold = (text: string) =>

@@ -1,5 +1,6 @@
 import type { Atlas, Evidence, Fact, Recipe, Repo } from '../../src/model.ts';
 import type { Effect } from '../../src/impact.ts';
+import { whereIs } from '../../src/text.ts';
 import { SEEN } from './words.ts';
 
 /** Address of the quoted lines at the exact commit that was read, when the repository has a web address. */
@@ -9,8 +10,6 @@ export function sourceLink(repo: Repo | undefined, { file, line, endLine }: Evid
   const lines = endLine > line ? `#L${line}-L${endLine}` : `#L${line}`;
   return `${repo.url.replace(/\/$/, '')}/blob/${repo.commit}/${path}${lines}`;
 }
-
-export const place = ({ file, line }: Evidence) => `${file}:${line}`;
 
 export interface Occurrence {
   effect: Effect;
@@ -29,7 +28,7 @@ export function defectReport(atlas: Atlas, recipe: Recipe, seen: Occurrence): st
     const repo = atlas.repos.find((r) => r.id === fact.repo);
     if (!proof) return `- ${fact.repo}: ${fact.name}`;
     const link = sourceLink(repo, proof);
-    const where = `\`${place(proof)}\``;
+    const where = `\`${whereIs(proof)}\``;
     const commit = repo?.commit ? `, commit ${repo.commit.slice(0, 7)}` : '';
     return `- ${fact.repo}: ${link ? `[${where}](${link})` : where}${commit}`;
   });

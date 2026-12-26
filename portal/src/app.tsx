@@ -9,6 +9,7 @@ import { Search } from './ui/search.tsx';
 import { Contracts } from './views/contracts.tsx';
 import { Lab } from './views/lab.tsx';
 import { MapView } from './views/map.tsx';
+import { MaterialView } from './views/material.tsx';
 import { PageView } from './views/page.tsx';
 import { Panel } from './views/panel.tsx';
 import { Repos } from './views/repos.tsx';
@@ -132,6 +133,8 @@ function show(route: Route): ReactNode {
       return <Contracts route={route} />;
     case 'repositorios':
       return route.id ? <PageView key={route.id} route={route} /> : <Repos />;
+    case 'acervo':
+      return <MaterialView />;
     case 'laboratorio':
       return <Lab route={route} />;
     case 'painel':

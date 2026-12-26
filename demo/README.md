@@ -24,6 +24,16 @@ npm run materialize  # cria os repositórios git em ../.codelore/demo/repos
 
 `node materialize.mjs <pasta>` usa outra pasta de destino. Só são apagados os repositórios que o próprio script criou.
 
+## Reuniões e documentos
+
+A pasta `arquivos/` tem uma planning transcrita e quatro documentos soltos (Word, PDF, Excel e texto), todos inventados. Para ver o que o `add` faz com eles:
+
+```bash
+node ../src/cli.ts add arquivos -C docs
+```
+
+Eles já foram trazidos para `docs/acervo/`, então a resposta é "Já estava aqui". Para ver a leitura acontecer, apague antes um arquivo de lá.
+
 ## Defeitos plantados
 
 1. O shell carrega `cart/Badge` sem error boundary: com o carrinho fora do ar, a página fica em branco.
