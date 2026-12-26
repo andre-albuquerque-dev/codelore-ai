@@ -1,0 +1,107 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom
+ * paper: oklch(99% 0.002 248) · accent: oklch(22% 0.021 264) · display: Overpass · body: Overpass
+ * nav: a dark sign panel whose current plate points at the content · signature: a network map where each type of contract is a line · states: empty, full, filtered, selected, repository out
+ * axes: cool white/highway sans/ink · posture: signage · contrast: pass · modes: light+dark · v2.0.0 · @preserve */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: H, the map shared its width with the controls; it now owns the screen and they keep one narrow column · @preserve */
+
+@font-face {
+  font-family: 'Overpass Variable';
+  font-weight: 100 900;
+  font-display: block;
+  /* Drawn for road signs, it sits high in its box. These values put the capitals in the middle. */
+  ascent-override: 98%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+  src: url('@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Overpass Mono Variable';
+  font-weight: 300 700;
+  font-display: block;
+  ascent-override: 98%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+  src: url('@fontsource-variable/overpass-mono/files/overpass-mono-latin-wght-normal.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* The interface is black lettering on a white sign. Colour is kept for the lines and the results. */
+  --color-paper: light-dark(#fbfcfd, #14181f);
+  --color-paper-2: light-dark(#f1f4f7, #1b212b);
+  --color-paper-3: light-dark(#e2e7ee, #2a3240);
+  --color-ink: light-dark(#151a24, #f0f3f8);
+  --color-ink-2: light-dark(#3b4456, #c5ccd8);
+  --color-muted: light-dark(#566074, #9ea8ba);
+  --color-rule: light-dark(#d3d9e2, #323b4a);
+  --color-rule-strong: light-dark(#7f899b, #6f7b90);
+  --color-accent: var(--color-ink);
+  --color-accent-ink: var(--color-paper);
+  --color-focus: var(--color-ink);
+  --color-backdrop: rgb(11 14 19 / 0.5);
+
+  /* The navigation is the same dark panel in both themes. */
+  --color-sign: light-dark(#151a24, #0b0e13);
+  --color-sign-2: light-dark(#2a3242, #1f2632);
+  --color-sign-ink: #f4f6fa;
+  --color-sign-muted: #aeb7c6;
+  --color-plate: #f4f6fa;
+  --color-plate-ink: #151a24;
+
+  /* One line for each type of contract. Checked for colour blindness in both themes, all pairs. */
+  --line-module: light-dark(#0044c8, #2d70f4);
+  --line-api: light-dark(#a2006a, #d72f92);
+  --line-event: light-dark(#a968f1, #b183f0);
+  --line-storage: light-dark(#00959c, #08b2b9);
+  --line-package: light-dark(#b0660c, #b36d2a);
+
+  /* Results. Never used for anything else, and never without the sign and the word. */
+  --result-broke: light-dark(#c8102e, #ff6b61);
+  --result-degraded: light-dark(#f0b000, #f2b632);
+  --result-degraded-line: light-dark(#8a5c00, #f2b632);
+  --result-survived: light-dark(#1f7f37, #4cc06a);
+  --result-unknown: var(--color-muted);
+  --result-sign: light-dark(#ffffff, #14181f);
+  --result-sign-dark: #151a24;
+
+  --font-body: 'Overpass Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: 'Overpass Mono Variable', ui-monospace, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-prose: 1.0625rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.074rem;
+
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+
+  --radius: 5px;
+  --control: 2.5rem;
+  --nav-width: 15.5rem;
+  --side-width: 25rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+  --z-sticky: 200;
+  --z-nav: 300;
+  --z-drawer: 400;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

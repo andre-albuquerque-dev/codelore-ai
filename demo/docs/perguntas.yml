@@ -1,0 +1,118 @@
+# Prova da documentação. Escrita por um agente que leu só o código dos seis repositórios, sem ver a documentação.
+# `a|b` aceita qualquer uma das formas e `a*` aceita qualquer final.
+
+# Colocar para rodar
+- question: Fui rodar o start:all que o README da loja manda e deu "Missing script". Como é que sobe a loja então?
+  must:
+    [
+      'npm start|npm run start',
+      'não existe|removid*|remoção|tirad*|retirad*|saiu|não tem mais|não há mais|desatualizad*|cada um|cada repo*|em cada|um por um|separad*',
+      'api',
+    ]
+- question: Gente, subi carrinho e conta juntos e um deles reclama que a porta tá ocupada. É da minha máquina? Em que porta a loja espera a conta?
+  must: ['3002', '3003']
+- question: Tô com o node 20 aqui por causa da loja. Pro back serve o mesmo ou é outra versão?
+  must: ['18']
+- question: Quero apontar a loja pra uma API que não tá no localhost:4000. Só setar a variável de ambiente resolve pra tudo?
+  must:
+    [
+      'conta|account',
+      'fixo|fixa|hardcod*|hard-cod*|chumbad*|cravad*|direto no código|na mão|não lê|ignora|não usa a variável|não respeita',
+    ]
+- question: Copiei o .env.example do back pra .env, troquei a porta e ele continua subindo na 4000. O que tô fazendo errado?
+  must:
+    [
+      'não lê|não carrega|não é lido|não é carregad*|não são carregad*|ignora o .env|ignora o arquivo|dotenv|env-file',
+      'variável de ambiente|PORT=|env:PORT|terminal|env-file|export|dotenv',
+    ]
+
+# Testar
+- question: Se eu derrubar o serviço do carrinho e abrir a loja, o que aparece na tela?
+  must:
+    [
+      'branc*|desmonta|derruba a loja|derruba tudo|cai inteira|cai toda|some tudo|tudo some|a tela toda|a página toda',
+      'contador|badge|cabeçalho|header',
+    ]
+- question: Se a API cai bem na hora que o cliente clica em finalizar o pedido, o que ele vê?
+  must:
+    [
+      'enviando',
+      'travad*|trava|preso|presa|desabilitad*|para sempre|indefinidamente|não volta|fica em|fica com|continua',
+    ]
+- question: Aquele aviso de que o catálogo tá indisponível tem data-testid? Como eu pego ele no teste?
+  must:
+    [
+      'não tem|não há|sem data-testid|sem test id|sem testid|nenhum|não existe|não possui',
+      'status|texto|.notice|classe notice|getByText|getByRole',
+    ]
+- question: O teste que faz a compra no navegador roda sozinho quando abro PR?
+  must:
+    [
+      'não roda|não executa|não entra|não está|não faz parte|não é rodado|não é executado|fica de fora|de fora|só roda|só executa|apenas npm test|somente npm test|manual|fora do CI|fora da CI',
+    ]
+- question: Quero testar a vitrine sem nenhum produto. Como provoco isso e o que tem que aparecer?
+  must:
+    [
+      '[]|lista vazia|array vazio|lista de produtos vazia|resposta vazia|devolver vazio|retornar vazio|products vazio|sem itens',
+      'Nenhum produto disponível|showcase-empty',
+    ]
+- question: Se o token da pessoa ficar inválido, a loja desloga ela sozinha?
+  must:
+    [
+      'não foi possível carregar|account-error|erro',
+      'ninguém|nenhum|nada|não é disparad*|nunca é disparad*|não dispara|nunca dispara|não publica|não emite|sem emissor|quem dispare',
+    ]
+
+# Mudar alguma coisa
+- question: Vou mexer no jeito que o preço aparece, lá no componente compartilhado. Que partes da loja vão sentir?
+  must: ['catálogo|catalog|vitrine', 'carrinho|cart']
+- question: Quero mandar a foto do produto junto quando a pessoa adiciona no carrinho. Onde tenho que mexer?
+  must:
+    [
+      'addToCart|cart:add',
+      'CartAddDetail|events.ts|aurora-cart|repositório do carrinho|lado do carrinho|no carrinho',
+    ]
+- question: Se eu mudar o jeito que o login fica guardado no navegador, quem mais quebra além da casca da loja?
+  must: ['a conta|da conta|minha conta|account|perfil|profile']
+- question: O catálogo vai mudar de endereço. Onde eu troco pra loja continuar achando ele? O README fala de um arquivo que não achei.
+  must: ['rspack.config|rspack', 'shell']
+- question: Antes de eu atualizar o React, todos os pedaços da loja pedem a mesma versão hoje?
+  must: ['conta|account', '17']
+
+# Regras do produto
+- question: O cliente consegue tirar um item só do carrinho, ou baixar a quantidade?
+  must:
+    [
+      'não dá|não é possível|não há|não existe|não tem|não permite|não consegue|só dá|só é possível|só existe|apenas|somente',
+      'esvazia*|limpar tudo|apagar tudo|tudo de uma vez|carrinho inteiro|todos os itens',
+    ]
+- question: Se o preço de um produto mudar depois que o cliente já colocou no carrinho, qual valor vale?
+  must:
+    [
+      'antigo|de quando adicionou|quando foi adicionad*|quando adicionou|momento em que|salvo|guardado|gravado|anterior',
+      'API|servidor|back',
+    ]
+- question: Depois que a pessoa faz um pedido, o número de pedidos em Minha conta aumenta?
+  must: ['fixo|fixa|sempre|hardcod*|chumbad*|cravad*|estátic*', '3|três']
+- question: Precisa estar logado pra conseguir fechar um pedido?
+  must:
+    [
+      'não precisa|não é necessári*|não é preciso|não exige|sem login|sem estar logad*|sem entrar|sem se logar|anônim*|não pede|não é obrigatóri*|não há exigência|não verifica|não checa',
+    ]
+
+# Coordenação
+- question: É a Ana ou o Bruno que precisa aprovar mudança nas páginas da casca da loja?
+  must: ['carla']
+- question: Como o carrinho vai pra produção? Tem algum pipeline de deploy que eu possa acompanhar?
+  must:
+    [
+      'não existe|não há|não tem|nenhum|ninguém definiu|não está definid*|não foi definid*|não está configurad*|não foi configurad*|não está document*',
+    ]
+- question: Quem é o responsável oficial por revisar o que muda no carrinho?
+  must:
+    [
+      'diego',
+      'codeowners|não há responsável|não existe responsável|ninguém definid*|ninguém definiu|não está definid*|não foi definid*|sem responsável|oficialmente|formalmente',
+    ]
+- question: Tem parte da loja que hoje só uma pessoa conhece? Tô preocupado com férias.
+  must: ['diego', 'otávio']

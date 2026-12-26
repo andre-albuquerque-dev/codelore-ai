@@ -1,102 +1,150 @@
-# CodeLore AI — POC local
+# CodeLore
 
-Uma bancada local para organizar documentação em cinco pilares, analisar fontes com IA e localizar trechos com indicação da fonte. Também é possível ler repositórios públicos do GitHub e GitLab e repositórios públicos ou internos do GitHub Enterprise, sem alteração remota.
+A documentação de todos os repositórios de um produto em um lugar só, com prova no código.
 
-## Executar
+O CodeLore lê os repositórios, os documentos soltos e as transcrições das reuniões, descobre como as partes se ligam, escreve as páginas com uma equipe de agentes de IA e entrega um portal em um único arquivo HTML. Foi feito para produtos divididos em microfrontends, em que cada time conhece a sua parte e ninguém vê o conjunto.
 
-Requisitos no Windows: Node.js 20 ou superior, Git para a verificação de alterações, Ollama, FFmpeg e os modelos e ambiente Docling locais descritos abaixo.
+| Quem               | Pergunta                                                                        | Onde no portal        |
+| ------------------ | ------------------------------------------------------------------------------- | --------------------- |
+| Acabou de chegar   | O que preciso instalar e subir para abrir esta tela?                            | Comece aqui           |
+| Vai mudar o código | Quem quebra se eu mexer neste módulo, nesta rota ou neste evento?               | Mapa e Contratos      |
+| Vai testar         | O que testar primeiro, e como provoco o defeito sem derrubar o ambiente?        | Laboratório           |
+| Faltou à reunião   | O que ficou decidido, com que prazo, e que parte do produto isso muda?          | Reuniões e documentos |
+| Coordena           | O que está documentado, o que depende de uma pessoa só e o que ficou para trás? | Painel                |
 
-```powershell
-npm start
+## Veja funcionando
+
+Precisa de Git e Node 22.18 ou mais novo.
+
+```bash
+git clone https://github.com/andre-albuquerque-dev/codelore-ai.git codelore
+cd codelore
+npm ci
+npm run demo
 ```
 
-O comando inicia a IA e o servidor local. Abra **http://127.0.0.1:4173** no mesmo computador. Para escolher outra porta da aplicação, defina `$env:PORT = "4174"` antes de executar. Encerre com `Ctrl+C`. A IA usa uma instância própria na porta 11435, que precisa estar livre.
+Abra `demo/docs/portal/index.html`. É a Loja Aurora, um produto fictício de seis repositórios com [defeitos plantados de propósito](demo/README.md#defeitos-plantados), para você conferir se a ferramenta encontra cada um.
 
-## Usar
+## Use no seu produto
 
-1. Em **Documentação**, crie ou edite conteúdo Markdown, escolhendo um dos cinco pilares. Um título `#` é obrigatório. Os arquivos ficam em `data\docs\<pilar>\` neste projeto. Eles são locais à POC, não ao repositório analisado. Copie-os por PR ao repositório de destino após revisão.
-2. Em **Repositórios**, escolha uma pasta local no Windows ou informe seu caminho absoluto. A análise local relaciona extensões, possíveis testes e manifestos por nome; não lê ou interpreta o conteúdo dos arquivos. Diretórios ocultos, links simbólicos e dependências comuns são ignorados. A análise tem limite de profundidade e quantidade e avisa quando é truncada.
-3. **Verificar drift** consulta mudanças locais do Git, incluindo arquivos não rastreados. Se encontrar código alterado sem arquivo Markdown ou `docs\` alterado, mostra um alerta consultivo. É uma heurística: não verifica significado, cobertura, PRs ou alterações já commitadas.
-4. Em **Consultar**, busque palavras nos documentos locais. Os resultados exibem trechos, arquivo e seção; não são respostas geradas. Se não houver resultados, registre a lacuna manualmente.
-5. Em **Documentação**, use **Exportar portal** para gerar uma cópia estática em `data\exports\<id>\index.html`. A exportação não publica nem envia arquivos ao GitHub. O renderizador é limitado a títulos, parágrafos, listas simples e blocos de código: imagens, links, tabelas, Mermaid e outras extensões Markdown ainda não são renderizados.
+Os repositórios precisam estar clonados na sua máquina. O CodeLore lê o último commit de cada um e nunca escreve neles.
 
-Em **Documentação**, clique no título para abrir a leitura em uma nova aba ou use **Editar** para alterar o Markdown. A leitura formata títulos, listas, trechos de código, citações, negrito e itálico sem executar HTML do documento. Marcas como `[F1]` remetem à legenda e à lista em **Fontes fornecidas**; elas não substituem a revisão da afirmação. A aplicação detecta mudanças externas desde a abertura do editor e recusa um salvamento que as sobrescreveria. Ela não cria branches ou PRs.
-
-Na mesma tela, informe a URL principal de um repositório público em `github.com` ou `gitlab.com` e selecione **Analisar com IA**. Para habilitar repositórios públicos e internos de uma instância GitHub Enterprise, configure antes de iniciar: `$env:CODELORE_ENTERPRISE_HOST = "github.example.com"`. Use somente o domínio confiável da sua instância, sem URL ou porta. O Git fornece a credencial já configurada para esse domínio sem interação; a aplicação a usa somente na API HTTPS do domínio configurado, sem seguir redirecionamentos ou armazená-la. GitHub.com e GitLab.com são consultados sem credenciais.
-
-A aplicação lê a branch padrão e envia ao modelo local trechos de até cinco arquivos UTF-8 (até 1.400 caracteres por arquivo). A seleção prioriza README, manifestos, pontos de entrada e código principal. Arquivos ocultos, links, formatos não suportados e arquivos maiores que 8.000 bytes não são usados. No GitLab, a busca examina no máximo 300 entradas. Repositórios privados, URLs de outros hosts e URLs de arquivos ou branches não são aceitos. As APIs podem limitar requisições.
-
-Durante a análise, a interface mostra uma barra sem porcentagem e o tempo decorrido. Como referência, estime de 1 a 2 minutos com o modelo já carregado; rede, modelo e carga do computador influenciam o tempo. O aplicativo monta o Markdown a partir da resposta estruturada da IA, rejeita referências para fontes não fornecidas e identifica os trechos parciais na lista de fontes. Uma referência válida não garante que a afirmação esteja correta: revise o rascunho antes de salvá-lo.
-
-Se o primeiro rascunho apontar uma pendência sobre ambientes, execução ou testes, a análise rápida tenta esclarecer a primeira pendência desse tipo. Busca nos arquivos já lidos e em até cinco arquivos elegíveis adicionais selecionados por assunto. Se encontrar trechos novos, revisa a pendência com até três excertos e verifica se cada evidência citada existe literalmente no trecho indicado. A checagem não valida a interpretação feita pelo modelo; a busca adicional pode aumentar o tempo da análise.
-
-### Análise detalhada em lotes
-
-Na mesma tela de repositórios, escolha **50 mil, 200 mil ou 500 mil tokens** e selecione **Análise detalhada**. Esse valor é o orçamento acumulado de tokens de **entrada** reportados pelo Ollama em várias chamadas, incluindo instruções e metadados; não é uma janela única de contexto, nem corresponde exatamente à quantidade de código analisado. Antes de cada chamada, a aplicação reserva o contexto configurado completo; se o saldo não for suficiente, encerra com aviso de processamento parcial. A contagem de saída não integra esse orçamento.
-
-A leitura prioriza arquivos como README, manifestos e código principal, e divide o conteúdo selecionado em trechos de até 1.400 caracteres. São examinados até 500 arquivos elegíveis, com até 256 KiB por arquivo e até `orçamento × 4` bytes de texto no total (no máximo 2.000.000 bytes). Esse limite em bytes é independente da contagem de tokens. Arquivos ocultos, links e formatos não suportados são ignorados; o GitLab limita a árvore a 300 entradas e o GitHub pode truncar ou recusar uma resposta de árvore grande. A tela informa a cobertura disponível e eventuais limites: não presume que todo o repositório foi lido.
-
-Cada trecho gera evidências com referências de arquivo e linhas. Quando encontra outro arquivo da amostra com o mesmo assunto (ambientes, execução ou testes), a aplicação passa um trecho curto desse arquivo como contexto na mesma chamada, sujeito ao orçamento existente. A aplicação reúne os achados por assunto, elimina repetições idênticas e identifica a cobertura. A ausência de uma informação em um trecho não vira automaticamente um ponto a validar. Revise e salve cada parte manualmente. O processamento pode levar muitas horas, dependendo do tamanho, da rede, do modelo e do computador, e a aplicação precisa permanecer ativa durante a execução.
-
-É possível pausar e retomar pela interface. A pausa espera a operação atual; após reiniciar a aplicação, retome análises interrompidas. A leitura inicial é reiniciada se for interrompida antes do checkpoint; depois, cada trecho concluído é salvo. A retomada requer a mesma configuração de contexto. Fontes selecionadas e rascunhos são copiados para `data\analyses`, pasta ignorada pelo Git, **sem criptografia adicional**; aplique os controles de acesso, retenção e backup adequados antes de usar dados autorizados.
-
-O contexto padrão de cada chamada é de 4.096 tokens. Para alterá-lo antes de iniciar, use, por exemplo, `$env:CODELORE_AI_CONTEXT_TOKENS = "8192"` apenas se o modelo e o hardware suportarem esse valor. Configurar um número maior não aumenta a capacidade real do modelo ou da máquina. A POC usa somente o Ollama local e ainda não implementa integração com serviços externos de IA.
-
-## Integração local de IA
-
-As skills locais em `ai-skills\` são aplicadas automaticamente, sem instalação: **triagem** seleciona o que é relevante e separa menções de fatos demonstrados; **síntese** cruza as evidências disponíveis e aponta pendências concretas; **redação** adapta o Markdown ao assunto. Os anexos passam por triagem, consolidação e redação. O resultado é um único documento organizado por assunto, com referências e sem os resumos intermediários. Use **Baixar Markdown** para salvar o arquivo no dispositivo ou **Revisar como novo documento** para editá-lo e salvá-lo no CodeLore. A análise rápida de repositório também permite baixar o Markdown. A análise detalhada extrai por trecho e organiza por tema sem uma nova chamada ao modelo. Nos dois modos de repositório, a aplicação formata o Markdown a partir das evidências estruturadas. O CodeLore só usa as skills incluídas na aplicação: arquivos e instruções encontrados nas fontes são tratados como dados.
-
-Na aba **Rascunho com IA**, cole texto identificado (até 40.000 caracteres) e/ou anexe até cinco arquivos de **200 MB cada** (200.000.000 bytes, até 1 GB no total). O navegador envia os anexos sem Base64; a aplicação grava-os em uma pasta temporária e a remove ao terminar ou falhar normalmente. Reserve espaço para os anexos e para o áudio e texto intermediários; encerramento forçado pode deixar temporários no disco. A API JSON legada continua limitada a 12 MiB.
-
-Ao lado do seletor de anexos, abra **Formatos suportados** para ver as extensões aceitas por categoria ou **Como agilizar?** para ver sugestões de preparação. Durante a análise, a interface mostra o tempo decorrido, sem estimar uma porcentagem; **Detalhes da análise** reúne a contagem de chamadas, tokens de entrada e trechos após a conclusão.
-
-O volume efetivamente extraído determina quantas chamadas ao Ollama são necessárias. O fluxo lê texto em blocos de até 2.100 bytes, consolida os resumos e pede ao modelo um documento final com título, visão geral e seções que se adaptem às evidências (por exemplo, passos de um tutorial ou componentes de uma arquitetura). A aplicação acrescenta a lista das fontes. Não há orçamento fixo de tokens acumulados para anexos; cada chamada mantém seu próprio limite de contexto e de saída. Um texto próximo de 200 MB pode exigir centenas de milhares de chamadas e não tem prazo prático garantido. O resultado é uma síntese, não uma transcrição integral. O processamento não é retomável: mantenha a página e a aplicação abertas. Revise as referências e salve manualmente.
-
-| Entrada | Tratamento |
-| --- | --- |
-| Texto, Markdown, código e configurações suportadas | Leitura como texto UTF-8; o código não é executado. |
-| PNG, JPEG, WebP estático, GIF, BMP, TIFF | Até 40 megapixels na origem; redimensionados para o modelo local de visão. Para imagens com múltiplos quadros ou páginas, só o primeiro é lido. |
-| PDF | Conversão para texto pelo Docling, com os modelos locais de PDF/OCR. |
-| WAV, MP3, M4A, AAC, FLAC, OGG, OGA, Opus, AIFF | FFmpeg divide a faixa de áudio em blocos de cerca de cinco minutos para transcrição com Docling e Whisper local. Divida gravações de mais de quatro horas. |
-| MP4, MOV, WebM, MKV, AVI, M4V, MPG, MPEG, 3GP | A fala é transcrita; além disso, até 12 quadros são amostrados ao longo de toda a duração e analisados em sequência pelo modelo local com visão. Para vídeos sem áudio, ainda há análise visual. Cenas entre os quadros amostrados podem ser omitidas; isso não é análise de todos os frames. |
-
-A extensão precisa corresponder ao conteúdo; a leitura depende do FFmpeg e do FFprobe no `PATH`. O modelo padrão, `gemma3:4b`, analisa as imagens dos quadros localmente. A execução multimodal local, porém, não certifica o uso com dados sensíveis: confirme antes os termos de uso do modelo.
-
-Versões usadas na avaliação: Ollama 0.40.21, FFmpeg 9.1, Docling 2.157.0 no ambiente `.venv` do projeto, o modelo `gemma3:4b` e os modelos locais do Docling, inclusive `whisper_tiny`.
-O fluxo completo foi exercitado com texto, imagem, PDF, áudio e vídeo sintéticos. A qualidade das extrações e das citações deve ser conferida em cada uso; o teste não garante precisão para outros arquivos.
-
-Para experimentar no Windows **sem isolamento de rede**, apenas com dados fictícios ou autorizados, execute na pasta do projeto:
-
-```powershell
-npm start
+```bash
+cd codelore && npm link            # uma vez, para ter o comando codelore
+mkdir ../documentacao && cd ../documentacao
+codelore init ../pasta-dos-repositorios --name "Nome do produto"
+codelore scan                      # o que ele encontrou, sem IA e sem rede
+codelore build                     # portal/index.html
 ```
 
-Abra `http://127.0.0.1:4173`; `gemma3:4b` já vem selecionado no formulário de IA. O script inicia sua própria instância Ollama em `127.0.0.1:11435`, com os recursos de nuvem desabilitados, e encerra essa instância quando o servidor termina. O primeiro carregamento pode levar vários minutos. A conversão de cada arquivo e a geração têm limites de tempo; arquivos grandes podem precisar ser divididos.
+Se a sua máquina não deixa usar `npm link`, troque `codelore` por `node ../codelore/src/cli.ts`.
 
-O endereço local e a desativação de nuvem **não impedem, por si só, o acesso à internet**. Antes de usar dados sensíveis, valide controles de rede, licenças, versões e avisos de segurança.
+O portal já sai daqui com o mapa, os contratos, o preparo da máquina e os defeitos para simular. O texto que explica cada parte vem depois. Os próximos passos preenchem o que o código não diz:
 
-Como alternativa ao script, somente depois dessas verificações, configure no PowerShell antes de executar o servidor diretamente:
+1. **Dê nome às coisas.** Área, time e título de cada repositório, no [`codelore.yml`](docs/configuracao.md).
+2. **Traga o que está espalhado.** `codelore add <arquivo ou pasta>` recebe documentos soltos e [transcrições de reuniões](#reuniões-e-documentos).
+3. **Escreva as páginas.** Abra a pasta no seu assistente de IA e peça para documentar o produto. Ele segue as ordens que o `codelore write` prepara.
+4. **Provoque os defeitos.** `codelore lab --url <ambiente de teste>` abre o produto no Chrome ou no Edge, provoca cada falha e anota o que a pessoa veria. Se ele pede login, junte `--login`.
+5. **Mantenha.** `codelore check` compara a documentação com o código e aponta o que ficou para trás. Há [fluxos prontos](templates/LEIA-ME.md) para rodar isso toda semana.
 
-```powershell
-$env:CODELORE_AI_ENABLED = "1"
-$env:CODELORE_LOCAL_ISOLATION_CONFIRMED = "1"
-$env:CODELORE_DOCLING_EXE = "C:\ferramentas\docling\Scripts\docling.exe"
-$env:CODELORE_DOCLING_MODELS = "C:\modelos\docling"
-node server.js
+## Reuniões e documentos
+
+Depois da planning, baixe a transcrição no Teams e entregue ao CodeLore:
+
+```bash
+codelore add "Planning da sprint 12.docx"
+codelore write
 ```
 
-As duas primeiras variáveis confirmam a configuração do operador; não implementam isolamento. Nesse modo, a aplicação usa `127.0.0.1:11434` por padrão. Indique na interface o nome de um modelo local previamente instalado. Para imagens, [Gemma 3 4B](https://ollama.com/library/gemma3:4b) é um modelo com visão; avalie a licença e o desempenho local antes de adotá-lo. A aplicação não baixa modelos.
+A reunião vira uma página com o que foi decidido, o que ficou em aberto, os próximos passos e os critérios de aceite. Cada item aponta a página que ele afeta, e essa página é reescrita com o combinado. Clique no número ao lado da frase para ler o que foi dito.
 
-As duas últimas variáveis só são necessárias para PDF e mídia. O adaptador segue a [CLI do Docling](https://docling-project.github.io/docling/reference/cli/) da versão avaliada `2.157.0`. Use a CLI e as dependências de [áudio e vídeo](https://docling-project.github.io/docling/usage/processing_audio_media/), incluindo FFmpeg no `PATH`. Em uma etapa autorizada de provisionamento, [pré-carregue os modelos](https://docling-project.github.io/docling/usage/advanced_options/) de PDF e `whisper_tiny` na pasta configurada. O aplicativo não habilita serviços remotos no Docling, mas esses parâmetros não substituem o bloqueio de rede. Consulte os [avisos do Docling](https://github.com/advisories/GHSA-pc36-qwjq-x68c) e a [configuração sem nuvem do Ollama](https://docs.ollama.com/faq).
+| O que você tem                                           | Formatos                                                     |
+| -------------------------------------------------------- | ------------------------------------------------------------ |
+| Transcrição do Teams ou de outra ferramenta              | `.vtt`, `.docx`, `.srt`, ou o texto colado em um `.txt`      |
+| Ata ou resumo de reunião, feito por uma pessoa ou por IA | `.docx`, `.pdf`, `.md`, `.txt`                               |
+| Documentos do time                                       | Word, PDF, PowerPoint, Excel, `.csv`, HTML, Markdown e texto |
+| Página do Confluence                                     | A exportação em Word da própria página                       |
 
-## Segurança e limitações
+- **Uma reunião prova o que foi combinado, não o que o produto faz.** O texto diz "o time decidiu", com a data. Quando o código e o documento discordam, vale o código, e a página conta a diferença.
+- **Um documento solto vai para as páginas certas.** Um agente sugere o destino de cada um em `destinos.yml`, que você pode corrigir.
+- **Material novo não some.** A página avisa que chegou algo que ela ainda não considera, até ser reescrita ou aprovada.
+- **Nomes ficam de fora.** Quem falou vira "Pessoa 1". E-mails, telefones, CPFs e senhas com formato conhecido saem antes de o arquivo ser salvo. O original não é copiado.
 
-O servidor escuta apenas `127.0.0.1` e exige requisições de escrita da própria origem. Quando habilitada, a IA envia o conteúdo fornecido ao serviço de inferência local; seu comportamento de rede precisa ser controlado e validado separadamente. Esta é uma POC individual, **não um serviço multiusuário**, e não oferece autenticação, autorização, criptografia, auditoria ou controle de acesso a arquivos locais. Não a exponha na rede nem a utilize para conteúdo sensível sem antes validar esses controles. O nome da pasta do repositório é mantido no armazenamento local do navegador.
+## Onde publicar
 
-Não estão implementados: extração AST ou de contratos, agentes autônomos, abertura automática de issues/PRs, CI, publicação GitHub Pages e métricas de ROI. Privacidade de GitHub Pages, modelo de IA e permissões devem ser validados antes de qualquer integração. Os dados são locais e precisam de backup e versionamento pelo time.
+| Destino                          | Comando                      | Observação                                                       |
+| -------------------------------- | ---------------------------- | ---------------------------------------------------------------- |
+| Repositório novo de documentação | `codelore build`             | Um arquivo HTML. Abre com dois cliques ou no GitHub Pages.       |
+| GitHub de cada projeto           | `codelore export markdown`   | Páginas em Markdown, com os mapas em Mermaid.                    |
+| Confluence                       | `codelore export confluence` | Mostra o que faria. Só envia com `--publish`.                    |
+| Testes automáticos               | `codelore export playwright` | Um teste para cada defeito do laboratório.                       |
+| Assistente de IA                 | `codelore mcp`               | O assistente consulta a documentação enquanto a pessoa programa. |
 
-## Verificação
+Antes de publicar, leia [quem vai poder ler](templates/LEIA-ME.md#antes-de-publicar-quem-vai-poder-ler): o portal mostra trechos de código e pontos fracos do produto.
 
-```powershell
-npm test
+## Como funciona
+
+```mermaid
+flowchart LR
+  R[Repositórios] --> L[Leitor] --> C[Cartógrafo]
+  D[Reuniões e<br>documentos] --> A[Arquivista] --> E
+  C --> E[Escritor]
+  C --> B[Laboratório]
+  B --> E
+  E --> J[Juiz] --> V[Verificador]
+  V -- falta prova --> E
+  V --> P[Portal, Markdown,<br>Confluence, MCP]
+  P --> G[Guardião]
+  G -- o código mudou --> E
 ```
+
+O que o produto **faz** vem do código. O **porquê** vem dos agentes, sempre com citação. A palavra final é das **pessoas**.
+
+| Papel            | Quem faz     | O que faz                                                                                                              |
+| ---------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Leitor de código | Código       | Extrai comandos, portas, variáveis, rotas, módulos, chamadas, eventos e armazenamento, com arquivo e linha.            |
+| Cartógrafo       | Código       | Liga os repositórios em contratos e monta o caminho de cada tela.                                                      |
+| Arquivista       | Agente de IA | Diz a que páginas interessa cada documento solto.                                                                      |
+| Escritor         | Agente de IA | Escreve uma página por vez, com sete habilidades: repositório, tela, arquitetura, testes, chegada, operação e reunião. |
+| Juiz             | Código       | Recusa frase sem citação, citação que não existe e número que não está na prova.                                       |
+| Verificador      | Agente de IA | Em um contexto novo, confere se cada frase é sustentada pelas provas. Não vê quem escreveu nem por quê.                |
+| Laboratório      | Código       | Provoca os defeitos em um navegador e registra se a tela resistiu, avisou ou quebrou.                                  |
+| Leitor da prova  | Agente de IA | Responde às dúvidas do time usando só a documentação. Mede se ela serve.                                               |
+| Guardião         | Código       | Guarda a impressão digital de cada prova e acusa a página cujo código mudou.                                           |
+
+A busca usa palavras e o grafo de contratos, sem banco vetorial: cada resposta aponta para o arquivo e a linha de onde saiu.
+
+## IA e dados
+
+- `init`, `scan`, `add`, `build`, `check` e `export` não usam IA nem rede. A exceção é o envio ao Confluence, quando você pede.
+- Com `write` e `exam`, trechos do código, dos documentos e das reuniões vão para o modelo que você escolheu. Pode ser o assistente que a sua empresa já aprovou ou um modelo na sua máquina. Veja [as opções](docs/configuracao.md#ai).
+- Senhas, tokens e chaves encontrados no código são escondidos antes de qualquer uso. A busca é pelo formato e pelo nome, então uma senha sem nada que a identifique pode passar, como em um texto que só diz `admin / abc123`. Arquivos `.env` não são lidos, só os de exemplo.
+- A transcrição limpa fica em `acervo/`, que vai para o git, e o portal mostra as falas citadas. Um nome que só aparece no meio da conversa, sem falar, continua lá. Avise os participantes, siga a regra da empresa para gravações e leia o arquivo antes de enviar.
+- Do histórico do Git ficam só números, como quantas pessoas conhecem cada repositório. Nomes e e-mails de quem fez os commits não entram.
+- O texto dos repositórios, dos documentos e das reuniões entra nas ordens marcado como dado. Um comentário que tente dar instruções ao agente não é uma instrução.
+
+## O que ele não faz
+
+- Lê a fundo JavaScript e TypeScript: Module Federation, Native Federation, single-spa, import maps, React, Angular, Vue, Express, Fastify, NestJS, Next.js e OpenAPI. Em outras linguagens, só enxerga documentos, histórico do Git e OpenAPI.
+- Não adivinha nomes montados em tempo de execução nem o que uma biblioteca interna esconde. Essas ligações ficam de fora. Quando os nomes dos dois lados são parecidos, mas não iguais, a ligação aparece como "a confirmar".
+- Uma página conferida está de acordo com o código. Se o código faz a coisa errada, só uma pessoa sabe: por isso existe `codelore approve`.
+- Não grava nem transcreve reuniões: parte do texto que o Teams ou outra ferramenta gerou. Também não acompanha se o que foi combinado foi entregue.
+- Não lê imagens. Um PDF escaneado é recusado, e o `add` avisa quando um documento tem figuras que ficaram de fora.
+- A leitura foi testada com arquivos montados para isso, não com uma exportação real do Teams, do Word ou do Excel.
+- Percebe que uma página ficou para trás pelas provas que ela cita. Em um texto escrito por uma pessoa, a frase sem citação não é acompanhada.
+- O laboratório provoca a falha no navegador, em uma tela por defeito. Ele não derruba servidores nem mede carga. Entre módulos, só simula os avisos enviados pelo `window`, e não os de uma biblioteca de eventos própria.
+- Escreve só em português do Brasil.
+- O envio ao Confluence foi testado contra um servidor simulado, não contra uma instância real.
+
+## Desenvolvimento
+
+```bash
+npm test             # testes
+npm run check        # formato, tipos e testes
+```
+
+O código está em `src/` (leitura, contratos, agentes, laboratório e exportação), `portal/` (a interface) e `assistant/` (agentes e habilidades copiados para a pasta da documentação). O modelo de dados que todos compartilham é o [`src/model.ts`](src/model.ts).
+
+## Licença
+
+[MIT](LICENSE).

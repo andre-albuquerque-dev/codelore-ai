@@ -1,3 +1,7 @@
-data/
 node_modules/
-.venv/
+portal/dist/
+.codelore/
+out/
+.env
+*.log
+demo/docs/portal/

@@ -1,0 +1,32 @@
+name: Loja Aurora
+summary: Loja virtual fictícia dividida em microfrontends. Serve para demonstrar o CodeLore com defeitos plantados de propósito.
+repos:
+  - path: ../../.codelore/demo/repos/aurora-shell
+    title: Casca da loja
+    domain: Navegação
+    team: Plataforma
+  - path: ../../.codelore/demo/repos/aurora-catalog
+    title: Catálogo
+    domain: Compra
+  - path: ../../.codelore/demo/repos/aurora-cart
+    title: Carrinho
+    domain: Compra
+  - path: ../../.codelore/demo/repos/aurora-account
+    title: Conta
+    domain: Cliente
+  - path: ../../.codelore/demo/repos/aurora-ui
+    title: Componentes
+    domain: Plataforma
+  - path: ../../.codelore/demo/repos/aurora-api
+    title: API da loja
+    domain: Serviços
+lab:
+  url: http://localhost:3000
+  examples:
+    id: p1
+  paths:
+    POST /api/orders: [open /produto/p1, click add-p1, click nav-cart, click checkout]
+    cart:add: [open /, click add-p1]
+    GET /api/account: [open /, click sign-in, open /conta]
+    aurora.session: [open /, click sign-in, open /conta]
+    aurora.cart: [open /, click add-p1]
