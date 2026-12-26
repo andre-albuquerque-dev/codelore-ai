@@ -1,0 +1,373 @@
+{
+  "contracts": [
+    {
+      "kind": "module",
+      "name": "catalog/Showcase",
+      "from": "aurora-shell",
+      "to": "aurora-catalog"
+    },
+    {
+      "kind": "module",
+      "name": "catalog/Product",
+      "from": "aurora-shell",
+      "to": "aurora-catalog"
+    },
+    {
+      "kind": "module",
+      "name": "cart/Badge",
+      "from": "aurora-shell",
+      "to": "aurora-cart"
+    },
+    {
+      "kind": "module",
+      "name": "cart/Cart",
+      "from": "aurora-shell",
+      "to": "aurora-cart"
+    },
+    {
+      "kind": "module",
+      "name": "account/Profile",
+      "from": "aurora-shell",
+      "to": "aurora-account"
+    },
+    {
+      "kind": "package",
+      "name": "@aurora/ui",
+      "from": "aurora-shell",
+      "to": "aurora-ui"
+    },
+    {
+      "kind": "package",
+      "name": "@aurora/ui",
+      "from": "aurora-catalog",
+      "to": "aurora-ui"
+    },
+    {
+      "kind": "package",
+      "name": "@aurora/ui",
+      "from": "aurora-cart",
+      "to": "aurora-ui"
+    },
+    {
+      "kind": "package",
+      "name": "@aurora/ui",
+      "from": "aurora-account",
+      "to": "aurora-ui"
+    },
+    {
+      "kind": "api",
+      "name": "GET /api/products",
+      "from": "aurora-catalog",
+      "to": "aurora-api"
+    },
+    {
+      "kind": "api",
+      "name": "GET /api/products/:id",
+      "from": "aurora-catalog",
+      "to": "aurora-api"
+    },
+    {
+      "kind": "api",
+      "name": "POST /api/orders",
+      "from": "aurora-cart",
+      "to": "aurora-api"
+    },
+    {
+      "kind": "api",
+      "name": "GET /api/account",
+      "from": "aurora-account",
+      "to": "aurora-api"
+    },
+    {
+      "kind": "event",
+      "name": "cart:add",
+      "from": "aurora-catalog",
+      "to": "aurora-cart"
+    },
+    {
+      "kind": "storage",
+      "name": "aurora.session",
+      "from": "aurora-shell",
+      "to": "aurora-account"
+    }
+  ],
+  "findings": [
+    {
+      "rule": "remote-unguarded",
+      "repos": ["aurora-shell"],
+      "about": "cart/Badge"
+    },
+    {
+      "rule": "expose-orphan",
+      "repos": ["aurora-cart"],
+      "about": "cart/LegacySummary"
+    },
+    {
+      "rule": "event-without-listener",
+      "repos": ["aurora-cart"],
+      "about": "cart:cleared"
+    },
+    {
+      "rule": "event-without-publisher",
+      "repos": ["aurora-shell"],
+      "about": "session:expired"
+    },
+    {
+      "rule": "shared-version-mismatch",
+      "repos": ["aurora-account"],
+      "about": "react"
+    },
+    {
+      "rule": "shared-version-mismatch",
+      "repos": ["aurora-account"],
+      "about": "react-dom"
+    },
+    {
+      "rule": "env-undocumented",
+      "repos": ["aurora-cart"],
+      "about": "API_URL"
+    },
+    {
+      "rule": "doc-broken-reference",
+      "repos": ["aurora-shell"],
+      "about": "npm run start:all"
+    },
+    {
+      "rule": "doc-broken-reference",
+      "repos": ["aurora-shell"],
+      "about": "src/bootstrap/registerRemotes.ts"
+    },
+    {
+      "rule": "repo-without-setup",
+      "repos": ["aurora-account"],
+      "about": "aurora-account"
+    },
+    {
+      "rule": "repo-without-setup",
+      "repos": ["aurora-cart"],
+      "about": "aurora-cart"
+    },
+    {
+      "rule": "repo-without-setup",
+      "repos": ["aurora-api"],
+      "about": "aurora-api"
+    },
+    {
+      "rule": "call-unhandled",
+      "repos": ["aurora-cart"],
+      "about": "POST /api/orders"
+    },
+    {
+      "rule": "runtime-mismatch",
+      "repos": ["aurora-api"],
+      "about": "node"
+    },
+    {
+      "rule": "knowledge-concentrated",
+      "repos": ["aurora-cart"],
+      "about": "aurora-cart"
+    },
+    {
+      "rule": "port-conflict",
+      "repos": ["aurora-cart", "aurora-account"],
+      "about": "3002"
+    },
+    {
+      "rule": "env-file-ignored",
+      "repos": ["aurora-api"],
+      "about": "aurora-api"
+    },
+    {
+      "rule": "env-file-ignored",
+      "repos": ["aurora-catalog"],
+      "about": "aurora-catalog"
+    },
+    {
+      "rule": "knowledge-lost",
+      "repos": ["aurora-account"],
+      "about": "aurora-account"
+    },
+    {
+      "rule": "repo-without-setup",
+      "repos": ["aurora-ui"],
+      "about": "aurora-ui"
+    },
+    {
+      "rule": "storage-unsafe-parse",
+      "repos": ["aurora-cart"],
+      "about": "aurora.cart"
+    },
+    {
+      "rule": "contract-untested",
+      "repos": ["aurora-account", "aurora-cart", "aurora-catalog", "aurora-shell"],
+      "about": "contratos"
+    },
+    {
+      "rule": "repo-without-owner",
+      "repos": ["aurora-account"],
+      "about": "aurora-account"
+    },
+    {
+      "rule": "repo-without-owner",
+      "repos": ["aurora-api"],
+      "about": "aurora-api"
+    },
+    {
+      "rule": "repo-without-owner",
+      "repos": ["aurora-cart"],
+      "about": "aurora-cart"
+    },
+    {
+      "rule": "test-outside-pipeline",
+      "repos": ["aurora-shell"],
+      "about": "e2e"
+    },
+    {
+      "rule": "remote-port-mismatch",
+      "repos": ["aurora-shell", "aurora-account"],
+      "about": "account"
+    }
+  ],
+  "behaviour": [
+    {
+      "failure": "down",
+      "target": "module:cart",
+      "url": "/",
+      "verdict": "broke",
+      "seen": "A página inteira fica em branco, sem cabeçalho nem mensagem."
+    },
+    {
+      "failure": "down",
+      "target": "module:cart",
+      "url": "/carrinho",
+      "verdict": "broke",
+      "seen": "A página inteira fica em branco, sem cabeçalho nem mensagem."
+    },
+    {
+      "failure": "down",
+      "target": "module:catalog",
+      "url": "/",
+      "verdict": "degraded",
+      "seen": "O cabeçalho continua e aparece \"O catálogo está indisponível no momento.\""
+    },
+    {
+      "failure": "down",
+      "target": "module:catalog",
+      "url": "/produto/p1",
+      "verdict": "degraded",
+      "seen": "O cabeçalho continua e aparece \"Não foi possível abrir este produto agora.\""
+    },
+    {
+      "failure": "down",
+      "target": "module:account",
+      "url": "/conta",
+      "verdict": "degraded",
+      "seen": "O cabeçalho continua e aparece \"A área da conta está indisponível no momento.\""
+    },
+    {
+      "failure": "error",
+      "target": "POST /api/orders",
+      "url": "/carrinho",
+      "verdict": "broke",
+      "seen": "O botão fica em \"Enviando pedido…\" e desabilitado, sem nenhuma mensagem de erro."
+    },
+    {
+      "failure": "down",
+      "target": "POST /api/orders",
+      "url": "/carrinho",
+      "verdict": "broke",
+      "seen": "O botão fica em \"Enviando pedido…\" e desabilitado, sem nenhuma mensagem de erro."
+    },
+    {
+      "failure": "invalid",
+      "target": "POST /api/orders",
+      "url": "/carrinho",
+      "verdict": "broke",
+      "seen": "O botão fica em \"Enviando pedido…\" e desabilitado, sem nenhuma mensagem de erro."
+    },
+    {
+      "failure": "error",
+      "target": "GET /api/products",
+      "url": "/",
+      "verdict": "degraded",
+      "seen": "Aparece \"Não foi possível carregar os produtos.\" com o botão \"Tentar de novo\"."
+    },
+    {
+      "failure": "down",
+      "target": "GET /api/products",
+      "url": "/",
+      "verdict": "degraded",
+      "seen": "Aparece \"Não foi possível carregar os produtos.\" com o botão \"Tentar de novo\"."
+    },
+    {
+      "failure": "empty",
+      "target": "GET /api/products",
+      "url": "/",
+      "verdict": "degraded",
+      "seen": "Aparece \"Nenhum produto disponível por enquanto.\""
+    },
+    {
+      "failure": "invalid",
+      "target": "GET /api/products",
+      "url": "/",
+      "verdict": "degraded",
+      "seen": "Aparece \"Não foi possível carregar os produtos.\" com o botão \"Tentar de novo\"."
+    },
+    {
+      "failure": "error",
+      "target": "GET /api/products/:id",
+      "url": "/produto/p1",
+      "verdict": "degraded",
+      "seen": "Aparece \"Não foi possível carregar este produto.\" com o botão \"Tentar de novo\"."
+    },
+    {
+      "failure": "invalid",
+      "target": "GET /api/products/:id",
+      "url": "/produto/p1",
+      "verdict": "degraded",
+      "seen": "Aparece \"Não foi possível carregar este produto.\" com o botão \"Tentar de novo\"."
+    },
+    {
+      "failure": "error",
+      "target": "GET /api/account",
+      "url": "/conta",
+      "verdict": "degraded",
+      "seen": "Aparece \"Não foi possível carregar sua conta.\" e o resto da loja continua funcionando."
+    },
+    {
+      "failure": "down",
+      "target": "GET /api/account",
+      "url": "/conta",
+      "verdict": "degraded",
+      "seen": "Aparece \"Não foi possível carregar sua conta.\" e o resto da loja continua funcionando."
+    },
+    {
+      "failure": "invalid",
+      "target": "GET /api/account",
+      "url": "/conta",
+      "verdict": "degraded",
+      "seen": "Aparece \"Não foi possível carregar sua conta.\" e o resto da loja continua funcionando."
+    },
+    {
+      "failure": "invalid",
+      "target": "aurora.session",
+      "url": "/conta",
+      "verdict": "survived",
+      "seen": "A tela trata como visitante e mostra \"Entre para ver sua conta.\""
+    },
+    {
+      "failure": "invalid",
+      "target": "aurora.cart",
+      "url": "/",
+      "verdict": "broke",
+      "seen": "A página inteira fica em branco, sem cabeçalho nem mensagem."
+    },
+    {
+      "failure": "invalid",
+      "target": "aurora.cart",
+      "url": "/carrinho",
+      "verdict": "broke",
+      "seen": "A página inteira fica em branco, sem cabeçalho nem mensagem."
+    }
+  ]
+}

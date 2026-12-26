@@ -1,0 +1,5 @@
+import { createApp } from './app.ts';
+
+const port = Number(process.env.PORT ?? 4000);
+
+createApp().listen(port, () => console.log(`aurora-api em http://localhost:${port}`));
