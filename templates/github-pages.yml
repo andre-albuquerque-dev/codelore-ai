@@ -1,0 +1,69 @@
+# Copie para .github/workflows/github-pages.yml no repositório de documentação (onde está o codelore.yml).
+# No GitHub: Settings > Pages > Source: GitHub Actions.
+# Ajuste as três linhas marcadas com AJUSTE. Não usa segredos: só lê repositórios públicos.
+# Se algum repositório for privado, leia o LEIA-ME.md antes.
+name: Publicar documentação
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 9 * * 1-5'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      # AJUSTE: repositórios do produto. Eles são clonados ao lado da pasta "documentacao",
+      # então no codelore.yml os caminhos ficam como ../nome-do-repositorio.
+      REPOSITORIOS: minha-org/repositorio-um minha-org/repositorio-dois
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: documentacao
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: minha-org/codelore # AJUSTE: onde está o CodeLore
+          ref: 0000000000000000000000000000000000000000 # AJUSTE: SHA do commit do CodeLore
+          path: codelore
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+        working-directory: codelore
+      # O histórico completo é necessário: o CodeLore mede quem conhece cada parte e data os documentos.
+      - name: Baixar os repositórios
+        run: |
+          for repositorio in $REPOSITORIOS; do
+            git clone "$GITHUB_SERVER_URL/$repositorio.git" "${repositorio##*/}"
+          done
+      - run: node codelore/src/cli.ts build -C documentacao
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: documentacao/portal
+
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

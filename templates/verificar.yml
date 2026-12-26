@@ -1,0 +1,71 @@
+# Copie para .github/workflows/verificar.yml no repositório de documentação.
+# Abre (ou atualiza) uma issue quando o código mudou e a documentação ficou para trás.
+#
+# Para ler repositórios privados, o token automático do Actions não basta: ele só enxerga este repositório.
+# Crie um fine-grained personal access token (ou o token de um GitHub App) com:
+#   - acesso somente aos repositórios listados abaixo (e ao do CodeLore, se for privado);
+#   - permissão "Contents: Read-only", e nenhuma outra;
+#   - data de validade curta.
+# Guarde em Settings > Secrets and variables > Actions com o nome CODELORE_READ_TOKEN.
+# Se tudo for público, não precisa criar o segredo.
+name: Verificar documentação
+
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    env:
+      # AJUSTE: repositórios do produto, clonados ao lado da pasta "documentacao" (no codelore.yml: ../nome).
+      REPOSITORIOS: minha-org/repositorio-um minha-org/repositorio-dois
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: documentacao
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: minha-org/codelore # AJUSTE: onde está o CodeLore
+          ref: 0000000000000000000000000000000000000000 # AJUSTE: SHA do commit do CodeLore
+          path: codelore
+          token: ${{ secrets.CODELORE_READ_TOKEN || github.token }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+        working-directory: codelore
+      - name: Baixar os repositórios
+        env:
+          GH_TOKEN: ${{ secrets.CODELORE_READ_TOKEN || github.token }}
+        run: |
+          for repositorio in $REPOSITORIOS; do
+            gh repo clone "$repositorio" "${repositorio##*/}"
+          done
+      - name: Conferir e avisar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITULO: Documentação desatualizada
+        run: |
+          codigo=0
+          node codelore/src/cli.ts check -C documentacao > relatorio.md || codigo=$?
+          cat relatorio.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$codigo" -eq 0 ]; then exit 0; fi
+          # Código 1 com relatório: há o que revisar. Qualquer outro caso é erro da verificação.
+          if [ "$codigo" -ne 1 ] || [ ! -s relatorio.md ]; then exit 1; fi
+          numero=$(gh issue list --state open --search "in:title \"$TITULO\"" --json number --jq '.[0].number // empty')
+          if [ -n "$numero" ]; then
+            gh issue edit "$numero" --body-file relatorio.md
+          else
+            gh issue create --title "$TITULO" --body-file relatorio.md
+          fi

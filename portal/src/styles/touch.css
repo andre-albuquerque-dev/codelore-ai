@@ -1,0 +1,54 @@
+/* Under a thumb, whatever stands alone is at least 44px. Links inside a sentence keep the height of their line. */
+@media (pointer: coarse) {
+  :root {
+    --control: 2.75rem;
+  }
+  .product,
+  .switch span,
+  .segments a,
+  .button-small,
+  .check,
+  .back,
+  .contract-link,
+  .steps > li > label,
+  .tally a,
+  summary {
+    min-block-size: var(--control);
+  }
+  .product,
+  .back,
+  .contract-link,
+  summary {
+    display: flex;
+    align-items: center;
+  }
+  .find,
+  .button-icon {
+    min-inline-size: var(--control);
+  }
+  .lab-list li a {
+    padding-block: var(--space-sm);
+  }
+
+  /* The padding of an inline link grows the area that answers and moves nothing around it. */
+  :is(td, th, dd, p, figcaption) > a:only-child:not(.cite, .try, .contract-link),
+  :is(li, h2, h3) > a:first-child:not(.cite, .try, .contract-link),
+  .finding-list a,
+  .screen-results a {
+    padding-block: 0.8rem;
+  }
+
+  .cite,
+  .try {
+    position: relative;
+  }
+  .cite::after,
+  .try::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--space-sm)) calc(-1 * var(--space-2xs));
+  }
+  .cite:not(.cite-number)::after {
+    inset-inline: calc(-1 * var(--space-sm));
+  }
+}

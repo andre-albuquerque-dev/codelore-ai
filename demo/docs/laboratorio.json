@@ -1,0 +1,436 @@
+{
+  "down:module:account": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"A área da conta está indisponível no momento\".",
+    "errors": [
+      "[ Federation Runtime ]: Failed to load script resources. #RUNTIME-008"
+    ],
+    "url": "/conta",
+    "screen": "/conta",
+    "ranAt": "2026-12-26T08:31:58.174Z",
+    "mark": "3148019fa8f6",
+    "code": {
+      "aurora-shell": "825e935a2934",
+      "aurora-account": "faa3c84248d9"
+    }
+  },
+  "down:module:cart": {
+    "verdict": "broke",
+    "detail": "A página inteira fica em branco.",
+    "errors": [
+      "[ Federation Runtime ]: Failed to load script resources. #RUNTIME-008"
+    ],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:32:01.583Z",
+    "mark": "8775144c3594",
+    "code": {
+      "aurora-shell": "825e935a2934",
+      "aurora-cart": "6c964b97b3b9"
+    }
+  },
+  "down:module:catalog": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"O catálogo está indisponível no momento. Tente novamente em alguns minutos\".",
+    "errors": [
+      "[ Federation Runtime ]: Failed to load script resources. #RUNTIME-008"
+    ],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:32:01.583Z",
+    "mark": "d1884b310b2d",
+    "code": {
+      "aurora-shell": "825e935a2934",
+      "aurora-catalog": "96c356529d20"
+    }
+  },
+  "duplicate:cart:add": {
+    "verdict": "broke",
+    "detail": "A repetição mudou o resultado: um número foi de 1 para 2.",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:32:37.858Z",
+    "mark": "a300d110af1d",
+    "code": {
+      "aurora-catalog": "96c356529d20",
+      "aurora-cart": "6c964b97b3b9"
+    }
+  },
+  "empty:GET /api/products": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"Nenhum produto disponível por enquanto\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:31:59.097Z",
+    "mark": "49454a2e22e2",
+    "code": {
+      "aurora-catalog": "96c356529d20",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "error:GET /api/account": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"Não foi possível carregar sua conta\".",
+    "errors": [],
+    "url": "/conta",
+    "screen": "/conta",
+    "ranAt": "2026-12-26T08:32:27.338Z",
+    "mark": "95c1c88544ab",
+    "code": {
+      "aurora-account": "faa3c84248d9",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "error:GET /api/products": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"Não foi possível carregar os produtos\" e \"Tentar de novo\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:32:01.583Z",
+    "mark": "86f7481da5dc",
+    "code": {
+      "aurora-catalog": "96c356529d20",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "error:GET /api/products/:id": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"Não foi possível carregar este produto\" e \"Tentar de novo\".",
+    "errors": [],
+    "url": "/produto/p1",
+    "screen": "/produto/:id",
+    "ranAt": "2026-12-26T08:32:25.578Z",
+    "mark": "33e082d64a7e",
+    "code": {
+      "aurora-catalog": "96c356529d20",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "error:POST /api/orders": {
+    "verdict": "broke",
+    "detail": "A tela para em \"Enviando pedido…\", sem nenhuma mensagem de erro.",
+    "errors": [
+      "Cannot read properties of undefined (reading 'toUpperCase')"
+    ],
+    "url": "/carrinho",
+    "screen": "/carrinho",
+    "ranAt": "2026-12-26T08:32:24.338Z",
+    "mark": "d681351a0467",
+    "code": {
+      "aurora-cart": "6c964b97b3b9",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "expired:GET /api/account": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"Não foi possível carregar sua conta\".",
+    "errors": [],
+    "url": "/conta",
+    "screen": "/conta",
+    "ranAt": "2026-12-26T08:32:27.338Z",
+    "mark": "415b5b7b1bf3",
+    "code": {
+      "aurora-account": "faa3c84248d9",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "expired:GET /api/products": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"Não foi possível carregar os produtos\" e \"Tentar de novo\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:32:01.584Z",
+    "mark": "3fffc7ca5ae6",
+    "code": {
+      "aurora-catalog": "96c356529d20",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "expired:GET /api/products/:id": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"Não foi possível carregar este produto\" e \"Tentar de novo\".",
+    "errors": [],
+    "url": "/produto/p1",
+    "screen": "/produto/:id",
+    "ranAt": "2026-12-26T08:32:25.578Z",
+    "mark": "4c6a5d78dbfb",
+    "code": {
+      "aurora-catalog": "96c356529d20",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "expired:POST /api/orders": {
+    "verdict": "broke",
+    "detail": "A tela para em \"Enviando pedido…\", sem nenhuma mensagem de erro.",
+    "errors": [
+      "Cannot read properties of undefined (reading 'toUpperCase')"
+    ],
+    "url": "/carrinho",
+    "screen": "/carrinho",
+    "ranAt": "2026-12-26T08:32:24.338Z",
+    "mark": "412b03263d69",
+    "code": {
+      "aurora-cart": "6c964b97b3b9",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "invalid:aurora.cart": {
+    "verdict": "broke",
+    "detail": "A página inteira fica em branco.",
+    "errors": [
+      "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+    ],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:32:37.858Z",
+    "mark": "b703b6a08adc",
+    "code": {
+      "aurora-cart": "6c964b97b3b9"
+    }
+  },
+  "invalid:aurora.session": {
+    "verdict": "survived",
+    "detail": "A tela abre como se o dado não existisse.",
+    "errors": [],
+    "url": "/conta",
+    "screen": "/conta",
+    "ranAt": "2026-12-26T08:32:27.338Z",
+    "mark": "7030d35baa17",
+    "code": {
+      "aurora-shell": "825e935a2934",
+      "aurora-account": "faa3c84248d9"
+    }
+  },
+  "invalid:GET /api/account": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"Não foi possível carregar sua conta\".",
+    "errors": [],
+    "url": "/conta",
+    "screen": "/conta",
+    "ranAt": "2026-12-26T08:32:27.338Z",
+    "mark": "8e140b7d7829",
+    "code": {
+      "aurora-account": "faa3c84248d9",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "invalid:GET /api/products": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"Não foi possível carregar os produtos\" e \"Tentar de novo\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:31:59.097Z",
+    "mark": "191f3387d1e6",
+    "code": {
+      "aurora-catalog": "96c356529d20",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "invalid:GET /api/products/:id": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"Não foi possível carregar este produto\" e \"Tentar de novo\".",
+    "errors": [],
+    "url": "/produto/p1",
+    "screen": "/produto/:id",
+    "ranAt": "2026-12-26T08:32:25.578Z",
+    "mark": "d6e43776d6c5",
+    "code": {
+      "aurora-catalog": "96c356529d20",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "invalid:POST /api/orders": {
+    "verdict": "broke",
+    "detail": "A tela para em \"Enviando pedido…\", sem nenhuma mensagem de erro.",
+    "errors": [
+      "Cannot read properties of undefined (reading 'toUpperCase')"
+    ],
+    "url": "/carrinho",
+    "screen": "/carrinho",
+    "ranAt": "2026-12-26T08:32:24.338Z",
+    "mark": "0ef9b4286043",
+    "code": {
+      "aurora-cart": "6c964b97b3b9",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "missing:aurora.cart": {
+    "verdict": "survived",
+    "detail": "A tela abre sem o dado guardado e sem nenhum erro.",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:32:37.858Z",
+    "mark": "28a2b3c7524d",
+    "code": {
+      "aurora-cart": "6c964b97b3b9"
+    }
+  },
+  "missing:aurora.session": {
+    "verdict": "survived",
+    "detail": "A tela abre sem o dado guardado e sem nenhum erro.",
+    "errors": [],
+    "url": "/conta",
+    "screen": "/conta",
+    "ranAt": "2026-12-26T08:32:27.338Z",
+    "mark": "73f0f6ac48d5",
+    "code": {
+      "aurora-shell": "825e935a2934",
+      "aurora-account": "faa3c84248d9"
+    }
+  },
+  "missing:cart:add": {
+    "verdict": "broke",
+    "detail": "Um número fica errado, sem nenhum aviso: mostra 0 em vez de 1.",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:32:37.858Z",
+    "mark": "5775d1b41285",
+    "code": {
+      "aurora-catalog": "96c356529d20",
+      "aurora-cart": "6c964b97b3b9"
+    }
+  },
+  "missing:module:account": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"A área da conta está indisponível no momento\".",
+    "errors": [
+      "Loading chunk vendors-node_modules_react_jsx-dev-runtime_js failed."
+    ],
+    "url": "/conta",
+    "screen": "/conta",
+    "ranAt": "2026-12-26T08:31:58.175Z",
+    "mark": "5210ec50949a",
+    "code": {
+      "aurora-shell": "825e935a2934",
+      "aurora-account": "faa3c84248d9"
+    }
+  },
+  "missing:module:cart": {
+    "verdict": "broke",
+    "detail": "A página inteira fica em branco.",
+    "errors": [
+      "Loading chunk vendors-node_modules_react_jsx-dev-runtime_js failed."
+    ],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:32:01.583Z",
+    "mark": "62f594856f56",
+    "code": {
+      "aurora-shell": "825e935a2934",
+      "aurora-cart": "6c964b97b3b9"
+    }
+  },
+  "missing:module:catalog": {
+    "verdict": "degraded",
+    "detail": "Perde uma parte e avisa: \"O catálogo está indisponível no momento. Tente novamente em alguns minutos\".",
+    "errors": [
+      "Loading chunk vendors-node_modules_react_jsx-dev-runtime_js failed."
+    ],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:32:01.583Z",
+    "mark": "4c379345a64e",
+    "code": {
+      "aurora-shell": "825e935a2934",
+      "aurora-catalog": "96c356529d20"
+    }
+  },
+  "slow:GET /api/account": {
+    "verdict": "survived",
+    "detail": "Chega ao fim. Durante a espera aparece \"Carregando conta…\".",
+    "errors": [],
+    "url": "/conta",
+    "screen": "/conta",
+    "ranAt": "2026-12-26T08:32:27.338Z",
+    "mark": "4022776b5e04",
+    "code": {
+      "aurora-account": "faa3c84248d9",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "slow:GET /api/products": {
+    "verdict": "survived",
+    "detail": "Chega ao fim. Durante a espera aparece \"Carregando produtos…\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:31:59.096Z",
+    "mark": "cf109d3419ae",
+    "code": {
+      "aurora-catalog": "96c356529d20",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "slow:GET /api/products/:id": {
+    "verdict": "survived",
+    "detail": "Chega ao fim. Durante a espera aparece \"Carregando produto…\".",
+    "errors": [],
+    "url": "/produto/p1",
+    "screen": "/produto/:id",
+    "ranAt": "2026-12-26T08:32:25.578Z",
+    "mark": "727954cca719",
+    "code": {
+      "aurora-catalog": "96c356529d20",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  },
+  "slow:module:account": {
+    "verdict": "survived",
+    "detail": "Chega ao fim. Durante a espera aparece \"Carregando…\".",
+    "errors": [],
+    "url": "/conta",
+    "screen": "/conta",
+    "ranAt": "2026-12-26T08:31:58.175Z",
+    "mark": "e87e1439cf00",
+    "code": {
+      "aurora-shell": "825e935a2934",
+      "aurora-account": "faa3c84248d9"
+    }
+  },
+  "slow:module:cart": {
+    "verdict": "survived",
+    "detail": "Chega ao fim. Durante a espera aparece \"Carrinho …\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:32:01.583Z",
+    "mark": "7826b2a86ebf",
+    "code": {
+      "aurora-shell": "825e935a2934",
+      "aurora-cart": "6c964b97b3b9"
+    }
+  },
+  "slow:module:catalog": {
+    "verdict": "survived",
+    "detail": "Chega ao fim. Durante a espera aparece \"Carregando…\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T08:32:01.583Z",
+    "mark": "b9505647f0cc",
+    "code": {
+      "aurora-shell": "825e935a2934",
+      "aurora-catalog": "96c356529d20"
+    }
+  },
+  "slow:POST /api/orders": {
+    "verdict": "survived",
+    "detail": "Chega ao fim. Durante a espera aparece \"Enviando pedido…\".",
+    "errors": [],
+    "url": "/carrinho",
+    "screen": "/carrinho",
+    "ranAt": "2026-12-26T08:32:24.338Z",
+    "mark": "5a510451ee9f",
+    "code": {
+      "aurora-cart": "6c964b97b3b9",
+      "aurora-api": "de6bbb34b8b0"
+    }
+  }
+}

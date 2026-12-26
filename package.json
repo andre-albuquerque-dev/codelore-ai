@@ -1,0 +1,47 @@
+{
+  "name": "codelore",
+  "version": "2.0.0-alpha.0",
+  "description": "Documentação viva para ecossistemas de muitos repositórios: fatos extraídos do código, texto escrito e conferido por agentes de IA, um portal só.",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "codelore": "src/cli.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "codelore": "node src/cli.ts",
+    "demo": "node demo/materialize.mjs && node src/cli.ts build -C demo/docs",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p portal",
+    "format": "prettier --write .",
+    "check": "prettier --check . && npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@babel/parser": "8.1.9",
+    "@dagrejs/dagre": "3.1.5",
+    "@fontsource-variable/overpass": "6.0.0",
+    "@fontsource-variable/overpass-mono": "6.0.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "esbuild": "0.28.2",
+    "markdown-it": "15.2.1",
+    "minisearch": "7.3.0",
+    "playwright-core": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@babel/types": "8.1.8",
+    "@types/markdown-it": "14.2.0",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2"
+  }
+}
