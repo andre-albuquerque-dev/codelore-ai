@@ -6,12 +6,12 @@ import { useRequest } from './useRequest';
 export default function Product({ id }: { id: string }) {
   const { state, retry } = useRequest(() => getProduct(id), id);
 
-  if (state.status === 'loading') return <p>Carregando produto…</p>;
+  if (state.status === 'loading') return <p>Loading product…</p>;
 
   if (state.status === 'error') {
     return (
       <Notice data-testid="product-error">
-        Não foi possível carregar este produto. <Button onClick={retry}>Tentar de novo</Button>
+        Could not load this product. <Button onClick={retry}>Try again</Button>
       </Notice>
     );
   }
@@ -25,7 +25,7 @@ export default function Product({ id }: { id: string }) {
         <Price value={product.price} />
       </p>
       <Button data-testid={`add-${product.id}`} onClick={() => addToCart(product)}>
-        Adicionar ao carrinho
+        Add to cart
       </Button>
     </article>
   );

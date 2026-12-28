@@ -101,7 +101,7 @@ function render(tokens: Token[], handlers: Handlers, headings: Heading[]): React
           createElement(
             Fragment,
             { key: i },
-            handlers.wide('pre', 'Código', createElement('code', null, token.content.trimEnd())),
+            handlers.wide('pre', 'Code', createElement('code', null, token.content.trimEnd())),
           ),
         );
       // An image would have to come from somewhere else. The text that describes it stays.
@@ -126,8 +126,8 @@ function element(
     const link = handlers.link(String(token.attrGet('href') ?? ''));
     if (!link) return createElement(Fragment, { key }, ...children);
     const outside = link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
-    // "Simular" after a sentence is something to do, not part of the sentence.
-    const action = /^Simular\b/.test(String(children[0])) ? { className: 'try' } : {};
+    // "Simulate" after a sentence is something to do, not part of the sentence.
+    const action = /^Simulate\b/.test(String(children[0])) ? { className: 'try' } : {};
     return createElement('a', { key, href: link.href, ...outside, ...action }, ...children);
   }
   if (token.type === 'heading_open') {
@@ -143,7 +143,7 @@ function element(
     return createElement(
       Fragment,
       { key },
-      handlers.wide('div', 'Tabela', createElement('table', null, ...children)),
+      handlers.wide('div', 'Table', createElement('table', null, ...children)),
     );
   // In a compact list markdown-it hides the paragraph and keeps only its text.
   if (token.hidden || !PLAIN.has(token.tag)) return createElement(Fragment, { key }, ...children);

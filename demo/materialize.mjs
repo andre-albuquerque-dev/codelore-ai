@@ -14,7 +14,7 @@ const ANA = ['Ana Prado', 'ana.prado@aurora.example'];
 const BRUNO = ['Bruno Teixeira', 'bruno.teixeira@aurora.example'];
 const CARLA = ['Carla Nunes', 'carla.nunes@aurora.example'];
 const DIEGO = ['Diego Ramos', 'diego.ramos@aurora.example']; // only works on the cart
-const OTAVIO = ['Otávio Lima', 'otavio.lima@aurora.example']; // gone for more than a year
+const OWEN = ['Owen Lima', 'owen.lima@aurora.example']; // gone for more than a year
 
 /**
  * commit(author, monthsAgo, message, files, changes)
@@ -40,7 +40,7 @@ const HISTORY = {
     commit(
       ANA,
       19.5,
-      'chore: cria o shell da loja',
+      'chore: create the store shell',
       ['.gitignore', '.nvmrc', 'src/index.ts', 'src/bootstrap.tsx'],
       {
         'package.json': [
@@ -51,26 +51,26 @@ const HISTORY = {
         ],
         'rspack.config.mjs': [["      shareStrategy: 'loaded-first',\n", '']],
         'public/index.html': [['#2d2350', '#333333']],
-        'README.md': [[/\n## Testes[\s\S]*$/, '']],
+        'README.md': [[/\n## Tests[\s\S]*$/, '']],
         'src/bootstrap/registerRemotes.ts': REGISTER_REMOTES,
       },
     ),
-    commit(BRUNO, 17, 'feat: vitrine e produto com tela de fallback', [
+    commit(BRUNO, 17, 'feat: storefront and product with a fallback screen', [
       'src/components/RemoteBoundary.tsx',
       'src/pages/HomePage.tsx',
       'src/pages/ProductPage.tsx',
       'src/remotes.d.ts',
       'src/App.tsx',
     ]),
-    commit(CARLA, 14, 'feat: carrinho no cabeçalho', ['src/pages/CartPage.tsx'], {
-      'src/components/Header.tsx': [['<Link to="/conta"', '<Link to="/"']],
+    commit(CARLA, 14, 'feat: cart in the header', ['src/pages/CartPage.tsx'], {
+      'src/components/Header.tsx': [['<Link to="/account"', '<Link to="/"']],
     }),
-    commit(ANA, 11, 'feat: entrar na conta', [
+    commit(ANA, 11, 'feat: sign in to the account', [
       'src/session.ts',
       'src/pages/AccountPage.tsx',
       'src/components/Header.tsx',
     ]),
-    commit(BRUNO, 8, 'ci: testes e build no pull request', [
+    commit(BRUNO, 8, 'ci: tests and build on pull requests', [
       '.github/workflows/ci.yml',
       'src/components/RemoteBoundary.test.tsx',
       'README.md',
@@ -78,89 +78,95 @@ const HISTORY = {
     commit(
       ANA,
       6,
-      'refactor: declara os remotes no rspack e remove o start:all',
+      'refactor: declare remotes in rspack and remove start:all',
       ['package.json', 'rspack.config.mjs'],
       {
         'src/bootstrap/registerRemotes.ts': null,
       },
     ),
-    commit(CARLA, 4, 'test: fluxo de compra no navegador', ['e2e/purchase.spec.ts', 'playwright.config.ts']),
-    commit(BRUNO, 2, 'chore: define os responsáveis pelo código', ['CODEOWNERS']),
-    commit(CARLA, 0.7, 'style: cor da marca no cabeçalho', ['public/index.html']),
+    commit(CARLA, 4, 'test: purchase flow in the browser', ['e2e/purchase.spec.ts', 'playwright.config.ts']),
+    commit(BRUNO, 2, 'chore: set the code owners', ['CODEOWNERS']),
+    commit(CARLA, 0.7, 'style: brand color in the header', ['public/index.html']),
   ],
   'aurora-catalog': [
-    commit(BRUNO, 18.5, 'chore: cria o remote do catálogo', ['.gitignore', 'package.json', 'src/index.ts'], {
+    commit(BRUNO, 18.5, 'chore: create the catalog remote', ['.gitignore', 'package.json', 'src/index.ts'], {
       'rspack.config.mjs': [["        './Product': './src/components/Product',\n", '']],
     }),
-    commit(CARLA, 17.5, 'feat: cliente da API de produtos', ['src/api/products.ts', '.env.example']),
-    commit(ANA, 16, 'feat: vitrine de produtos', ['src/components/useRequest.ts'], {
+    commit(CARLA, 17.5, 'feat: product API client', ['src/api/products.ts', '.env.example']),
+    commit(ANA, 16, 'feat: product storefront', ['src/components/useRequest.ts'], {
       'src/components/Showcase.tsx': [[/  if \(state\.data\.length === 0\) \{[\s\S]*?\n  \}\n\n/, '']],
     }),
-    commit(BRUNO, 13, 'feat: adiciona ao carrinho por evento', ['src/events/addToCart.ts']),
-    commit(CARLA, 10, 'feat: página de produto', ['src/components/Product.tsx', 'rspack.config.mjs']),
-    commit(ANA, 7, 'fix: mostra aviso quando não há produtos', ['src/components/Showcase.tsx']),
-    commit(BRUNO, 5, 'docs: explica como rodar e publicar', ['README.md', 'CODEOWNERS']),
-    commit(CARLA, 3, 'test: contrato do evento de adicionar', ['src/events/addToCart.test.ts']),
-    commit(ANA, 1, 'ci: roda testes e build', ['.github/workflows/ci.yml']),
+    commit(BRUNO, 13, 'feat: add to cart with an event', ['src/events/addToCart.ts']),
+    commit(CARLA, 10, 'feat: product page', ['src/components/Product.tsx', 'rspack.config.mjs']),
+    commit(ANA, 7, 'fix: show a notice when there are no products', ['src/components/Showcase.tsx']),
+    commit(BRUNO, 5, 'docs: explain how to run and deploy', ['README.md', 'CODEOWNERS']),
+    commit(CARLA, 3, 'test: contract of the add event', ['src/events/addToCart.test.ts']),
+    commit(ANA, 1, 'ci: run tests and build', ['.github/workflows/ci.yml']),
   ],
   'aurora-cart': [
-    commit(DIEGO, 18, 'chore: cria o remote do carrinho', ['.gitignore', 'src/index.ts', 'README.md'], {
+    commit(DIEGO, 18, 'chore: create the cart remote', ['.gitignore', 'src/index.ts', 'README.md'], {
       'package.json': [['"version": "1.9.0"', '"version": "1.0.0"']],
       'rspack.config.mjs': [
         ["        './Badge': './src/components/Badge',\n", ''],
         ["        './LegacySummary': './src/components/LegacySummary',\n", ''],
       ],
     }),
-    commit(DIEGO, 16, 'feat: guarda os itens do carrinho', [
+    commit(DIEGO, 16, 'feat: store the cart items', [
       'src/events.ts',
       'src/store/items.ts',
       'src/store/cartStore.ts',
     ]),
-    commit(DIEGO, 14, 'feat: resumo do carrinho', ['src/components/LegacySummary.tsx']),
-    commit(DIEGO, 11, 'feat: envia o pedido', ['src/api/orders.ts', 'src/components/Cart.tsx']),
-    commit(DIEGO, 8, 'feat: contador no cabeçalho', ['src/components/Badge.tsx', 'rspack.config.mjs']),
-    commit(DIEGO, 5, 'test: soma dos itens', ['src/store/items.test.ts']),
-    commit(DIEGO, 2.5, 'test: recebe produto do catálogo', ['src/store/cartStore.test.ts']),
-    commit(DIEGO, 0.5, 'chore: versão 1.9.0', ['package.json']),
+    commit(DIEGO, 14, 'feat: cart summary', ['src/components/LegacySummary.tsx']),
+    commit(DIEGO, 11, 'feat: send the order', ['src/api/orders.ts', 'src/components/Cart.tsx']),
+    commit(DIEGO, 8, 'feat: counter in the header', ['src/components/Badge.tsx', 'rspack.config.mjs']),
+    commit(DIEGO, 5, 'test: item totals', ['src/store/items.test.ts']),
+    commit(DIEGO, 2.5, 'test: receive a product from the catalog', ['src/store/cartStore.test.ts']),
+    commit(DIEGO, 0.5, 'chore: version 1.9.0', ['package.json']),
   ],
   'aurora-account': [
-    commit(OTAVIO, 19, 'chore: cria o remote da conta', ['.gitignore', 'src/index.ts'], {
+    commit(OWEN, 19, 'chore: create the account remote', ['.gitignore', 'src/index.ts'], {
       'package.json': [['"version": "0.8.3"', '"version": "0.1.0"']],
     }),
-    commit(OTAVIO, 18, 'feat: consulta os dados da conta', ['src/api/account.ts']),
-    commit(OTAVIO, 17, 'feat: tela de perfil', ['src/components/Profile.tsx', 'rspack.config.mjs']),
-    commit(OTAVIO, 15, 'feat: iniciais no perfil', ['src/format/initials.ts', 'src/format/initials.test.ts']),
-    commit(OTAVIO, 13.5, 'chore: versão 0.8.3', ['package.json']),
+    commit(OWEN, 18, 'feat: fetch account data', ['src/api/account.ts']),
+    commit(OWEN, 17, 'feat: profile screen', ['src/components/Profile.tsx', 'rspack.config.mjs']),
+    commit(OWEN, 15, 'feat: initials on the profile', [
+      'src/format/initials.ts',
+      'src/format/initials.test.ts',
+    ]),
+    commit(OWEN, 13.5, 'chore: version 0.8.3', ['package.json']),
   ],
   'aurora-ui': [
-    commit(CARLA, 19, 'chore: cria a biblioteca de componentes', ['.gitignore', 'src/Button.tsx'], {
+    commit(CARLA, 19, 'chore: create the component library', ['.gitignore', 'src/Button.tsx'], {
       'package.json': [['"version": "1.4.0"', '"version": "1.0.0"']],
       'src/index.ts': "export { Button } from './Button';\n",
     }),
-    commit(ANA, 15, 'feat: componente de preço', ['src/Price.tsx'], {
+    commit(ANA, 15, 'feat: price component', ['src/Price.tsx'], {
       'src/index.ts': "export { Button } from './Button';\nexport { Price, formatPrice } from './Price';\n",
     }),
-    commit(CARLA, 12, 'feat: componente de aviso', ['src/Notice.tsx', 'src/index.ts']),
-    commit(ANA, 9, 'test: formatação de preço', ['src/Price.test.ts']),
-    commit(CARLA, 4, 'docs: instalação e desenvolvimento', ['README.md', 'CODEOWNERS']),
-    commit(ANA, 2, 'chore: versão 1.4.0', ['package.json']),
+    commit(CARLA, 12, 'feat: notice component', ['src/Notice.tsx', 'src/index.ts']),
+    commit(ANA, 9, 'test: price formatting', ['src/Price.test.ts']),
+    commit(CARLA, 4, 'docs: installation and development', ['README.md', 'CODEOWNERS']),
+    commit(ANA, 2, 'chore: version 1.4.0', ['package.json']),
   ],
   'aurora-api': [
-    commit(BRUNO, 19, 'chore: cria o serviço', ['.gitignore', '.nvmrc', 'package.json', 'src/server.ts'], {
-      'src/app.ts': [
-        [/import \{ (account|orders)Router \}.*\n/g, ''],
-        [/  app\.use\((orders|account)Router\);\n/g, ''],
-      ],
-    }),
-    commit(CARLA, 16.5, 'feat: lista e detalhe de produtos', [
-      'src/data/products.ts',
-      'src/routes/products.ts',
-    ]),
-    commit(BRUNO, 12, 'feat: cria pedidos', ['src/orderTotal.ts', 'src/routes/orders.ts']),
-    commit(ANA, 10.5, 'feat: dados da conta', ['src/routes/account.ts', 'src/app.ts']),
-    commit(CARLA, 7, 'test: total do pedido', ['src/orderTotal.test.ts']),
-    commit(BRUNO, 4.5, 'docs: tabela de endpoints', ['README.md', '.env.example']),
-    commit(ANA, 1.5, 'ci: testes no pull request', ['.github/workflows/test.yml']),
+    commit(
+      BRUNO,
+      19,
+      'chore: create the service',
+      ['.gitignore', '.nvmrc', 'package.json', 'src/server.ts'],
+      {
+        'src/app.ts': [
+          [/import \{ (account|orders)Router \}.*\n/g, ''],
+          [/  app\.use\((orders|account)Router\);\n/g, ''],
+        ],
+      },
+    ),
+    commit(CARLA, 16.5, 'feat: product list and details', ['src/data/products.ts', 'src/routes/products.ts']),
+    commit(BRUNO, 12, 'feat: create orders', ['src/orderTotal.ts', 'src/routes/orders.ts']),
+    commit(ANA, 10.5, 'feat: account data', ['src/routes/account.ts', 'src/app.ts']),
+    commit(CARLA, 7, 'test: order total', ['src/orderTotal.test.ts']),
+    commit(BRUNO, 4.5, 'docs: endpoint table', ['README.md', '.env.example']),
+    commit(ANA, 1.5, 'ci: tests on pull requests', ['.github/workflows/test.yml']),
   ],
 };
 
@@ -244,4 +250,4 @@ function materialize(repo, commits, today) {
 
 const today = Math.floor(Date.now() / 86_400_000) * 86_400_000;
 for (const [repo, commits] of Object.entries(HISTORY)) materialize(repo, commits, today);
-console.log(`${Object.keys(HISTORY).length} repositórios criados em ${target}`);
+console.log(`${Object.keys(HISTORY).length} repositories created in ${target}`);

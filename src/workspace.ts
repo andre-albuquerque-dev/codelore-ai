@@ -11,11 +11,11 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:pat
 import { fileURLToPath } from 'node:url';
 import { parseDocument, stringify } from 'yaml';
 import { z } from 'zod';
-import { READABLE, readNote, type Note } from './acervo.ts';
+import { READABLE, readNote, type Note } from './material.ts';
 import { listFiles, readText, walkFolder } from './files.ts';
 import { shortHash } from './hash.ts';
 import { titleFrom, transcriptIn } from './intake/meeting.ts';
-import { ACERVO } from './model.ts';
+import { MATERIAL } from './model.ts';
 import type { Excerpt } from './pages/material.ts';
 import { UserError } from './user-error.ts';
 import { parseYaml, validated } from './yaml.ts';
@@ -31,7 +31,7 @@ const Config = z.strictObject({
         path: z.string().min(1),
         id: z
           .string()
-          .regex(/^[\w.-]+$/, 'use só letras, números, ponto, hífen e sublinhado')
+          .regex(/^[\w.-]+$/, 'use only letters, numbers, dots, hyphens and underscores')
           .optional(),
         title: z.string().optional(),
         summary: z.string().optional(),
@@ -51,7 +51,7 @@ const Config = z.strictObject({
   lab: z
     .strictObject({
       url: z.url().optional(),
-      /** Values for route parameters: `id: p1` opens `/produto/:id` as `/produto/p1`. */
+      /** Values for route parameters: `id: p1` opens `/product/:id` as `/product/p1`. */
       examples: z.record(z.string(), z.coerce.string()).default({}),
       /** Where each remote is served in the environment under test. */
       remotes: z.record(z.string(), z.string()).default({}),
@@ -59,7 +59,7 @@ const Config = z.strictObject({
       paths: z
         .record(
           z.string(),
-          z.array(z.string().regex(/^(open|click|type) \S/, 'comece com open, click ou type')),
+          z.array(z.string().regex(/^(open|click|type) \S/, 'start with open, click or type')),
         )
         .default({}),
     })
@@ -87,7 +87,7 @@ const Questions = z.array(
           .string()
           .refine(
             (part) => part.split('|').every((one) => /[^\s*]/.test(one)),
-            'cada alternativa precisa de um texto. Confira se sobrou uma barra "|"',
+            'each alternative needs some text. Check for a stray "|"',
           ),
       )
       .min(1),
@@ -103,22 +103,22 @@ export class Workspace {
     this.root = resolve(root);
     const file = this.path('codelore.yml');
     if (!existsSync(file))
-      throw new UserError(`Não encontrei codelore.yml em ${this.root}. Rode "codelore init" para criar um.`);
+      throw new UserError(`No codelore.yml in ${this.root}. Run "codelore init" to create one.`);
     this.config = validated('codelore.yml', Config, readYaml(file));
     const seen = new Set<string>();
     for (const repo of this.config.repos) {
       const folder = this.path(repo.path);
       if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory())
-        throw new UserError(`O repositório "${repo.path}" do codelore.yml não é uma pasta: ${folder}`);
+        throw new UserError(`The repository "${repo.path}" in codelore.yml is not a folder: ${folder}`);
       if (this.inside(folder) === '') throw sharedRoot(folder);
       repo.id ??= basename(folder).replace(/[^\w.-]+/g, '-');
-      if (repo.id === ACERVO)
+      if (repo.id === MATERIAL)
         throw new UserError(
-          'O nome "acervo" é o da pasta dos documentos. Dê outro "id" a esse repositório no codelore.yml.',
+          'The name "material" belongs to the documents folder. Give this repository a different "id" in codelore.yml.',
         );
       if (seen.has(repo.id))
         throw new UserError(
-          `Dois repositórios ficaram com o nome "${repo.id}". Dê um "id" diferente a um deles no codelore.yml.`,
+          `Two repositories ended up named "${repo.id}". Give one of them a different "id" in codelore.yml.`,
         );
       seen.add(repo.id);
     }
@@ -128,7 +128,7 @@ export class Workspace {
     return resolve(this.root, ...parts);
   }
 
-  /** Where this folder is inside a repository: `docs/produto`, or undefined when it is somewhere else. */
+  /** Where this folder is inside a repository: `docs/product`, or undefined when it is somewhere else. */
   inside(repository: string): string | undefined {
     const path = relative(realpathSync.native(repository), realpathSync.native(this.root));
     return path.startsWith('..') || isAbsolute(path) ? undefined : path.replaceAll('\\', '/');
@@ -136,7 +136,7 @@ export class Workspace {
 
   /** What was read of each repository, by name and path. A citation can only point to something here. */
   readonly sources = new Map<string, Map<string, string>>();
-  /** What was read of `acervo/`, by file. */
+  /** What was read of `material/`, by file. */
   readonly notes = new Map<string, Note>();
   /** What each page has to take into account of it, by page. */
   excerpts = new Map<string, Excerpt[]>();
@@ -158,17 +158,17 @@ export class Workspace {
     writeFileSync(path, content);
   }
 
-  /** Reads the documents and meetings of `acervo/`. Returns the files that still have to be turned into text. */
-  async readAcervo(): Promise<string[]> {
-    const folder = this.path(ACERVO);
+  /** Reads the documents and meetings of `material/`. Returns the files that still have to be turned into text. */
+  async readMaterial(): Promise<string[]> {
+    const folder = this.path(MATERIAL);
     const texts = new Map<string, string>();
-    this.sources.set(ACERVO, texts);
+    this.sources.set(MATERIAL, texts);
     this.notes.clear();
     if (!existsSync(folder)) return [];
     const isText = (file: string) => /\.(md|txt)$/i.test(file);
     const raw: string[] = [];
     for (const file of await listFiles(folder)) {
-      if (!isText(file) || /^leia-me\.md$/i.test(file)) continue;
+      if (!isText(file) || /^readme\.md$/i.test(file)) continue;
       const text = readText(folder, file)?.text;
       if (!text?.trim()) continue;
       // A transcript that nobody brought with `add` still has the names of the people.
@@ -184,28 +184,28 @@ export class Workspace {
     return [...raw, ...others].sort().filter((file) => !known.has(markOf(file)));
   }
 
-  /** `destinos.yml`: which pages each document of `acervo/` is about. An agent suggests it and people correct it. */
+  /** `destinations.yml`: which pages each document of `material/` is about. An agent suggests it and people correct it. */
   get destinations(): Record<string, string[]> {
-    const file = this.path('destinos.yml');
+    const file = this.path('destinations.yml');
     const Destinations = z.record(z.string(), z.array(z.string()));
-    return existsSync(file) ? validated('destinos.yml', Destinations, readYaml(file) ?? {}) : {};
+    return existsSync(file) ? validated('destinations.yml', Destinations, readYaml(file) ?? {}) : {};
   }
 
   /** Adds to what is there. What a person wrote in the file stays, comments included. */
   addDestinations(added: Record<string, string[]>) {
-    const file = this.path('destinos.yml');
+    const file = this.path('destinations.yml');
     const now = existsSync(file)
       ? readFileSync(file, 'utf8')
-      : '# A quais páginas cada documento do acervo interessa. A IA sugere. Corrija aqui, se precisar.\n';
+      : '# Which pages each document in material/ is about. The AI suggests. Fix it here if needed.\n';
     const document = parseDocument(now);
     for (const [name, pages] of Object.entries(added))
       document.set(name, document.createNode(pages, { flow: true }));
     this.write(file, document.toString({ lineWidth: 0 }));
   }
 
-  /** People answer in `respostas.yml`: question id, answer, who and when. */
+  /** People answer in `answers.yml`: question id, answer, who and when. */
   get answers(): Record<string, { answer: string; by?: string; at?: string }> {
-    const file = this.path('respostas.yml');
+    const file = this.path('answers.yml');
     if (!existsSync(file)) return {};
     const Answers = z.record(
       z.string(),
@@ -215,14 +215,14 @@ export class Workspace {
         at: z.coerce.string().optional(),
       }),
     );
-    return validated('respostas.yml', Answers, readYaml(file) ?? {});
+    return validated('answers.yml', Answers, readYaml(file) ?? {});
   }
 
-  /** What the team really asks, in `perguntas.yml`, with what a right answer has to mention. */
+  /** What the team really asks, in `questions.yml`, with what a right answer has to mention. */
   get questions(): { id: string; question: string; must: string[]; mark: string }[] {
-    const file = this.path('perguntas.yml');
+    const file = this.path('questions.yml');
     if (!existsSync(file)) return [];
-    return validated('perguntas.yml', Questions, readYaml(file) ?? []).map(({ question, must }, i) => ({
+    return validated('questions.yml', Questions, readYaml(file) ?? []).map(({ question, must }, i) => ({
       id: `q${i + 1}`,
       question,
       must,
@@ -233,7 +233,7 @@ export class Workspace {
 
 const sharedRoot = (folder: string) =>
   new UserError(
-    `A documentação não pode ficar na raiz do repositório que ela descreve (${folder}), porque os arquivos dos dois se misturariam. Crie uma pasta só para ela: codelore init . -C documentacao`,
+    `The documentation cannot live at the root of the repository it describes (${folder}), because the files of the two would mix. Give it its own folder: codelore init . -C documentation`,
   );
 
 const readYaml = (file: string) => parseYaml(basename(file), readFileSync(file, 'utf8'));
@@ -248,11 +248,22 @@ const CLI = fileURLToPath(new URL('./cli.ts', import.meta.url));
  */
 export function createWorkspace(root: string, name: string, paths: string[]): string[] {
   const isRepo = (folder: string) =>
-    existsSync(join(folder, '.git')) || existsSync(join(folder, 'package.json'));
+    [
+      '.git',
+      'package.json',
+      'pom.xml',
+      'build.gradle',
+      'build.gradle.kts',
+      'pyproject.toml',
+      'requirements.txt',
+      'Gemfile',
+      'go.mod',
+      'composer.json',
+    ].some((file) => existsSync(join(folder, file)));
   const repos = paths.flatMap((path) => {
     const folder = resolve(path);
     if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory())
-      throw new UserError(`"${path}" não é uma pasta.`);
+      throw new UserError(`"${path}" is not a folder.`);
     const inside = readdirSync(folder).map((child) => join(folder, child));
     const own = [resolve(root), dirname(ASSISTANT)];
     const found = isRepo(folder) ? [folder] : inside.filter((child) => isRepo(child) && !own.includes(child));
@@ -263,15 +274,16 @@ export function createWorkspace(root: string, name: string, paths: string[]): st
   const fromRoot = (path: string) => relative(root, path).replaceAll('\\', '/');
   const server = { type: 'stdio', command: 'node', args: [fromRoot(CLI), 'mcp', '-C', '.'] };
   const files: Record<string, string> = {
-    'codelore.yml': `# Todas as opções: https://github.com/andre-albuquerque-dev/codelore-ai/blob/main/docs/configuracao.md\n${stringify({ name, summary: '', repos: repos.length ? repos.map((path) => ({ path: fromRoot(path) })) : [{ path: '../meu-repositorio' }] }, { lineWidth: 0 })}`,
+    'codelore.yml': `# All options: https://github.com/andre-albuquerque-dev/codelore-ai/blob/main/docs/configuration.md\n${stringify({ name, summary: '', repos: repos.length ? repos.map((path) => ({ path: fromRoot(path) })) : [{ path: '../my-repository' }] }, { lineWidth: 0 })}`,
     '.mcp.json': `${JSON.stringify({ mcpServers: { codelore: server } }, null, 2)}\n`,
     [join('.vscode', 'mcp.json')]: `${JSON.stringify({ servers: { codelore: server } }, null, 2)}\n`,
     // The original files may have names and pictures of people. What `add` writes is what goes to git.
-    '.gitignore': '.codelore/\nportal/\nout/\nacervo/**\n!acervo/**/\n!acervo/**/*.md\n!acervo/**/*.txt\n',
-    'respostas.yml':
-      '# Respostas das pessoas às perguntas que o código não responde.\n# O portal mostra o identificador de cada pergunta e monta este trecho para você copiar.\n',
-    [join('acervo', 'LEIA-ME.md')]:
-      '# Acervo\n\nAqui ficam os documentos soltos e as reuniões, como texto. Para trazer um arquivo:\n\n    codelore add "C:\\caminho\\Planning da sprint 12.vtt" "C:\\caminho\\pasta com documentos"\n\nAceita transcrição do Teams (.vtt ou .docx), Word, PDF, PowerPoint, Excel, página do Confluence, .csv, .txt e .md. O arquivo original não é alterado nem copiado.\n\nLeia o texto antes de rodar "codelore write": ele vai para a IA. Quem falou em uma reunião aparece como Pessoa 1, Pessoa 2. O nome de quem só foi citado continua no texto: apague se não precisar.\n',
+    '.gitignore':
+      '.codelore/\nportal/\nout/\nmaterial/**\n!material/**/\n!material/**/*.md\n!material/**/*.txt\n',
+    'answers.yml':
+      "# People's answers to the questions the code cannot answer.\n# The portal shows the id of each question and builds this snippet for you to copy.\n",
+    [join('material', 'README.md')]:
+      '# Material\n\nLoose documents and meetings live here, as text. To bring in a file:\n\n    codelore add "C:\\path\\Sprint 12 planning.vtt" "C:\\path\\folder of documents"\n\nAccepts Teams transcripts (.vtt or .docx), Word, PDF, PowerPoint, Excel, Confluence pages, .csv, .txt and .md. The original file is not changed or copied.\n\nRead the text before you run "codelore write": it goes to the AI. People who spoke in a meeting show up as Person 1, Person 2. Names of people who were only mentioned stay in the text: delete them if you do not need them.\n',
     ...Object.fromEntries(
       readdirSync(ASSISTANT, { recursive: true, withFileTypes: true })
         .filter((entry) => entry.isFile())

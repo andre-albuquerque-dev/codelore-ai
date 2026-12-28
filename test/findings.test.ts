@@ -74,7 +74,7 @@ test('broken references: scripts of any package count, and flags are not scripts
     app: {
       'package.json': pkg([], { scripts: { dev: 'x' } }),
       'packages/a/package.json': { scripts: { seed: 'y' } },
-      'README.md': 'Rode `npm run seed`, `yarn run --cwd a dev` e depois `npm run gone`.',
+      'README.md': 'Run `npm run seed`, `yarn run --cwd a dev` and then `npm run gone`.',
     },
   });
   assert.deepEqual(rules('doc-broken-reference'), ['npm run gone']);

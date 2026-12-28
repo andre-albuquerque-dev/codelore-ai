@@ -37,14 +37,14 @@ export function PageBlock({ block, handlers }: { block: Block; handlers: Handler
   }
 }
 
-const Nothing = () => <Empty>Nada foi encontrado no código para mostrar aqui.</Empty>;
+const Nothing = () => <Empty>Nothing in the code to show here.</Empty>;
 
 function Table({ columns, rows, handlers }: { columns: string[]; rows: string[][]; handlers: Handlers }) {
   const [shown, more] = useChunks(rows, 60);
   if (!rows.length) return <Nothing />;
   return (
     <>
-      <Scroll label={`Tabela: ${columns.join(', ')}`}>
+      <Scroll label={`Table: ${columns.join(', ')}`}>
         <table>
           <thead>
             <tr>
@@ -59,7 +59,7 @@ function Table({ columns, rows, handlers }: { columns: string[]; rows: string[][
             {shown.map((row, i) => (
               <tr key={i}>
                 {row.map((cell, j) => {
-                  const kind = columns[j] === 'Tipo' ? KIND_OF.get(cell) : undefined;
+                  const kind = columns[j] === 'Type' ? KIND_OF.get(cell) : undefined;
                   return <td key={j}>{kind ? <KindName kind={kind} /> : renderInline(cell, handlers)}</td>;
                 })}
               </tr>
@@ -81,13 +81,13 @@ function SmallMap() {
           <Network
             {...lowMapFor(size.width)}
             hidden={NOTHING}
-            label="Mapa dos repositórios"
-            onOpen={(id) => go(withQuery({ repo: id, fato: undefined, problema: undefined }))}
+            label="Repository map"
+            onOpen={(id) => go(withQuery({ repo: id, fact: undefined, finding: undefined }))}
           />
         )}
       </div>
       <figcaption>
-        <a href={formatRoute('mapa')}>Abrir o mapa completo</a>
+        <a href={formatRoute('map')}>Open the full map</a>
       </figcaption>
     </figure>
   );

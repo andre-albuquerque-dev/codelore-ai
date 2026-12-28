@@ -1,7 +1,7 @@
 {
   "name": "codelore",
   "version": "2.0.0-alpha.0",
-  "description": "Documentação viva para ecossistemas de muitos repositórios: fatos extraídos do código, texto escrito e conferido por agentes de IA, um portal só.",
+  "description": "Living documentation for products spread across many repositories: facts extracted from the code, text written and checked by AI agents, one portal.",
   "license": "MIT",
   "type": "module",
   "private": true,

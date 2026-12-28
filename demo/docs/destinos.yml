@@ -1,6 +1,0 @@
-# A quais páginas cada documento do acervo interessa. A IA sugere. Corrija aqui, se precisar.
-
-2026-03-02-identidade-visual.md: [repo-aurora-ui, visao-geral]
-2026-05-04-guia-de-acesso-para-quem-chega.md: [rodar-na-sua-maquina, como-publicar]
-2026-08-17-casos-de-teste-do-carrinho.md: [tela-aurora-shell-carrinho]
-2026-11-09-problemas-do-atendimento.md: [quando-algo-falha]

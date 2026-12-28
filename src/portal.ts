@@ -48,22 +48,22 @@ function page(atlas: Atlas, js: string, css: string): string {
     "base-uri 'none'",
     "form-action 'none'",
   ].join('; ');
-  const title = escape(`${atlas.name}: documentação do produto`);
+  const title = escape(`${atlas.name}: product documentation`);
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${policy}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="${escape(atlas.summary || `Como os repositórios de ${atlas.name} funcionam juntos.`)}">
+<meta name="description" content="${escape(atlas.summary || `How the ${atlas.name} repositories work together.`)}">
 <meta name="referrer" content="no-referrer">
 <title>${title}</title>
 <style>${style}</style>
 </head>
 <body>
 <div id="root"></div>
-<noscript>Este portal precisa de JavaScript para mostrar a documentação.</noscript>
+<noscript>This portal needs JavaScript to show the documentation.</noscript>
 <script type="application/json" id="atlas">${json(atlas)}</script>
 <script>${script}</script>
 </body>

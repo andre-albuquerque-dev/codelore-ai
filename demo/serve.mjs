@@ -69,7 +69,7 @@ function staticSite(repo) {
 
 await rm(out, { recursive: true, force: true });
 for (const { repo } of FRONTENDS) {
-  console.log(`construindo ${repo}…`);
+  console.log(`building ${repo}…`);
   await build(repo);
 }
 
@@ -77,7 +77,7 @@ const { createApp } = await import(pathToFileURL(path.join(ecosystem, 'aurora-ap
 const servers = [await listen(createApp(), API_PORT)];
 for (const { repo, port } of FRONTENDS) servers.push(await listen(staticSite(repo), port));
 
-console.log('Loja Aurora pronta em http://localhost:3000  (Ctrl+C para encerrar)');
+console.log('Aurora Store ready at http://localhost:3000  (Ctrl+C to stop)');
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => {

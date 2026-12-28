@@ -7,9 +7,9 @@ const Showcase = React.lazy(() => import('catalog/Showcase'));
 export function HomePage() {
   const navigate = useNavigate();
   return (
-    <RemoteBoundary message="O catálogo está indisponível no momento. Tente novamente em alguns minutos.">
-      <Suspense fallback={<p>Carregando…</p>}>
-        <Showcase onSelect={(id) => navigate(`/produto/${id}`)} />
+    <RemoteBoundary message="The catalog is unavailable right now. Try again in a few minutes.">
+      <Suspense fallback={<p>Loading…</p>}>
+        <Showcase onSelect={(id) => navigate(`/product/${id}`)} />
       </Suspense>
     </RemoteBoundary>
   );

@@ -209,7 +209,7 @@ function flowsOf(links: Link[], backward: Set<string>): Flow[] {
 function sidesOf({ kind, from, to }: Link, backward: Set<string>) {
   const reverse = backward.has(`${from}>${to}`);
   const [left, right] = reverse ? [to, from] : [from, to];
-  return { left, right, key: `${kind}|${right}|${reverse ? 'volta' : 'ida'}` };
+  return { left, right, key: `${kind}|${right}|${reverse ? 'back' : 'forward'}` };
 }
 
 const passing = (flow: string, rank: number) => `${flow}@${rank}`;
@@ -368,12 +368,12 @@ function orderRows(items: Map<string, Item>, buses: Bus[]) {
         graph.setEdge(source, target, { weight: items.get(source)!.station ? 1 : 3 }, bus.kind);
   // The guides keep every item in its own column, even when dagre would let it slide.
   for (let rank = 0; rank <= ranks; rank++) {
-    graph.setNode(`guia ${rank}`, { width: 1, height: 1 });
-    if (rank) graph.setEdge(`guia ${rank - 1}`, `guia ${rank}`, { weight: 100 });
+    graph.setNode(`guide ${rank}`, { width: 1, height: 1 });
+    if (rank) graph.setEdge(`guide ${rank - 1}`, `guide ${rank}`, { weight: 100 });
   }
   for (const item of items.values()) {
-    if (item.rank > 0) graph.setEdge(`guia ${item.rank - 1}`, item.id, { weight: 0 });
-    if (item.rank < ranks) graph.setEdge(item.id, `guia ${item.rank + 1}`, { weight: 0 });
+    if (item.rank > 0) graph.setEdge(`guide ${item.rank - 1}`, item.id, { weight: 0 });
+    if (item.rank < ranks) graph.setEdge(item.id, `guide ${item.rank + 1}`, { weight: 0 });
   }
   dagre(graph);
   for (const item of items.values())

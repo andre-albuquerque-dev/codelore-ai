@@ -17,22 +17,22 @@ import { kindOf, Proof } from './proof.tsx';
 export function drawerFor(
   route: Route,
 ): { key: string; title: string; close: string; body: ReactNode } | undefined {
-  const { fato, problema, repo, contrato } = route.query;
+  const { fact: factId, finding: findingId, repo, contract: contractId } = route.query;
   const close = closeDetail();
-  const fact = facts.get(fato ?? '');
+  const fact = facts.get(factId ?? '');
   if (fact) return { key: fact.id, title: kindOf(fact), close, body: <FactDetail id={fact.id} /> };
-  const finding = findings.get(problema ?? '');
+  const finding = findings.get(findingId ?? '');
   if (finding)
     return { key: finding.id, title: finding.title, close, body: <FindingDetail finding={finding} /> };
   if (repo && repos.has(repo))
     return { key: `repo ${repo}`, title: titleOf(repo), close, body: <RepoDetail id={repo} /> };
-  const own = route.view === 'contratos' ? contracts.get(route.id) : undefined;
-  const contract = contracts.get(contrato ?? '') ?? own;
+  const own = route.view === 'contracts' ? contracts.get(route.id) : undefined;
+  const contract = contracts.get(contractId ?? '') ?? own;
   if (contract)
     return {
       key: contract.id,
       title: contract.name,
-      close: own ? formatRoute('contratos', '', route.query) : close,
+      close: own ? formatRoute('contracts', '', route.query) : close,
       body: <ContractDetail contract={contract} />,
     };
   return undefined;
@@ -81,7 +81,7 @@ export function Drawer({
         <h2 id="drawer-title" ref={heading} tabIndex={-1}>
           {title}
         </h2>
-        <a className="button button-icon" href={close} aria-label="Fechar detalhes">
+        <a className="button button-icon" href={close} aria-label="Close details">
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M4 4l12 12M16 4L4 16" />
           </svg>
@@ -106,7 +106,7 @@ function FactDetail({ id }: { id: string }) {
       <Proof fact={fact} />
       {used.length > 0 && (
         <section>
-          <h3>Contratos que dependem destas linhas</h3>
+          <h3>Contracts that depend on these lines</h3>
           <ul className="plain-list">
             {used.slice(0, 12).map((contract) => (
               <li key={contract.id}>
@@ -127,14 +127,16 @@ function DocumentAnswers({ fact }: { fact: FactOf<'doc'> }) {
   if (!page || !answers.length) return null;
   return (
     <section>
-      <h3>O que ele responde</h3>
+      <h3>What it answers</h3>
       <ul className="plain-list">
         {answers.map((question) => {
           const title = sections?.[question]?.title;
           return (
             <li key={question}>
               {QUESTION_TEXT[question]}{' '}
-              <a href={pageLink(page, title ? { secao: slug(title) } : {})}>{title || 'Na abertura'}</a>
+              <a href={pageLink(page, title ? { section: slug(title) } : {})}>
+                {title || 'In the introduction'}
+              </a>
             </li>
           );
         })}
@@ -148,39 +150,39 @@ function FindingDetail({ finding }: { finding: Finding }) {
   return (
     <>
       <p>
-        Problema {SEVERITY_TEXT[finding.severity].toLowerCase()} em{' '}
+        {SEVERITY_TEXT[finding.severity]} severity finding in{' '}
         {finding.repos.slice(0, 6).map((id, i) => (
           <span key={id}>
             {i > 0 && ', '}
             <RepoLink id={id} />
           </span>
         ))}
-        {finding.repos.length > 6 && ` e mais ${finding.repos.length - 6}`}.
+        {finding.repos.length > 6 && ` and ${finding.repos.length - 6} more`}.
       </p>
       <section>
-        <h3>Por que importa</h3>
+        <h3>Why it matters</h3>
         <p>{finding.why}</p>
       </section>
       <section>
-        <h3>Como resolver</h3>
+        <h3>How to fix it</h3>
         <p>{finding.fix}</p>
       </section>
       <section>
-        <h3>Prova</h3>
+        <h3>Proof</h3>
         {proofs.length ? (
           proofs.slice(0, 6).map((fact) => <Proof key={fact.id} fact={fact} limit={2} />)
         ) : (
           <p>
             {/^knowledge/.test(finding.rule)
-              ? 'Vem do histórico de mudanças do repositório, somado e sem nomes.'
-              : 'O que falta não tem linha para mostrar: nada foi encontrado no repositório.'}
+              ? 'It comes from the change history of the repository, added up and without names.'
+              : 'There is no line to show for something missing: nothing was found in the repository.'}
           </p>
         )}
-        {proofs.length > 6 && <p>E mais {proofs.length - 6} trechos.</p>}
+        {proofs.length > 6 && <p>Plus {proofs.length - 6} more excerpts.</p>}
       </section>
       {finding.contract && (
         <section>
-          <h3>Contrato afetado</h3>
+          <h3>Affected contract</h3>
           <ContractLink id={finding.contract} />
         </section>
       )}
@@ -219,7 +221,7 @@ function ContractDetail({ contract }: { contract: Contract }) {
       <p>
         <KindName kind={contract.kind} />
       </p>
-      {contract.certainty === 'candidate' && <p className="note">Ligação a confirmar. {TO_CONFIRM}</p>}
+      {contract.certainty === 'candidate' && <p className="note">Link to confirm. {TO_CONFIRM}</p>}
       <section>
         <h3>
           {user}: <RepoLink id={contract.from} />
@@ -232,27 +234,25 @@ function ContractDetail({ contract }: { contract: Contract }) {
       </section>
       <section>
         <h3>
-          {provider}: {contract.to ? <RepoLink id={contract.to} /> : 'fora da análise'}
+          {provider}: {contract.to ? <RepoLink id={contract.to} /> : 'outside this analysis'}
         </h3>
         {contract.to ? (
           proofs
             .filter((fact) => fact.repo === contract.to)
             .map((fact) => <Proof key={fact.id} fact={fact} limit={3} />)
         ) : (
-          <p>
-            Nenhum repositório lido está deste lado. Se ele existe, inclua o repositório na próxima leitura.
-          </p>
+          <p>No repository that was read is on this side. If one exists, include it in the next read.</p>
         )}
       </section>
       {pieces.length > 0 && (
         <section>
-          <h3>Partes usadas</h3>
-          <p>Mudar uma parte mexe com todos que a usam.</p>
+          <h3>Parts used</h3>
+          <p>Changing a part affects everyone who uses it.</p>
           <ul className="piece-list">
             {pieces.map((fact) => (
               <li key={fact.id}>
-                <DetailLink open="fato" id={fact.id}>
-                  {fact.data.piece === '*' ? 'O pacote inteiro' : <code>{fact.data.piece}</code>}
+                <DetailLink open="fact" id={fact.id}>
+                  {fact.data.piece === '*' ? 'The whole package' : <code>{fact.data.piece}</code>}
                 </DetailLink>
                 <span className="quiet">{alsoUsed(fact)}</span>
               </li>
@@ -262,25 +262,25 @@ function ContractDetail({ contract }: { contract: Contract }) {
       )}
       {crossed.length > 0 && (
         <section>
-          <h3>Telas que passam por ele</h3>
+          <h3>Screens that go through it</h3>
           <ul className="plain-list">
             {crossed.map((journey) => (
               <li key={journey.id}>
-                <a href={formatRoute('mapa', '', { tela: journey.id })}>{journey.title}</a>
+                <a href={formatRoute('map', '', { screen: journey.id })}>{journey.title}</a>
               </li>
             ))}
           </ul>
         </section>
       )}
       <section>
-        <h3>Testes que citam este contrato</h3>
+        <h3>Tests that mention this contract</h3>
         {contract.kind === 'package' ? (
-          <p>Não se aplica: o pacote é verificado quando o projeto é construído.</p>
+          <p>Not applicable: the package is checked when the project is built.</p>
         ) : tests.length ? (
           <ul className="plain-list">
             {tests.map((fact) => (
               <li key={fact.id}>
-                <DetailLink open="fato" id={fact.id}>
+                <DetailLink open="fact" id={fact.id}>
                   {titleOf(fact.repo)}, {fact.name}
                 </DetailLink>
               </li>
@@ -289,20 +289,20 @@ function ContractDetail({ contract }: { contract: Contract }) {
         ) : (
           <p>
             {contract.tested
-              ? 'O nome aparece dentro de um arquivo de teste, mas não no título de nenhum caso.'
-              : 'Nenhum. Se um dos lados mudar, ninguém é avisado.'}
+              ? 'The name appears inside a test file, but not in the title of any test case.'
+              : 'None. If either side changes, nobody is told.'}
           </p>
         )}
       </section>
       {ways.length > 0 && (
         <section>
-          <h3>Como ele pode falhar</h3>
+          <h3>How it can fail</h3>
           <RecipeList recipes={ways} />
         </section>
       )}
       {problems.length > 0 && (
         <section>
-          <h3>Problemas</h3>
+          <h3>Findings</h3>
           <FindingList findings={problems} />
         </section>
       )}
@@ -320,15 +320,15 @@ function alsoUsed({ repo, data }: FactOf<'use'>): string {
       (fact.data.piece === data.piece || fact.data.piece === '*'),
   );
   const names = [...new Set(others.map((fact) => titleOf(fact.repo)))];
-  if (!names.length) return 'Só ele usa';
-  return `Também em ${names.length > 4 ? `outros ${names.length} repositórios` : listed(names)}`;
+  if (!names.length) return 'Only this repository uses it';
+  return `Also used in ${names.length > 4 ? `${names.length} other repositories` : listed(names)}`;
 }
 
 export const RecipeList = ({ recipes }: { recipes: Recipe[] }) => (
   <ul className="result-list">
     {recipes.map((recipe) => (
       <li key={recipe.id}>
-        <a href={formatRoute('laboratorio', recipe.id)}>{recipe.title}</a>
+        <a href={formatRoute('lab', recipe.id)}>{recipe.title}</a>
         <Result {...resultOf(recipe)} />
         <span className="quiet">{FAILURE_TEXT[recipe.failure]}</span>
       </li>
@@ -341,7 +341,7 @@ export const FindingList = ({ findings: list }: { findings: Finding[] }) => (
     {list.map((finding) => (
       <li key={finding.id} data-severity={finding.severity}>
         <span className="severity">{SEVERITY_TEXT[finding.severity]}</span>
-        <DetailLink open="problema" id={finding.id}>
+        <DetailLink open="finding" id={finding.id}>
           {finding.title}
         </DetailLink>
       </li>
@@ -374,23 +374,23 @@ function RepoDetail({ id }: { id: string }) {
       <p className="facts-line">
         {named(repo) && <code>{id}</code>}
         <RoleName role={repo.role} />
-        {repo.team && <span>Time {repo.team}</span>}
+        {repo.team && <span>Team {repo.team}</span>}
       </p>
-      <p>{repo.summary ? renderText(repo.summary) : 'Ninguém escreveu ainda para que ele serve.'}</p>
+      <p>{repo.summary ? renderText(repo.summary) : 'Nobody has written what it is for yet.'}</p>
       <p className="actions">
         {pages.has(`repo-${id}`) && (
           <a className="button button-main" href={pageLink(`repo-${id}`)}>
-            Abrir a página
+            Open the page
           </a>
         )}
-        <a className="button" href={formatRoute('mapa', '', { fora: id })}>
-          E se cair?
+        <a className="button" href={formatRoute('map', '', { down: id })}>
+          What if it goes down?
         </a>
       </p>
       <section>
-        <h3>Como rodar</h3>
+        <h3>How do I run it?</h3>
         {repo.role === 'library' && !start && (
-          <p>É biblioteca: não precisa ser iniciada para abrir as telas.</p>
+          <p>It is a library: you do not need to start it to open the screens.</p>
         )}
         {start ? (
           <>
@@ -398,35 +398,35 @@ function RepoDetail({ id }: { id: string }) {
             <p>
               {start.port ? (
                 <>
-                  Abre em <code>http://localhost:{start.port}</code>.
+                  Opens at <code>http://localhost:{start.port}</code>.
                 </>
               ) : (
-                'O código não informa o endereço.'
+                'The code does not give the address.'
               )}{' '}
-              {versions.length > 0 && `Pede ${versions.join(', ')}.`}
+              {versions.length > 0 && `Requires ${versions.join(', ')}.`}
             </p>
           </>
         ) : (
-          repo.role !== 'library' && <p>Nenhum comando para iniciar foi encontrado no código.</p>
+          repo.role !== 'library' && <p>No start command was found in the code.</p>
         )}
       </section>
-      <Neighbours title="Quem depende dele" none="Nenhum repositório lido depende dele." list={users} />
-      <Neighbours title="Do que ele depende" none="De nenhum outro repositório lido." list={used} />
+      <Neighbours title="Who depends on it" none="No repository that was read depends on it." list={users} />
+      <Neighbours title="What it depends on" none="No other repository that was read." list={used} />
       <p>
-        <a href={formatRoute('contratos', '', { com: id })}>
-          Ver{' '}
+        <a href={formatRoute('contracts', '', { with: id })}>
+          See{' '}
           {count(
             users.concat(used).reduce((sum, n) => sum + n.total, 0),
-            'contrato',
-            'contratos',
+            'contract',
+            'contracts',
           )}
         </a>
       </p>
       {problems.length > 0 && (
         <section>
-          <h3>Principais problemas</h3>
+          <h3>Main findings</h3>
           <FindingList findings={problems.slice(0, 5)} />
-          {problems.length > 5 && <p>E mais {problems.length - 5} na página do repositório.</p>}
+          {problems.length > 5 && <p>Plus {problems.length - 5} more on the repository page.</p>}
         </section>
       )}
     </>
@@ -451,9 +451,9 @@ function Neighbours({
           {shown.map(({ repo, kinds }) => (
             <li key={repo ?? ''}>
               {repo ? (
-                <a href={formatRoute('mapa', '', { repo })}>{titleOf(repo)}</a>
+                <a href={formatRoute('map', '', { repo })}>{titleOf(repo)}</a>
               ) : (
-                'Serviços fora da análise'
+                'Services outside this analysis'
               )}
               <span>
                 {kinds.map((kind) => (

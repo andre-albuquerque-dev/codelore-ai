@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('compra', () => {
-  test('adiciona um produto (cart:add) e finaliza o pedido', async ({ page }) => {
+test.describe('purchase', () => {
+  test('adds a product (cart:add) and places the order', async ({ page }) => {
     await page.goto('/');
     await page.getByTestId('add-p1').click();
     await expect(page.getByTestId('cart-badge')).toHaveText('1');

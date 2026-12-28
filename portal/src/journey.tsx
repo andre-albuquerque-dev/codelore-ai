@@ -30,7 +30,7 @@ function stopsOf(journey: Journey): Stop[] {
 /** The way a screen goes through the repositories, drawn from top to bottom with the same lines as the map. */
 export function JourneyRoute({ journey }: { journey: Journey }) {
   return (
-    <ol className="route" aria-label={`Caminho de ${journey.title}`}>
+    <ol className="route" aria-label={`Path of ${journey.title}`}>
       {stopsOf(journey).map((stop, i) => (
         <li key={i}>
           <StopView stop={stop} />
@@ -107,7 +107,11 @@ function StopView({ stop: { step, contract, next } }: { stop: Stop }) {
 
 /** `null` means the code does not show it, and the text must say exactly that. */
 const cover = (known: boolean | null, yes: string, no: string) =>
-  known === null ? 'O código não mostra se a falha é tratada; só o laboratório responde.' : known ? yes : no;
+  known === null
+    ? 'The code does not show whether the failure is handled. Only the lab can tell.'
+    : known
+      ? yes
+      : no;
 
 interface Act {
   fact: Fact;
@@ -121,40 +125,40 @@ function act(fact: Fact | undefined): Act | undefined {
     case 'import':
       return {
         fact,
-        verb: 'Carrega',
+        verb: 'Loads',
         name: fact.name,
         note: cover(
           fact.data.guarded,
-          'Se não carregar, o resto da tela continua.',
-          'Se não carregar, nada segura a falha.',
+          'If it fails to load, the rest of the screen keeps working.',
+          'If it fails to load, nothing contains the failure.',
         ),
       };
     case 'call':
       return {
         fact,
-        verb: 'Chama',
+        verb: 'Calls',
         name: `${fact.data.method} ${fact.data.path}`,
-        note: cover(fact.data.handled, 'A falha é tratada.', 'Nada trata a falha.'),
+        note: cover(fact.data.handled, 'The failure is handled.', 'Nothing handles the failure.'),
       };
     case 'mount':
-      return { fact, verb: 'Põe na página', name: fact.name };
+      return { fact, verb: 'Mounts', name: fact.name };
     case 'route':
-      return { fact, verb: 'Atende', name: fact.name };
+      return { fact, verb: 'Serves', name: fact.name };
     case 'endpoint':
-      return { fact, verb: 'Responde', name: `${fact.data.method} ${fact.data.path}` };
+      return { fact, verb: 'Answers', name: `${fact.data.method} ${fact.data.path}` };
     case 'publish':
-      return { fact, verb: 'Avisa', name: fact.name };
+      return { fact, verb: 'Publishes', name: fact.name };
     case 'subscribe':
-      return { fact, verb: 'Escuta', name: fact.name };
+      return { fact, verb: 'Listens for', name: fact.name };
     case 'storage':
       return {
         fact,
-        verb: fact.data.access === 'write' ? 'Grava' : 'Lê',
+        verb: fact.data.access === 'write' ? 'Writes' : 'Reads',
         name: fact.data.key,
-        note: fact.data.parse === 'unsafe' ? 'Um valor corrompido derruba a tela.' : undefined,
+        note: fact.data.parse === 'unsafe' ? 'A corrupted value takes the screen down.' : undefined,
       };
     case 'flag':
-      return { fact, verb: 'Depende da opção', name: fact.name };
+      return { fact, verb: 'Depends on the flag', name: fact.name };
     default:
       return undefined;
   }

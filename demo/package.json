@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Loja Aurora: ecossistema fictício de microfrontends usado pelo CodeLore.",
+  "description": "Aurora Store: a made-up microfrontend ecosystem used by CodeLore.",
   "scripts": {
     "serve": "node serve.mjs",
     "materialize": "node materialize.mjs"

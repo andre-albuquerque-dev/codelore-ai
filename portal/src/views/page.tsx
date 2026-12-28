@@ -31,7 +31,7 @@ export function handlersFor(source?: Page['source']): Handlers {
       if (source) return <p>{line}</p>;
       const block = resolveBlock(atlas, name, target);
       if (!block) {
-        console.warn(`A página pede um bloco que não existe: ${line}`);
+        console.warn(`The page asks for a block that does not exist: ${line}`);
         return null;
       }
       // Tables are drawn later than the text around them, and the numbers must follow the reading order.
@@ -53,15 +53,15 @@ export function PageView({ route }: { route: Route }) {
     return (
       <div className="reading">
         <header>
-          <h1>Página não encontrada</h1>
+          <h1>Page not found</h1>
           <p>
-            O endereço pode ser de uma leitura antiga. Procure pelo nome na busca ou volte para o{' '}
-            <a href={formatRoute('mapa')}>mapa</a>.
+            The address may come from an older read. Search for the name, or go back to the{' '}
+            <a href={formatRoute('map')}>map</a>.
           </p>
         </header>
       </div>
     );
-  return <Reading page={page} section={route.query.secao} />;
+  return <Reading page={page} section={route.query.section} />;
 }
 
 const LONG = 3;
@@ -89,11 +89,11 @@ function Reading({ page, section }: { page: Page; section?: string }) {
       </header>
       {outline.length >= LONG && (
         <nav className="outline" aria-labelledby="outline-title">
-          <h2 id="outline-title">Nesta página</h2>
+          <h2 id="outline-title">On this page</h2>
           <ul>
             {outline.map((heading) => (
               <li key={heading.id}>
-                <a href={withQuery({ secao: heading.id })}>{heading.text}</a>
+                <a href={withQuery({ section: heading.id })}>{heading.text}</a>
               </li>
             ))}
           </ul>
@@ -101,25 +101,25 @@ function Reading({ page, section }: { page: Page; section?: string }) {
       )}
       <article className="prose">{content}</article>
       <footer>
-        <h2>Como mudar esta página</h2>
+        <h2>How to change this page</h2>
         {page.section === 'library' ? (
           <p>
-            O texto vem do arquivo <code>{page.source?.file}</code>
+            The text comes from the file <code>{page.source?.file}</code>
             {page.source?.repo ? (
               <>
                 {' '}
-                do repositório <code>{page.source.repo}</code>
+                in the repository <code>{page.source.repo}</code>
               </>
             ) : (
-              ', na pasta da documentação'
+              ', in the documentation folder'
             )}
-            . Mude o arquivo e leia tudo de novo.
+            . Change the file and run a new read.
           </p>
         ) : (
           <>
             <p>
-              Rode o comando na pasta da documentação. Ele cria um arquivo com este texto para você editar, e
-              a sua versão nunca é sobrescrita.
+              Run this command in the documentation folder. It creates a file with this text for you to edit,
+              and your version is never overwritten.
             </p>
             <Command>{`codelore edit ${page.id}`}</Command>
           </>
@@ -137,18 +137,18 @@ function State({ page }: { page: Page }) {
   const news = page.waiting?.flatMap((file) => materials.get(file) ?? []).map(nameOf) ?? [];
   if (page.section === 'library')
     parts.push(
-      `Escrito por pessoas do time${own?.date ? `, com data de ${day(own.date)}` : ''}. O conteúdo não foi conferido com o código.`,
+      `Written by people on the team${own?.date ? `, dated ${day(own.date)}` : ''}. Not checked against the code.`,
     );
-  else if (page.author === 'template' && meeting) parts.push('Ainda sem resumo.');
-  else if (page.author === 'template') parts.push('Montada a partir do código.');
-  else if (page.author === 'human') parts.push('Editada por uma pessoa.');
+  else if (page.author === 'template' && meeting) parts.push('No summary yet.');
+  else if (page.author === 'template') parts.push('Built from the code.');
+  else if (page.author === 'human') parts.push('Edited by a person.');
   else if (page.review) {
     const { supported, partial } = page.review.claims;
     parts.push(
-      `${meeting ? 'Resumo escrito por IA e conferido com o que foi dito' : 'Escrita por IA e conferida com o código'}: ${count(supported, 'afirmação confirmada', 'afirmações confirmadas')}${partial ? `, ${partial} em parte` : ''}.`,
+      `${meeting ? 'Summary written by AI and checked against what was said' : 'Written by AI and checked against the code'}: ${count(supported, 'proven claim', 'proven claims')}${partial ? `, ${partial} partly proven` : ''}.`,
     );
-  } else parts.push('Escrita por IA.');
-  if (page.approval) parts.push(`Validada por ${page.approval.by} em ${day(page.approval.at)}.`);
+  } else parts.push('Written by AI.');
+  if (page.approval) parts.push(`Approved by ${page.approval.by} on ${day(page.approval.at)}.`);
   return (
     <div className="page-state">
       <p>{parts.join(' ')}</p>
@@ -160,18 +160,18 @@ function State({ page }: { page: Page }) {
       {news.length > 0 && !meeting && (
         <p className="with-mark">
           <ResultMark effect="degraded" />
-          Chegou material que esta página ainda não considera: {listed(news)}.
+          New material that this page does not cover yet: {listed(news)}.
         </p>
       )}
       {page.status === 'stale' && (
         <>
           <p className="with-mark">
             <ResultMark effect="degraded" />
-            {meeting ? 'O registro da reunião' : 'O código'} mudou desde a última revisão. Confira antes de
-            confiar no texto.
+            {meeting ? 'The meeting record' : 'The code'} changed since the last review. Check before you
+            trust the text.
           </p>
           <details>
-            <summary>Ver o que mudou</summary>
+            <summary>See what changed</summary>
             <ul>
               {page.changed?.map((id) => (
                 <li key={id}>
@@ -188,18 +188,18 @@ function State({ page }: { page: Page }) {
 
 /** Something the text rests on that is no longer as it was. */
 function Changed({ id, was }: { id: string; was: string }) {
-  if (isConclusion(id)) return <>Deixou de valer: {renderText(was)}</>;
+  if (isConclusion(id)) return <>No longer true: {renderText(was)}</>;
   const recipe = recipes.get(id.replace(/^recipe:/, ''));
-  if (recipe) return <a href={formatRoute('laboratorio', recipe.id)}>{recipe.title}</a>;
+  if (recipe) return <a href={formatRoute('lab', recipe.id)}>{recipe.title}</a>;
   const fact = facts.get(id);
   if (!fact)
     return (
       <>
-        <code>{id}</code> não existe mais no código
+        <code>{id}</code> is no longer in the code
       </>
     );
   return (
-    <DetailLink open="fato" id={id}>
+    <DetailLink open="fact" id={id}>
       {kindOf(fact)}: <code>{fact.name}</code>
     </DetailLink>
   );
@@ -212,17 +212,17 @@ function Shortcuts({ page }: { page: Page }) {
   if (journey)
     return (
       <p className="actions">
-        <a className="button" href={formatRoute('mapa', '', { tela: journey.id })}>
-          Ver no mapa
+        <a className="button" href={formatRoute('map', '', { screen: journey.id })}>
+          See on the map
         </a>
         {journey.route !== '*' && (
-          <a className="button" href={formatRoute('comece', '', { tela: journey.id })}>
-            Preparar a máquina
+          <a className="button" href={formatRoute('start', '', { screen: journey.id })}>
+            Set up your machine
           </a>
         )}
         {atlas.recipes.some((recipe) => recipe.journeys.includes(journey.id)) && (
-          <a className="button" href={formatRoute('laboratorio', '', { tela: journey.id })}>
-            Simular defeitos
+          <a className="button" href={formatRoute('lab', '', { screen: journey.id })}>
+            Simulate defects
           </a>
         )}
       </p>
@@ -230,14 +230,14 @@ function Shortcuts({ page }: { page: Page }) {
   if (!repo) return null;
   return (
     <p className="actions">
-      <a className="button" href={formatRoute('mapa', '', { repo: repo.id })}>
-        Ver no mapa
+      <a className="button" href={formatRoute('map', '', { repo: repo.id })}>
+        See on the map
       </a>
-      <a className="button" href={formatRoute('mapa', '', { fora: repo.id })}>
-        E se cair?
+      <a className="button" href={formatRoute('map', '', { down: repo.id })}>
+        What if it goes down?
       </a>
-      <a className="button" href={formatRoute('contratos', '', { com: repo.id })}>
-        Ver contratos
+      <a className="button" href={formatRoute('contracts', '', { with: repo.id })}>
+        See contracts
       </a>
     </p>
   );

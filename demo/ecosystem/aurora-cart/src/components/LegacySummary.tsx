@@ -7,7 +7,7 @@ export default function LegacySummary() {
   const items = useCart();
   return (
     <aside data-testid="legacy-summary">
-      {countItems(items)} itens — <Price value={totalPrice(items)} />
+      {countItems(items)} items, <Price value={totalPrice(items)} />
     </aside>
   );
 }

@@ -22,7 +22,7 @@
   margin-block-end: calc(var(--space-lg) * -1);
 }
 
-/* Comece aqui */
+/* Start here */
 .choices {
   display: grid;
   max-inline-size: 34rem;
@@ -116,7 +116,7 @@
   gap: var(--space-xs);
 }
 
-/* Telas */
+/* Screens */
 .screens {
   border-block-start: 2px solid var(--color-ink);
 }
@@ -422,7 +422,8 @@ ol.text-list {
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  inline-size: 17%;
+  inline-size: 22%;
+  overflow-wrap: anywhere;
   padding-inline: 0 var(--space-xs);
   background: var(--color-paper);
 }
@@ -507,8 +508,8 @@ ol.text-list {
   }
 }
 
-/* Laboratório */
-main[data-view='laboratorio'] {
+/* Lab */
+main[data-view='lab'] {
   padding: 0;
 }
 .lab {
@@ -721,7 +722,7 @@ main[data-view='laboratorio'] {
   gap: var(--space-sm);
 }
 
-/* Painel */
+/* Dashboard */
 .panel-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -1,14 +1,14 @@
 # @aurora/ui
 
-Componentes compartilhados da Loja Aurora: `Button`, `Price` e `Notice`.
+Shared components of Aurora Store: `Button`, `Price`, and `Notice`.
 
-## Instalação
+## Installation
 
 ```bash
 npm install @aurora/ui
 ```
 
-## Desenvolvimento
+## Development
 
 ```bash
 npm install

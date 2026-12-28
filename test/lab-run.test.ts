@@ -7,26 +7,26 @@ import type { Atlas, Injection, LabResult, Recipe } from '../src/model.ts';
 
 /** Each address is a small product. `show` writes the screen, `get` calls the service and gives null when it fails. */
 const PAGES: Record<string, string> = {
-  '/saldo': `get('/api/saldo').then((r) => show('Minha conta', 'R$ ' + (r ? r.saldo : '0,00')));`,
-  '/pedidos': `get(other + '/pedidos').then((r) => show('Pedidos', r ? 'Luminária' : 'Não foi possível carregar.'));`,
-  '/fora': `get('/api/fora').then((r) => show('Relatório', r ? 'pronto' : ''));`,
-  '/cliente': `get('/api/cliente').then((r) => { show('Clientes', ...(r ? [r.nome, r.cpf] : []));
-    if (!r) throw new Error('GET https://api.x.com/c?token=abc 500 em C:/Users/maria/loja/Ficha.tsx'); });`,
-  '/aviso': `let n = 0; const draw = () => show('Cesta ' + n, String(performance.now()));
-    document.addEventListener('cesta:nova', () => { n++; draw(); }); draw();
-    document.dispatchEvent(new CustomEvent('cesta:nova'));`,
-  '/relogio': `const draw = () => show('Painel', String(performance.now()));
-    window.addEventListener('tique', draw); window.dispatchEvent(new CustomEvent('tique'));`,
-  '/entrar': `document.body.innerHTML = '<p>Entre na sua conta</p><button>Entrar</button>';
-    document.querySelector('button').onclick = () => { localStorage.sessao = '1'; localStorage.cesta = '["Luminária"]'; location = '/cesta'; };`,
-  '/cesta': `if (!localStorage.sessao) location = '/entrar'; else { show('Loja', 'Olá, Maria');
-    const cesta = JSON.parse(localStorage.getItem('cesta') ?? '[]');
-    show('Loja', 'Olá, Maria', cesta[0] ?? 'Sua cesta está vazia'); }`,
+  '/balance': `get('/api/balance').then((r) => show('My account', '$' + (r ? r.balance : '0.00')));`,
+  '/orders': `get(other + '/orders').then((r) => show('Orders', r ? 'Lamp' : 'Could not load.'));`,
+  '/offline': `get('/api/offline').then((r) => show('Report', r ? 'ready' : ''));`,
+  '/customer': `get('/api/customer').then((r) => { show('Customers', ...(r ? [r.name, r.id] : []));
+    if (!r) throw new Error('GET https://api.x.com/c?token=abc 500 in C:/Users/maria/store/Record.tsx'); });`,
+  '/notice': `let n = 0; const draw = () => show('Basket ' + n, String(performance.now()));
+    document.addEventListener('basket:new', () => { n++; draw(); }); draw();
+    document.dispatchEvent(new CustomEvent('basket:new'));`,
+  '/clock': `const draw = () => show('Dashboard', String(performance.now()));
+    window.addEventListener('tick', draw); window.dispatchEvent(new CustomEvent('tick'));`,
+  '/sign-in': `document.body.innerHTML = '<p>Access your account</p><button>Sign in</button>';
+    document.querySelector('button').onclick = () => { localStorage.session = '1'; localStorage.basket = '["Lamp"]'; location = '/basket'; };`,
+  '/basket': `if (!localStorage.session) location = '/sign-in'; else { show('Store', 'Hi, Maria');
+    const basket = JSON.parse(localStorage.getItem('basket') ?? '[]');
+    show('Store', 'Hi, Maria', basket[0] ?? 'Your basket is empty'); }`,
 };
 const DATA: Record<string, unknown> = {
-  '/api/saldo': { saldo: '250,00' },
-  '/api/cliente': { nome: 'Maria da Silva', cpf: '123.456.789-09' },
-  '/pedidos': [],
+  '/api/balance': { balance: '250.00' },
+  '/api/customer': { name: 'Maria da Silva', id: '123.456.789-09' },
+  '/orders': [],
 };
 
 test('the lab tells what a person would see, in a real browser', async (t) => {
@@ -55,34 +55,34 @@ test('the lab tells what a person would see, in a real browser', async (t) => {
   t.after(() => [api, product].forEach((server) => server.close()));
 
   const recipe = (id: string, route: string, inject: Injection) =>
-    ({ id, title: id, route, inject, repos: ['loja'], mark: id }) as unknown as Recipe;
+    ({ id, title: id, route, inject, repos: ['store'], mark: id }) as unknown as Recipe;
   const down = (path: string): Injection => ({
     type: 'request',
     url: `${path}(\\?|$)`,
     method: 'GET',
-    reply: { status: 500, body: '{"error":"falha simulada"}' },
+    reply: { status: 500, body: '{"error":"simulated failure"}' },
   });
   const stored = (value: string | null): Injection => ({
     type: 'storage',
     area: 'localStorage',
-    key: 'cesta',
+    key: 'basket',
     value,
   });
   const atlas = {
-    repos: [{ id: 'loja', code: 'c1' }],
+    repos: [{ id: 'store', code: 'c1' }],
     contracts: [],
-    journeys: [{ route: '/saldo/:conta?' }, { route: '*' }],
+    journeys: [{ route: '/balance/:account?' }, { route: '*' }],
     recipes: [
       // The longest path goes first, and the others run beside it.
-      recipe('dado ruim', '/cesta', stored('{corrompido')),
-      recipe('dado apagado', '/cesta', stored(null)),
-      recipe('saldo', '/saldo', down('/api/saldo')),
-      recipe('mesmo endereço', '/pedidos', down('/pedidos')),
-      recipe('serviço fora', '/fora', down('/api/fora')),
-      recipe('cliente', '/cliente', down('/api/cliente')),
-      recipe('aviso repetido', '/aviso', { type: 'event', name: 'cesta:nova', how: 'repeat' }),
-      recipe('sem efeito', '/relogio', { type: 'event', name: 'tique', how: 'repeat' }),
-      recipe('não abre', '/nada', down('/api/x')),
+      recipe('bad data', '/basket', stored('{corrupted')),
+      recipe('erased data', '/basket', stored(null)),
+      recipe('balance', '/balance', down('/api/balance')),
+      recipe('same address', '/orders', down('/orders')),
+      recipe('service down', '/offline', down('/api/offline')),
+      recipe('customer', '/customer', down('/api/customer')),
+      recipe('repeated notice', '/notice', { type: 'event', name: 'basket:new', how: 'repeat' }),
+      recipe('no effect', '/clock', { type: 'event', name: 'tick', how: 'repeat' }),
+      recipe('does not open', '/nothing', down('/api/x')),
     ],
   } as unknown as Atlas;
   let results: Record<string, LabResult>;
@@ -91,29 +91,29 @@ test('the lab tells what a person would see, in a real browser', async (t) => {
       url: at(product),
       remotes: {},
       examples: {},
-      paths: { cesta: ['open /entrar', 'click Entrar'] },
+      paths: { basket: ['open /sign-in', 'click Sign in'] },
     });
   } catch (error) {
-    if (/precisa do Chrome/.test((error as Error).message)) return t.skip('no Chrome or Edge here');
+    if (/needs Chrome/.test((error as Error).message)) return t.skip('no Chrome or Edge here');
     throw error;
   }
   const seen = Object.fromEntries(
     Object.entries(results).map(([id, r]) => [id, `${r.verdict}: ${r.detail}`]),
   );
   const expected: Record<string, RegExp> = {
-    saldo: /^broke: .*0,00 em vez de 250,00/,
-    'mesmo endereço': /^degraded: .*Não foi possível carregar/,
-    'serviço fora': /^not-reached: .*já falha neste ambiente \(resposta 503\)/,
-    cliente: /^broke: Some da tela, sem aviso: 2 linhas/,
-    'aviso repetido': /^broke: .*de 1 para 2/,
-    'sem efeito': /^survived/,
-    'dado ruim': /^broke: Some da tela, sem aviso: 1 linha/,
-    'dado apagado': /^survived/,
-    'não abre': /^not-reached/,
+    balance: /^broke: .*0\.00 instead of 250\.00/,
+    'same address': /^degraded: .*Could not load/,
+    'service down': /^not-reached: .*already fails in this environment.*\(status 503\)/,
+    customer: /^broke: Gone from the screen with no warning: 2 lines/,
+    'repeated notice': /^broke: .*from 1 to 2/,
+    'no effect': /^survived/,
+    'bad data': /^broke: Gone from the screen with no warning: 1 line/,
+    'erased data': /^survived/,
+    'does not open': /^not-reached/,
   };
   for (const [id, pattern] of Object.entries(expected)) assert.match(seen[id]!, pattern, id);
-  assert.equal(results.saldo!.screen, '/saldo/:conta?');
-  assert.deepEqual(results.saldo!.code, { loja: 'c1' });
-  assert.deepEqual(results.cliente!.errors, ['GET https://api.x.com/c 500 em Ficha.tsx']);
+  assert.equal(results.balance!.screen, '/balance/:account?');
+  assert.deepEqual(results.balance!.code, { store: 'c1' });
+  assert.deepEqual(results.customer!.errors, ['GET https://api.x.com/c 500 in Record.tsx']);
   assert.doesNotMatch(JSON.stringify(results), /Maria|123\.456|token/);
 });

@@ -16,7 +16,11 @@ const WORST: Effect[] = ['broke', 'unknown', 'degraded', 'survived'];
 
 /** How bad a failure is: 0 leaves nothing on the screen, 1 puts an error in its place, 2 loses something in silence. */
 export const gravity = (detail: string) =>
-  /em branco/.test(detail) ? 0 : /inteira some|dá erro|técnico/.test(detail) ? 1 : 2;
+  /blank/i.test(detail)
+    ? 0
+    : /whole page disappears|page shows an error|technical error/i.test(detail)
+      ? 1
+      : 2;
 
 const worstFirst = (a: ScreenImpact, b: ScreenImpact) =>
   WORST.indexOf(a.effect) - WORST.indexOf(b.effect) || gravity(a.because) - gravity(b.because);
@@ -29,13 +33,18 @@ export function impactOf(atlas: Atlas, repo: string): ScreenImpact[] {
   const screens = atlas.journeys.filter((journey) => journey.route !== '*');
   const hit = (journey: Journey): ScreenImpact | undefined => {
     if (journey.steps[0]?.repo === repo)
-      return { journey, effect: 'broke', because: 'É este repositório que monta a tela.', observed: false };
+      return {
+        journey,
+        effect: 'broke',
+        because: 'This repository is the one that builds the screen.',
+        observed: false,
+      };
     const causes = atlas.contracts
       .filter((contract) => isLost(contract, repo, journey))
       .map((contract) => {
         const found = { journey, ...effectOf(atlas, contract, journey.route) };
         if (contract.kind === 'storage')
-          found.because = `A tela lê ${contract.name}, que só existe no navegador depois que ${repo} grava. ${found.because}`;
+          found.because = `The screen reads ${contract.name}, which only exists in the browser after ${repo} writes it. ${found.because}`;
         return found;
       });
     return causes.sort(worstFirst)[0];
@@ -48,9 +57,7 @@ export function impactOf(atlas: Atlas, repo: string): ScreenImpact[] {
       );
       const around = frame && hit(frame);
       if (!around || (own && worstFirst(own, around) <= 0)) return own ?? [];
-      return [
-        { ...around, journey, because: `Atinge o que fica em volta de todas as telas. ${around.because}` },
-      ];
+      return [{ ...around, journey, because: `It hits what surrounds every screen. ${around.because}` }];
     })
     .sort(worstFirst);
 }
@@ -75,10 +82,10 @@ function isLost(contract: Contract, repo: string, { contracts, steps }: Journey)
 export function whyCalm({ contracts }: Atlas, repo: string): string {
   const kinds = contracts.filter((contract) => contract.to === repo).map((contract) => contract.kind);
   if (!kinds.length)
-    return 'Nenhuma ligação foi encontrada no código, então não dá para dizer o que acontece. Se os outros repositórios usam um nome diferente, escreva esse nome em provides, no codelore.yml.';
+    return 'No connection was found in the code, so there is no telling what happens. If other repositories use a different name, add that name to provides in codelore.yml.';
   return kinds.every((kind) => kind === 'package')
-    ? 'O código é copiado por quem usa, na hora de construir cada projeto, então nada para de funcionar de imediato.'
-    : 'As ligações que existem não passam por nenhuma das telas lidas.';
+    ? 'Users copy the code when each project is built, so nothing stops working right away.'
+    : 'The connections that exist do not go through any of the screens that were read.';
 }
 
 /**
@@ -100,7 +107,7 @@ export function neededFor(atlas: Atlas, journey: Journey): string[] {
 }
 
 /**
- * `/produto/p1` is the screen `/produto/:id`, and also `/produto/:id?` and `/produto/:id(\\w+)`. Where addresses carry
+ * `/product/p1` is the screen `/product/:id`, and also `/product/:id?` and `/product/:id(\\w+)`. Where addresses carry
  * a `#`, the screen is what comes after it.
  */
 export function isAt(route: string, url: string): boolean {
@@ -137,7 +144,8 @@ function effectOf(atlas: Atlas, contract: Contract, route: string): Omit<ScreenI
       (r.contract === contract.id ||
         (contract.kind === 'module' && r.repos[0] === contract.from && r.repos[1] === contract.to)),
   );
-  if (!recipe) return { effect: 'unknown', because: 'Não há simulação para este contrato.', observed: false };
+  if (!recipe)
+    return { effect: 'unknown', because: 'There is no simulation for this contract.', observed: false };
   const { observed, prediction, id } = recipe;
   // The lab opened one screen. About the others, only the code speaks. What surrounds every screen was there too.
   if (observed && (route === '*' || route === observed.screen))

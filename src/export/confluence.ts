@@ -81,7 +81,7 @@ export function planConfluence(atlas: Atlas): ConfluencePlan {
     titles.add(title.toLowerCase());
     return title;
   };
-  const root = titleFor(safe.name, 'inicio');
+  const root = titleFor(safe.name, 'root');
   const sections = Object.entries(SECTION_TEXT)
     .filter(([section]) => docs.some((d) => d.section === section))
     .map(([section, text]) => ({ section, title: titleFor(`${text}: ${safe.name}`, section), summary: '' }));
@@ -99,7 +99,7 @@ export function planConfluence(atlas: Atlas): ConfluencePlan {
         cite: (n, _place, url) => keep(`<sup>${url ? external(url, `[${n}]`) : `[${n}]`}</sup>`),
         sources: (list) =>
           keep(
-            `<h2>Fontes</h2><ul>${list.map((s) => `<li>[${s.n}] ${s.url ? external(s.url, s.place) : `<code>${xml(s.place)}</code>`}</li>`).join('')}</ul>`,
+            `<h2>Sources</h2><ul>${list.map((s) => `<li>[${s.n}] ${s.url ? external(s.url, s.place) : `<code>${xml(s.place)}</code>`}</li>`).join('')}</ul>`,
           ),
         // Confluence draws no diagram without an app or a rendered image: the table says the same.
         diagram: (_nodes, _edges, rows) => rows,
@@ -110,15 +110,15 @@ export function planConfluence(atlas: Atlas): ConfluencePlan {
         anchor: (name) => `${keep(macro('anchor', { '': name }))}\n\n`,
       };
       const status = {
-        draft: ['Rascunho', 'Yellow'],
-        approved: ['Aprovada', 'Green'],
-        stale: ['Desatualizada', 'Red'],
+        draft: ['Draft', 'Yellow'],
+        approved: ['Approved', 'Green'],
+        stale: ['Out of date', 'Red'],
       }[doc.page && doc.page.section !== 'library' ? doc.page.status : 'draft'] as [string, string];
       const lozenge =
         doc.page && doc.page.section !== 'library'
           ? `${macro('status', { title: status[0], colour: status[1] })} `
           : '';
-      const note = `${about(doc).join(' ')} Mude o texto na documentação de origem: uma edição feita aqui impede a próxima publicação.`;
+      const note = `${about(doc).join(' ')} Change the text in the source documentation: an edit made here stops the next publication.`;
       const header = macro('info', {}, rich(`<p>${lozenge}${xml(note)}</p>`));
       return `${keep(header)}\n\n${renderDoc(safe, docs, doc, format)}`;
     });
@@ -128,18 +128,18 @@ export function planConfluence(atlas: Atlas): ConfluencePlan {
       [
         intro.replace(/</g, '&lt;'),
         table(
-          ['Página', 'Sobre'],
+          ['Page', 'About'],
           children.map((c) => [keep(pageLink(c.title, c.title)), c.summary]),
         ),
       ].join('\n\n'),
     );
 
-  const pages: ConfluencePage[] = [{ key: 'inicio', title: root, body: index(safe.summary, sections) }];
+  const pages: ConfluencePage[] = [{ key: 'root', title: root, body: index(safe.summary, sections) }];
   for (const { section, title } of sections) {
     const own = docs.filter((d) => d.section === section);
-    const parent = `secao-${section}`;
+    const parent = `section-${section}`;
     const children = own.map((d) => ({ title: names.get(d)!, summary: d.summary }));
-    pages.push({ key: parent, parent: 'inicio', title, body: index('', children) });
+    pages.push({ key: parent, parent: 'root', title, body: index('', children) });
     for (const doc of own) pages.push({ key: doc.key, parent, title: names.get(doc)!, body: body(doc) });
   }
   return { pages };
@@ -161,7 +161,7 @@ export interface PublishResult {
 }
 
 /** Our versions are signed. A person gives a page back by saying so in the comment of a version. */
-const OURS = /^codelore ([\da-f]{12}|pode atualizar)$/i;
+const OURS = /^codelore ([\da-f]{12}|can update|pode atualizar)$/i;
 
 interface Remote {
   id: string;
@@ -181,7 +181,7 @@ export async function publishConfluence(
   mkdirSync(folder, { recursive: true });
   for (const page of plan.pages) writeFileSync(join(folder, `${page.key}.xhtml`), page.body);
   writeFileSync(
-    join(folder, 'plano.json'),
+    join(folder, 'plan.json'),
     `${JSON.stringify(
       plan.pages.map(({ key, parent, title }) => ({ key, parent, title })),
       null,
@@ -192,8 +192,8 @@ export async function publishConfluence(
   const { CONFLUENCE_URL: url, CONFLUENCE_SPACE: space, CONFLUENCE_TOKEN: token } = env;
   if (!url || !space || !token) {
     if (publish)
-      throw new UserError('Para publicar, defina CONFLUENCE_URL, CONFLUENCE_SPACE e CONFLUENCE_TOKEN.');
-    const reason = 'Sem credenciais, o Confluence não foi consultado.';
+      throw new UserError('To publish, set CONFLUENCE_URL, CONFLUENCE_SPACE and CONFLUENCE_TOKEN.');
+    const reason = 'No credentials, so Confluence was not checked.';
     return plan.pages.map(({ key, title }) => ({ action: 'create', key, title, reason }));
   }
   const { cloud, call } = connect(url, env.CONFLUENCE_USER, token);
@@ -208,7 +208,7 @@ export async function publishConfluence(
       `/api/v2/spaces?keys=${encodeURIComponent(space)}`,
     );
     spaceId = found.results[0]?.id ?? '';
-    if (!spaceId) throw new UserError(`Não encontrei o espaço "${space}" no Confluence.`);
+    if (!spaceId) throw new UserError(`Could not find the space "${space}" in Confluence.`);
   }
 
   const property = async (id: string): Promise<Property | undefined> =>
@@ -245,7 +245,7 @@ export async function publishConfluence(
     remote!.version.number !== own!.value.version &&
     !OURS.test(remote!.version.message ?? '');
   const HUMAN = (found: Found) =>
-    `Alguém editou a página no Confluence depois da última publicação (versão ${found.remote!.version.number}). Leve a mudança para a documentação. Depois, salve a página com o comentário de versão "codelore pode atualizar", ou apague a página.`;
+    `Someone edited the page in Confluence after the last publication (version ${found.remote!.version.number}). Move the change into the documentation. Then save the page with the version comment "codelore can update", or delete the page.`;
 
   const ids = new Map<string, string>();
   const results: PublishResult[] = [];
@@ -254,7 +254,7 @@ export async function publishConfluence(
       results.push({ action, key: page.key, title: page.title, reason });
     const parentId = page.parent ? ids.get(page.parent) : env.CONFLUENCE_PARENT;
     if (publish && page.parent && !parentId) {
-      done('blocked', 'A página acima dela não foi publicada.');
+      done('blocked', 'The page above it was not published.');
       continue;
     }
     const hash = createHash('sha256')
@@ -262,14 +262,14 @@ export async function publishConfluence(
       .digest('hex');
     let found = await find(page);
     if (found.taken) {
-      done('blocked', 'Já existe no espaço uma página com este título que o CodeLore não criou.');
+      done('blocked', 'The space already has a page with this title that CodeLore did not create.');
       continue;
     }
     if (found.remote) ids.set(page.key, found.remote.id);
     if (found.remote && found.own!.value.hash === hash) {
       done(
         'skip',
-        edited(found) ? 'Editada no Confluence; não há nada novo do código para enviar.' : undefined,
+        edited(found) ? 'Edited in Confluence. There is nothing new from the code to send.' : undefined,
       );
       continue;
     }
@@ -335,10 +335,7 @@ export async function publishConfluence(
       // Someone wrote between the read and the write: read again and decide again.
       found = await find(page);
       if (!found.remote || edited(found)) {
-        done(
-          'blocked',
-          found.remote ? HUMAN(found) : 'A página mudou durante a publicação. Publique de novo.',
-        );
+        done('blocked', found.remote ? HUMAN(found) : 'The page changed during publication. Publish again.');
         continue;
       }
       updated = await put();
@@ -360,7 +357,7 @@ function connect(address: string, user: string | undefined, token: string) {
   const { hostname } = safeAddress(address, 'CONFLUENCE_URL');
   const atlassian = /(^|\.)atlassian\.(net|com)$/.test(hostname);
   if (atlassian && !user)
-    throw new UserError('No Confluence Cloud, defina também CONFLUENCE_USER com o e-mail do token.');
+    throw new UserError('On Confluence Cloud, also set CONFLUENCE_USER to the email of the token.');
   // An account name means Cloud (email and token). Data Center takes the token alone.
   const cloud = Boolean(user);
   let base = address.replace(/\/+$/, '');
@@ -381,7 +378,7 @@ function connect(address: string, user: string | undefined, token: string) {
         },
         body: body ? JSON.stringify(body) : undefined,
       }).catch((error: Error) => {
-        throw new UserError(`Não consegui falar com o Confluence: ${whyFailed(error)}.`);
+        throw new UserError(`Could not reach Confluence: ${whyFailed(error)}.`);
       });
       if ((response.status === 429 || response.status === 503) && attempt < 5) {
         const after = Number(response.headers.get('retry-after') ?? 2 ** attempt);
@@ -393,10 +390,10 @@ function connect(address: string, user: string | undefined, token: string) {
       if (response.status === 404 && optional) return undefined as T;
       if (response.status === 401 || response.status === 403)
         throw new UserError(
-          `O Confluence recusou o acesso (${response.status}). Confira CONFLUENCE_TOKEN${cloud ? ', CONFLUENCE_USER' : ''} e a permissão no espaço.`,
+          `Confluence denied access (${response.status}). Check CONFLUENCE_TOKEN${cloud ? ', CONFLUENCE_USER' : ''} and your permission on the space.`,
         );
       const detail = (await response.text()).replaceAll(token, '***').slice(0, 300);
-      const message = `O Confluence respondeu ${response.status} a ${method} ${path.split('?')[0]}: ${detail}`;
+      const message = `Confluence answered ${response.status} to ${method} ${path.split('?')[0]}: ${detail}`;
       throw response.status === 409 ? new Conflict(message) : new UserError(message);
     }
   }

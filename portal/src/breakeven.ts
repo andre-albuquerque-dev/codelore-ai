@@ -16,18 +16,18 @@ export function minutesToPayOff(input: Partial<Investment>): number | undefined 
   return ((setupHours! + weeklyHours! * weeks!) * 60) / (people! * (adoption! / 100) * weeks!);
 }
 
-/** `2 horas e 5 minutos`, `40 segundos`. */
+/** `2 hours and 5 minutes`, `40 seconds`. */
 export function duration(minutes: number): string {
   if (minutes < 1) {
     const seconds = Math.max(1, Math.ceil(minutes * 60));
-    return seconds === 60 ? '1 minuto' : `${seconds} ${seconds === 1 ? 'segundo' : 'segundos'}`;
+    return seconds === 60 ? '1 minute' : `${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
   }
   const total = Math.ceil(minutes);
   const hours = Math.floor(total / 60);
   const rest = total % 60;
   const parts = [
-    hours && `${hours} ${hours === 1 ? 'hora' : 'horas'}`,
-    rest && `${rest} ${rest === 1 ? 'minuto' : 'minutos'}`,
+    hours && `${hours} ${hours === 1 ? 'hour' : 'hours'}`,
+    rest && `${rest} ${rest === 1 ? 'minute' : 'minutes'}`,
   ].filter(Boolean);
-  return parts.join(' e ');
+  return parts.join(' and ');
 }

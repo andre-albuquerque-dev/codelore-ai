@@ -1,131 +1,136 @@
 ---
 id: repo-aurora-account
 section: repos
-title: Conta
-summary: A área da conta, onde o cliente vê seu nome, e-mail e quantos pedidos fez.
+title: Account
+summary: The account area, where the customer sees their name, email and how many orders they have placed.
 audience:
   - dev
   - qa
 author: agent
-written: 22eec8d8f053
+written: e1b52aa6217c
 review:
-  runtime: assistente
+  runtime: assistant
   rounds: 0
   claims:
-    supported: 40
+    supported: 41
     partial: 0
 basis:
-  aurora-account/source/src/components/Profile.tsx#L30-L38: d10eee8d3ad4
+  aurora-account/source/src/components/Profile.tsx#L30-L38: 3e0e876672c5
   aurora-shell/remote/account: 3c6295768174
   aurora-shell/storage/write_aurora.session: c40a4320b180
   aurora-account/call/GET_/api/account: a7ddf34d3da3
   aurora-account/source/src/components/Profile.tsx#L2-L2: 6c10eafe4bd5
-  aurora-account/source/src/components/Profile.tsx#L26-L38: 34dbe9adaf54
-  aurora-account/source/src/api/account.ts#L9-L16: f2647412c8bb
+  aurora-account/source/src/components/Profile.tsx#L26-L38: 912b62a1b01e
+  aurora-account/source/src/api/account.ts#L1-L16: 3d9539ece308
   aurora-account/source/src/components/Profile.tsx#L6-L12: 8498d9184a8a
   aurora-account/source/src/format/initials.ts#L1-L8: e9f0db69b02b
   aurora-account/runtime/node: 26b5b6271a3a
   aurora-account/command/start: 51428a872890
-  aurora-account/port/3002: ece22c6d3b9d
   aurora-account/source/rspack.config.mjs#L7-L7: e5ce268415e7
+  aurora-account/port/3002: ece22c6d3b9d
   aurora-account/source/src/api/account.ts#L1-L1: 0dad7c004038
   aurora-shell/source/src/session.ts#L17-L21: 2be81ac4c824
   aurora-account/source/src/components/Profile.tsx#L8-L8: 8e1311121b28
-  aurora-account/source/src/components/Profile.tsx#L26-L26: 0770f24014c5
+  aurora-account/source/src/components/Profile.tsx#L26-L26: b8edd8788ab9
   aurora-api/source/src/routes/account.ts#L5-L9: 00e1078c9507
   aurora-shell/source/src/session.ts#L18-L18: 180d8c0a2e48
-  aurora-api/endpoint/GET_/api/account: 395af0916eb3
-  aurora-account/source/src/components/Profile.tsx#L33-L36: cfb032c6e9ae
+  aurora-api/endpoint/GET_/api/account: a100c782c4cc
+  aurora-account/source/src/components/Profile.tsx#L33-L36: 723746ae5084
   aurora-shell/import/account/Profile: 68250ce4e3c1
   aurora-account/expose/./Profile: 85659bc16776
   aurora-account/dependency/react: 186fb0ac3f6c
   aurora-account/shared/react: a6dd1e7724d2
   aurora-account/shared/react-dom: 5fbfe06add91
   aurora-account/source/src/api/account.ts#L14-L16: e0aff201bd8a
-  aurora-account/source/src/components/Profile.tsx#L35-L36: f1ab424a3be0
-  recipe:invalid:GET /api/account: 9aae9e23b64a
+  aurora-account/source/src/components/Profile.tsx#L35-L36: aef14fb2f028
+  recipe:invalid:GET /api/account: d5b4f8d0f9da
   aurora-account/source/src/api/account.ts#L13-L13: 0dc1f52d334d
-  aurora-account/source/src/components/Profile.tsx#L19-L27: 6521d50d8454
-  recipe:expired:GET /api/account: ce94d8618ce2
-  recipe:error:GET /api/account: b62b38320ced
+  aurora-account/source/src/components/Profile.tsx#L19-L27: 105deb5842b9
+  recipe:expired:GET /api/account: 4906b006c1df
+  recipe:error:GET /api/account: 5ea452f49adb
+  material/source/2026-11-09-support-issues.md#L21-L22: f8814291c14a
   aurora-account/source/src/components/Profile.tsx#L6-L15: bb93e2edbd93
-  recipe:down:module:account: 40426e48e84d
-  aurora-shell/source/src/pages/AccountPage.tsx#L8-L12: 51e562fd5df0
+  recipe:down:module:account: e9e5163f97e4
+  aurora-shell/source/src/pages/AccountPage.tsx#L8-L12: 26999d76dcb6
   aurora-account/test/src/format/initials.test.ts: 7e2a229313a6
   aurora-account/command/test: 177d987bfea4
-  analise/b8d51f392725: "API GET /api/account: de aurora-account para aurora-api. Não aparece em nenhum teste."
-  analise/36f2f4f771f6: "Dado no navegador aurora.session: de aurora-shell para aurora-account. Não aparece em nenhum teste."
-  analise/19eb6d501d9f: "Problema: aurora-cart e aurora-account usam a mesma porta 3002. Os dois não sobem juntos na mesma máquina, e a mensagem de erro não diz qual é o outro. Correção sugerida: Reserve uma porta para cada repositório e registre a tabela na documentação."
-  analise/e405d49aa6f9: O código não lê nenhuma variável de ambiente.
-  analise/6f5f10987a2a: 'Defeito `recipe:expired%3AGET%20%2Fapi%2Faccount`: Sessão expira durante GET /api/account. Visto no laboratório em /conta: Perde uma parte e avisa: "Não foi possível carregar sua conta". Esperado: A tela pede para entrar de novo. Depois do login, a pessoa volta ao mesmo ponto. Não há repetição infinita de chamadas.'
-  analise/28710871001b: Nenhuma esteira foi encontrada no repositório, nem de teste nem de publicação.
-  analise/c0a9555f7f87: O repositório não informa um responsável.
+  analysis/674563ef2a97: "Who depends on it: aurora-shell. What it depends on: aurora-api and aurora-ui."
+  analysis/82ab2384cc16: "Finding: aurora-cart and aurora-account use the same port 3002. They cannot run together on one machine, and the error message does not say which other one holds the port. Suggested fix: Give each repository its own port and write the table down in the docs."
+  analysis/a7a5d49a94e0: The code reads no environment variables.
+  analysis/61bfe55e564d: 'Defect `recipe:expired%3AGET%20%2Fapi%2Faccount`: Session expires during GET /api/account. Seen in the lab at /account: Part of the screen is lost, and it says so: "Could not load your account". Expected: The screen asks the user to sign in again. After signing in, the user is back at the same point. Calls do not repeat forever.'
+  analysis/d0be7b2c4719: "API GET /api/account: from aurora-account to aurora-api. Does not appear in any test."
+  analysis/f6a954a89930: "Remote module account/Profile: from aurora-shell to aurora-account. Does not appear in any test."
+  analysis/397af45ebdb4: "Browser storage aurora.session: from aurora-shell to aurora-account. Does not appear in any test."
+  analysis/5a303ef54a9f: No pipeline was found in the repository, for tests or for releases.
+  analysis/856afb5324e8: The repository does not name an owner.
 ---
 
-Este repositório entrega a área da conta: nome com iniciais, e-mail e total de pedidos. [[aurora-account/source/src/components/Profile.tsx#L30-L38]]
+This repository delivers the account area: name with initials, email and total number of orders. [[aurora-account/source/src/components/Profile.tsx#L30-L38]]
 
-O `aurora-shell` carrega essa tela. Ela lê a sessão que a casca grava no navegador, busca os dados no `aurora-api` e usa o `aurora-ui` para os avisos. [[aurora-shell/remote/account]] [[aurora-shell/storage/write_aurora.session]] [[aurora-account/call/GET_/api/account]] [[aurora-account/source/src/components/Profile.tsx#L2-L2]]
+`aurora-shell` loads this screen. It reads the session the shell stores in the browser, fetches the data from `aurora-api` and uses `aurora-ui` for the messages. [[aurora-shell/remote/account]] [[aurora-shell/storage/write_aurora.session]] [[aurora-account/call/GET_/api/account]] [[aurora-account/source/src/components/Profile.tsx#L2-L2]]
 
-## Onde fica cada coisa
+## Where things live
 
-- **Mudar o que aparece na tela ou os avisos:** `src/components/Profile.tsx`. [[aurora-account/source/src/components/Profile.tsx#L26-L38]]
-- **Mudar a chamada à API, seu endereço ou o que é uma resposta válida:** `src/api/account.ts`. [[aurora-account/source/src/api/account.ts#L9-L16]]
-- **Mudar como o token da sessão é lido:** a função `readToken`, no mesmo arquivo da tela. [[aurora-account/source/src/components/Profile.tsx#L6-L12]]
-- **Mudar as iniciais ao lado do nome:** `src/format/initials.ts`, que usa as duas primeiras palavras do nome. [[aurora-account/source/src/format/initials.ts#L1-L8]]
+- **Change what appears on screen or the messages:** `src/components/Profile.tsx`. [[aurora-account/source/src/components/Profile.tsx#L26-L38]]
+- **Change the API call, its address or what counts as a valid response:** `src/api/account.ts`. [[aurora-account/source/src/api/account.ts#L1-L16]]
+- **Change how the session token is read:** the `readToken` function, in the same file as the screen. [[aurora-account/source/src/components/Profile.tsx#L6-L12]]
+- **Change the initials next to the name:** `src/format/initials.ts`, which uses the first two words of the name. [[aurora-account/source/src/format/initials.ts#L1-L8]]
 
-## Comandos
+## Commands
 
 {{commands aurora-account}}
 
-É preciso Node 20 ou mais novo. [[aurora-account/runtime/node]]
+You need Node 20 or newer. [[aurora-account/runtime/node]]
 
-**O `npm run start` não entrega a conta onde a casca procura.** [[aurora-account/command/start]] [[aurora-account/port/3002]] [[aurora-shell/remote/account]] Ele usa a porta 3002, mas o `aurora-shell` busca o módulo na 3003. [[aurora-account/command/start]] [[aurora-account/source/rspack.config.mjs#L7-L7]] A porta 3002 é também a do carrinho, e os dois não sobem juntos. [[aurora-account/port/3002]] [[aurora-shell/remote/account]]
+**The start command does not serve the account where the shell looks for it.** It uses port 3002, but `aurora-shell` fetches the module on 3003. [[aurora-account/command/start]] [[aurora-account/source/rspack.config.mjs#L7-L7]] [[aurora-shell/remote/account]] Port 3002 is also the cart's, and the two cannot run together. [[aurora-account/port/3002]]
 
-## O que configurar
+## What to configure
 
-O código não lê variável de ambiente. O endereço da API está escrito no arquivo como `http://localhost:4000`, e mudá-lo exige editar o código. [[aurora-account/source/src/api/account.ts#L1-L1]]
+The code reads no environment variables. The API address is written in the file as `http://localhost:4000`, and changing it means editing the code. [[aurora-account/source/src/api/account.ts#L1-L1]]
 
-## Contratos com outros repositórios
+## Contracts with other repositories
 
 {{contracts aurora-account}}
 
-- **Sessão `aurora.session`:** a casca grava, e a conta lê o campo `token`. Se a chave ou o campo mudar lá, a conta passa a pedir que a pessoa entre. [[aurora-shell/source/src/session.ts#L17-L21]] [[aurora-account/source/src/components/Profile.tsx#L8-L8]] [[aurora-account/source/src/components/Profile.tsx#L26-L26]]
-- **Token de demonstração:** a API só aceita `demo-token`, o mesmo que a casca grava no login. Trocar em um lado só faz a conta mostrar erro. [[aurora-api/source/src/routes/account.ts#L5-L9]] [[aurora-shell/source/src/session.ts#L18-L18]]
-- **Resposta da API:** a tela usa `name`, `email` e `orders`. Renomear um campo na API afeta esta tela. [[aurora-api/endpoint/GET_/api/account]] [[aurora-account/source/src/components/Profile.tsx#L33-L36]]
-- **Módulo `./Profile`:** a casca o pede por esse nome. [[aurora-shell/import/account/Profile]] [[aurora-account/expose/./Profile]]
+- **Session `aurora.session`:** the shell writes it, and the account reads the `token` field. If the key or the field changes there, the account asks the user to sign in. [[aurora-shell/source/src/session.ts#L17-L21]] [[aurora-account/source/src/components/Profile.tsx#L8-L8]] [[aurora-account/source/src/components/Profile.tsx#L26-L26]]
+- **Demo token:** the API accepts `demo-token`, the same one the shell stores on sign in. Changing it on one side makes the account show an error. [[aurora-api/source/src/routes/account.ts#L5-L9]] [[aurora-shell/source/src/session.ts#L18-L18]]
+- **API response:** the screen uses `name`, `email` and `orders`. Renaming a field in the API affects this screen. [[aurora-api/endpoint/GET_/api/account]] [[aurora-account/source/src/components/Profile.tsx#L33-L36]]
+- **Module `./Profile`:** the shell asks for it by this name. [[aurora-shell/import/account/Profile]] [[aurora-account/expose/./Profile]]
 
-## Antes de mudar
+## Before you change it
 
-**A versão de React está desalinhada.** O `package.json` pede `react` na versão `^18.3.1`, mas a configuração do módulo declara `^17.0.2` para `react` e `react-dom`. Teste a tela dentro da casca ao mexer nisso. [[aurora-account/dependency/react]] [[aurora-account/shared/react]] [[aurora-account/shared/react-dom]]
+**The React version is out of line.** `package.json` asks for `react` at `^18.3.1`, but the module configuration declares `^17.0.2` for `react` and `react-dom`. Test the screen inside the shell when you touch this. [[aurora-account/dependency/react]] [[aurora-account/shared/react]] [[aurora-account/shared/react-dom]]
 
-**Só o `name` é conferido na resposta.** Sem `email` ou `orders`, a tela abre com o dado em branco, sem aviso. [[aurora-account/source/src/api/account.ts#L14-L16]] [[aurora-account/source/src/components/Profile.tsx#L35-L36]] Com [um formato diferente](recipe:invalid%3AGET%20%2Fapi%2Faccount) no laboratório, apareceu "Não foi possível carregar sua conta".
+**The response check covers `name`.** Without `email` or `orders`, the screen opens with that data blank and no warning. [[aurora-account/source/src/api/account.ts#L14-L16]] [[aurora-account/source/src/components/Profile.tsx#L35-L36]] With [a different format](recipe:invalid%3AGET%20%2Fapi%2Faccount) in the lab, "Could not load your account" appeared.
 
-**O aviso de erro não oferece nova tentativa.** Qualquer falha, inclusive a recusa do token, mostra o mesmo texto e não encerra a sessão. [[aurora-account/source/src/api/account.ts#L13-L13]] [[aurora-account/source/src/components/Profile.tsx#L19-L27]] Para ver, simule [sessão expirada](recipe:expired%3AGET%20%2Fapi%2Faccount) ou [erro 500](recipe:error%3AGET%20%2Fapi%2Faccount).
+**The error message offers no retry.** Any failure, including a rejected token, shows the same text and does not end the session. [[aurora-account/source/src/api/account.ts#L13-L13]] [[aurora-account/source/src/components/Profile.tsx#L19-L27]] To see it, simulate an [expired session](recipe:expired%3AGET%20%2Fapi%2Faccount) or a [500 error](recipe:error%3AGET%20%2Fapi%2Faccount).
 
-**O token é lido só quando a tela é montada.** Se você editar a sessão no navegador para testar, recarregue a página. Um valor ilegível é tratado como visitante. [[aurora-account/source/src/components/Profile.tsx#L6-L15]]
+According to the support list of November 9, 2026, support asks a customer who sees this message to clear the site data and sign in again. [[material/source/2026-11-09-support-issues.md#L21-L22]]
 
-**Se o módulo não carregar, a casca cobre.** No laboratório, com a [conta fora do ar](recipe:down%3Amodule%3Aaccount), só essa área foi trocada por um aviso. [[aurora-shell/source/src/pages/AccountPage.tsx#L8-L12]]
+**The token is read when the screen mounts.** If you edit the session in the browser to test, reload the page. An unreadable value is treated as a visitor. [[aurora-account/source/src/components/Profile.tsx#L6-L15]]
 
-## Testes que já existem
+**If the module does not load, the shell covers for it.** In the lab, with the [account down](recipe:down%3Amodule%3Aaccount), that area was replaced by a message. [[aurora-shell/source/src/pages/AccountPage.tsx#L8-L12]]
+
+## Existing tests
 
 {{tests aurora-account}}
 
-O único caso listado protege as iniciais: a primeira letra dos dois primeiros nomes. A tela, a chamada à API e a leitura da sessão não têm teste listado. [[aurora-account/test/src/format/initials.test.ts]]
+The one listed case protects the initials: the first letter of the first two names. The screen, the API call and the session read have no listed test. [[aurora-account/test/src/format/initials.test.ts]]
 
-## Como uma mudança é publicada
+## How a change ships
 
-Nenhuma esteira de publicação foi encontrada no repositório. Rode `npm test` antes de entregar. [[aurora-account/command/test]]
+No pipeline was found in the repository, for tests or for releases. Run the test command before you deliver. [[aurora-account/command/test]]
 
-## Quem responde por ele
+## Who owns it
 
-O repositório não informa um responsável. Como a casca carrega esta tela, avise quem cuida dela antes de publicar uma mudança. [[aurora-shell/remote/account]]
+The repository does not name an owner. Since the shell loads this screen, tell whoever looks after the shell before you ship a change. [[aurora-shell/remote/account]]
 
-## Pontos de atenção
+## Things to watch
 
 {{findings aurora-account}}
 
-## O que só uma pessoa pode responder
+## What only a person can answer
 
 {{questions aurora-account}}
 
-Dê prioridade a essas respostas.
+Answer these questions first.

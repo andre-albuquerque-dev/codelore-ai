@@ -13,14 +13,14 @@ import {
 
 /** How each of the eight questions reads for a person. */
 export const QUESTION_TEXT: Record<Question, string> = {
-  purpose: 'Para que serve?',
-  setup: 'Como rodar?',
-  test: 'Como testar?',
-  architecture: 'Com quem conversa?',
-  config: 'O que configurar?',
-  deploy: 'Como é publicado?',
-  owner: 'Quem responde por ele?',
-  troubleshooting: 'O que fazer quando falha?',
+  purpose: 'What is it for?',
+  setup: 'How do I run it?',
+  test: 'How do I test it?',
+  architecture: 'What does it talk to?',
+  config: 'What do I configure?',
+  deploy: 'How does it ship?',
+  owner: 'Who owns it?',
+  troubleshooting: 'What do I do when it fails?',
 };
 
 /**
@@ -91,8 +91,8 @@ export function askPeople(repos: Repo[], facts: Fact[], findings: Finding[]): Op
       ask(
         id,
         'purpose',
-        `Em uma frase, para que serve o ${id} e quem usa?`,
-        'Nenhum arquivo do repositório explica o propósito dele.',
+        `In one sentence, what is ${id} for and who uses it?`,
+        'No file in the repository says what it is for.',
         [],
         'purpose',
       );
@@ -100,8 +100,8 @@ export function askPeople(repos: Repo[], facts: Fact[], findings: Finding[]): Op
       ask(
         id,
         'owner',
-        `Qual time responde pelo ${id} e em qual canal ele atende?`,
-        'O repositório não tem CODEOWNERS nem time informado.',
+        `Which team owns ${id}, and in which channel do you reach them?`,
+        'The repository has no CODEOWNERS file and no team listed.',
         [],
         'owner',
       );
@@ -109,8 +109,8 @@ export function askPeople(repos: Repo[], facts: Fact[], findings: Finding[]): Op
       ask(
         id,
         'deploy',
-        `Como uma mudança do ${id} chega à produção?`,
-        'Nenhuma esteira de publicação foi encontrada no repositório.',
+        `How does a change in ${id} get to production?`,
+        'No deployment pipeline was found in the repository.',
         [],
         'deploy',
       );
@@ -118,8 +118,8 @@ export function askPeople(repos: Repo[], facts: Fact[], findings: Finding[]): Op
       ask(
         id,
         'rule',
-        `Que regra do ${id} só quem trabalhou nele conhece?`,
-        'Poucas pessoas concentram o conhecimento deste repositório.',
+        `What rule in ${id} is known only to people who worked on it?`,
+        'Only a few people know this repository.',
         [],
       );
   }
@@ -129,7 +129,7 @@ export function askPeople(repos: Repo[], facts: Fact[], findings: Finding[]): Op
       ask(
         repo,
         `env:${finding.about}`,
-        `Para que serve ${finding.about} e de onde vem o valor em cada ambiente?`,
+        `What is ${finding.about} for, and where does its value come from in each environment?`,
         finding.title,
         finding.facts,
       );
@@ -137,7 +137,7 @@ export function askPeople(repos: Repo[], facts: Fact[], findings: Finding[]): Op
       ask(
         repo,
         `use:${finding.about}`,
-        `${finding.about} ainda é usado por algum sistema fora desta análise?`,
+        `Does any system outside this analysis still use ${finding.about}?`,
         finding.title,
         finding.facts,
       );
@@ -145,7 +145,7 @@ export function askPeople(repos: Repo[], facts: Fact[], findings: Finding[]): Op
       ask(
         repo,
         `event:${finding.about}`,
-        `Quem deveria publicar ${finding.about}?`,
+        `Who should publish ${finding.about}?`,
         finding.title,
         finding.facts,
       );
@@ -153,7 +153,7 @@ export function askPeople(repos: Repo[], facts: Fact[], findings: Finding[]): Op
       ask(
         repo,
         `event:${finding.about}`,
-        `Quem deveria reagir a ${finding.about}?`,
+        `Who should react to ${finding.about}?`,
         finding.title,
         finding.facts,
       );

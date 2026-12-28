@@ -14,23 +14,23 @@ export function Header({ session, onSignIn }: Props) {
   return (
     <header>
       <Link to="/" data-testid="brand">
-        Loja Aurora
+        Aurora Store
       </Link>
       <nav>
-        <Link to="/conta" data-testid="nav-account">
-          Minha conta
+        <Link to="/account" data-testid="nav-account">
+          My account
         </Link>
-        <Link to="/carrinho" data-testid="nav-cart">
-          Carrinho{' '}
+        <Link to="/cart" data-testid="nav-cart">
+          Cart{' '}
           <Suspense fallback={<span>…</span>}>
             <CartBadge />
           </Suspense>
         </Link>
         {session ? (
-          <span data-testid="greeting">Olá, {session.name}</span>
+          <span data-testid="greeting">Hi, {session.name}</span>
         ) : (
           <Button data-testid="sign-in" onClick={onSignIn}>
-            Entrar
+            Sign in
           </Button>
         )}
       </nav>

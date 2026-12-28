@@ -55,9 +55,9 @@ export const word = (body: string, date = '2026-03-01') =>
     'word/_rels/document.xml.rels': relations([
       ['rId1', 'styles', 'styles.xml'],
       ['rId2', 'numbering', 'numbering.xml'],
-      ['rId3', 'hyperlink', 'https://loja.example/guia (novo)'],
+      ['rId3', 'hyperlink', 'https://store.example/guide (new)'],
     ]),
-    // The ids are in Portuguese, as in a Brazilian Word. The names stay in English.
+    // The ids are in Portuguese, as in a Brazilian Word: what counts is the name of the style, not its id.
     'word/styles.xml': `<w:styles>
       <w:style w:styleId="Ttulo"><w:name w:val="Title"/></w:style>
       <w:style w:styleId="Ttulo1"><w:name w:val="heading 1"/></w:style>
@@ -94,11 +94,11 @@ export const slides = () =>
       ['rId3', 'slide', 'slides/slide2.xml'],
       ['rId4', 'slide', 'slides/slide3.xml'],
     ]),
-    'ppt/slides/slide1.xml': `<p:sld><p:cSld><p:spTree>${shape('title', line('Riscos'))}${shape('body', line('Pagamento') + line('Sem teste de queda', 1))}${shape('sldNum', line('2'))}</p:spTree></p:cSld></p:sld>`,
-    'ppt/slides/slide2.xml': `<p:sld><p:cSld><p:spTree>${shape('ctrTitle', line('Visão da Loja'))}${shape('', line('Proposta para o time'))}</p:spTree></p:cSld></p:sld>`,
-    'ppt/slides/slide3.xml': `<p:sld show="0"><p:cSld><p:spTree>${shape('title', line('Rascunho antigo'))}</p:spTree></p:cSld></p:sld>`,
+    'ppt/slides/slide1.xml': `<p:sld><p:cSld><p:spTree>${shape('title', line('Risks'))}${shape('body', line('Payment') + line('No outage test', 1))}${shape('sldNum', line('2'))}</p:spTree></p:cSld></p:sld>`,
+    'ppt/slides/slide2.xml': `<p:sld><p:cSld><p:spTree>${shape('ctrTitle', line('Store vision'))}${shape('', line('Proposal for the team'))}</p:spTree></p:cSld></p:sld>`,
+    'ppt/slides/slide3.xml': `<p:sld show="0"><p:cSld><p:spTree>${shape('title', line('Old draft'))}</p:spTree></p:cSld></p:sld>`,
     'ppt/slides/_rels/slide1.xml.rels': relations([['rId1', 'notesSlide', '../notesSlides/notesSlide1.xml']]),
-    'ppt/notesSlides/notesSlide1.xml': `<p:notes><p:cSld><p:spTree>${shape('body', line('Combinar com o time de Pedidos.'))}</p:spTree></p:cSld></p:notes>`,
+    'ppt/notesSlides/notesSlide1.xml': `<p:notes><p:cSld><p:spTree>${shape('body', line('Align with the Orders team.'))}</p:spTree></p:cSld></p:notes>`,
   });
 
 export const sheets = () =>
@@ -106,7 +106,7 @@ export const sheets = () =>
     '_rels/.rels': relations([['rId1', 'officeDocument', '/xl/workbook.xml']]),
     'docProps/core.xml': core('2026-05-03'),
     'xl/workbook.xml':
-      '<workbook><sheets><sheet name="Casos" sheetId="1" r:id="rId1"/><sheet name="Senhas" sheetId="2" state="hidden" r:id="rId2"/></sheets></workbook>',
+      '<workbook><sheets><sheet name="Cases" sheetId="1" r:id="rId1"/><sheet name="Passwords" sheetId="2" state="hidden" r:id="rId2"/></sheets></workbook>',
     'xl/_rels/workbook.xml.rels': relations([
       ['rId1', 'worksheet', 'worksheets/sheet1.xml'],
       ['rId2', 'worksheet', 'worksheets/sheet2.xml'],
@@ -114,11 +114,11 @@ export const sheets = () =>
       ['rId4', 'styles', 'styles.xml'],
     ]),
     'xl/sharedStrings.xml':
-      '<sst><si><t>Caso</t></si><si><t>Quando</t></si><si><r><t>Cupom </t></r><r><t>vencido</t></r><rPh><t>x</t></rPh></si></sst>',
+      '<sst><si><t>Case</t></si><si><t>When</t></si><si><r><t>Expired </t></r><r><t>coupon</t></r><rPh><t>x</t></rPh></si></sst>',
     'xl/styles.xml':
-      '<styleSheet><numFmts><numFmt numFmtId="164" formatCode="&quot;dia&quot; dd/mm"/><numFmt numFmtId="165" formatCode="[Red]0.00"/></numFmts><cellXfs><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="164"/><xf numFmtId="165"/></cellXfs></styleSheet>',
+      '<styleSheet><numFmts><numFmt numFmtId="164" formatCode="&quot;day&quot; mm/dd"/><numFmt numFmtId="165" formatCode="[Red]0.00"/></numFmts><cellXfs><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="164"/><xf numFmtId="165"/></cellXfs></styleSheet>',
     'xl/worksheets/sheet1.xml':
-      '<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="D1" t="inlineStr"><is><t>Valor | R$</t></is></c></row><row r="2"/><row r="3"><c r="A3" t="s"><v>2</v></c><c r="B3" s="1"><v>46368</v></c><c r="D3" s="3"><v>0.30000000000000004</v></c></row></sheetData></worksheet>',
+      '<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="D1" t="inlineStr"><is><t>Amount | $</t></is></c></row><row r="2"/><row r="3"><c r="A3" t="s"><v>2</v></c><c r="B3" s="1"><v>46368</v></c><c r="D3" s="3"><v>0.30000000000000004</v></c></row></sheetData></worksheet>',
     'xl/worksheets/sheet2.xml':
-      '<worksheet><sheetData><row><c t="str"><v>segredo</v></c></row></sheetData></worksheet>',
+      '<worksheet><sheetData><row><c t="str"><v>secret</v></c></row></sheetData></worksheet>',
   });

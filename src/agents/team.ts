@@ -15,19 +15,19 @@ import type { Runtime } from './runtime.ts';
 /** After this many corrections the page needs a person. Asking a model again stops helping. */
 const MAX_ROUNDS = 3;
 const FILES = {
-  order: 'ordem.md',
-  draft: 'rascunho.md',
-  fix: 'correcao.md',
-  review: 'conferencia.md',
-  verdict: 'parecer.json',
-  state: 'estado.json',
+  order: 'order.md',
+  draft: 'draft.md',
+  fix: 'fix.md',
+  review: 'review.md',
+  verdict: 'verdict.json',
+  state: 'state.json',
 };
 
 /** Something an agent has to do now. */
 interface Task {
   page: string;
   do: 'write' | 'fix' | 'review' | 'sort';
-  agent: 'escritor' | 'verificador' | 'arquivista';
+  agent: 'writer' | 'verifier' | 'archivist';
   skill?: string;
   read: string[];
   answer: string;
@@ -73,7 +73,7 @@ export function advance(workspace: Workspace, atlas: Atlas, planned: PlannedPage
     return {
       page: page.id,
       do: 'stopped',
-      problems: [`Uma pessoa editou docs/${page.id}.md. A IA não escreve por cima do texto dela.`],
+      problems: [`A person edited docs/${page.id}.md. The AI does not write over their text.`],
     };
   const known = conclusions(atlas, planned);
   const received = receivedBy(workspace, atlas, page, saved?.read);
@@ -96,7 +96,7 @@ export function advance(workspace: Workspace, atlas: Atlas, planned: PlannedPage
     if (outdated) {
       state.returned = hash;
       state.refused = [
-        `docs/${page.id}.md mudou depois deste rascunho. Comece de novo pela versão atual, que está na ordem.`,
+        `docs/${page.id}.md changed after this draft. Start again from the current version, which is in the order.`,
       ];
     }
     order = writeOrder(
@@ -112,7 +112,7 @@ export function advance(workspace: Workspace, atlas: Atlas, planned: PlannedPage
     rmSync(path('verdict'), { force: true });
   }
   const progress = state;
-  const writer = { page: page.id, agent: 'escritor', skill, answer: path('draft') } as const;
+  const writer = { page: page.id, agent: 'writer', skill, answer: path('draft') } as const;
   if (!text) return { ...writer, do: 'write', read: [path('order')], problems: [] };
 
   const sendBack = (problems: string[]): Step => {
@@ -124,7 +124,7 @@ export function advance(workspace: Workspace, atlas: Atlas, planned: PlannedPage
     if (progress.rounds > MAX_ROUNDS) return { page: page.id, do: 'stopped', problems };
     workspace.write(
       path('fix'),
-      `# Correção: \`${page.id}\`\n\nO rascunho não passou. Corrija só o que está listado e entregue o arquivo inteiro.\n\n${problems.map((p) => `- ${p}`).join('\n')}\n`,
+      `# Fix: \`${page.id}\`\n\nThe draft did not pass. Fix only what is listed and deliver the whole file, in US English.\n\n${problems.map((p) => `- ${p}`).join('\n')}\n`,
     );
     return { ...writer, do: 'fix', read: [path('order'), path('draft'), path('fix')], problems };
   };
@@ -157,7 +157,7 @@ export function advance(workspace: Workspace, atlas: Atlas, planned: PlannedPage
       return {
         page: page.id,
         do: 'review',
-        agent: 'verificador',
+        agent: 'verifier',
         read: [path('review')],
         answer: path('verdict'),
         problems: verdict ? [verdict] : [],
@@ -167,14 +167,16 @@ export function advance(workspace: Workspace, atlas: Atlas, planned: PlannedPage
     const refused: string[] = [];
     for (const [i, { verdict: result, by, why }] of verdict.entries()) {
       const claim = pending[i]!;
-      if (result === 'unsupported') refused.push(`A prova não sustenta "${claim.text}". ${why}`);
+      if (result === 'unsupported') refused.push(`The proof does not support "${claim.text}". ${why}`);
       // An imprecise sentence goes back once. Asking for perfection again and again makes the text worse.
       else if (result === 'partial' && !progress.reviewed)
-        refused.push(`Só parte está provada em "${claim.text}". ${why}`);
+        refused.push(`Only part of "${claim.text}" is proven. ${why}`);
       else progress.judged[key(claim)] = { verdict: result, by };
     }
     progress.reviewed = true;
-    progress.refused = refused.map((problem) => `${problem} Corrija a frase, cite a prova certa ou corte.`);
+    progress.refused = refused.map(
+      (problem) => `${problem} Fix the sentence, cite the right proof or cut it.`,
+    );
     save();
     if (refused.length) return sendBack(progress.refused);
   }
@@ -221,13 +223,13 @@ export async function runTeam(
       if (turn > 2 * MAX_ROUNDS + 2) return { page: step.page, do: 'stopped', problems: step.problems };
       const input = step.read.map((file) => readFileSync(file, 'utf8')).join('\n\n---\n\n');
       // The writer already finds the problems in the file it has to read.
-      const refused = step.agent === 'escritor' ? undefined : step.problems[0];
+      const refused = step.agent === 'writer' ? undefined : step.problems[0];
       workspace.write(
         step.answer,
         await runtime.ask(
           step.agent,
           step.skill,
-          input + (refused ? `\n\nA resposta anterior foi recusada: ${refused}` : ''),
+          input + (refused ? `\n\nThe previous answer was rejected: ${refused}` : ''),
         ),
       );
     }

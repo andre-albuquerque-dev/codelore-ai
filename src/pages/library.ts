@@ -22,12 +22,12 @@ export function libraryPage(
       .replace(/\.\w+$/, '');
   const answered = Object.keys(answersIn(raw, file)).length;
   return {
-    id: `acervo-${slug(`${repo ?? 'solto'} ${file}`)}`,
+    id: `material-${slug(`${repo ?? 'loose'} ${file}`)}`,
     section: 'library',
     title,
     summary:
       firstParagraph(text).slice(0, 160) ||
-      (answered ? 'Documento sem texto de abertura.' : 'Documento muito curto.'),
+      (answered ? 'Document with no opening text.' : 'Very short document.'),
     audience: ['dev', 'qa'],
     body: text.trimStart().replace(/^#\s+.+\n+/, ''),
     author: 'human',

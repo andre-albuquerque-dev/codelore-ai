@@ -16,7 +16,7 @@ import type { Collector } from './collector.ts';
 import { allOf, enclosingName, Usage } from './usage.ts';
 
 export const TEST_FILE =
-  /(\.(test|spec|cy|e2e)\.[cm]?[jt]sx?$)|(^|\/)(__tests__|tests?|cypress|e2e)\/.+\.[cm]?[jt]sx?$/;
+  /(\.(test|spec|cy|e2e)\.[cm]?[jt]sx?$)|(^|\/)(__tests__|tests?|cypress|e2e|spec)\/.+\.([cm]?[jt]sx?|java|kt|py|rb|php|cs)$|(Tests?|IT)\.(java|kt|cs|php)$|_test\.(go|py|rb)$|_spec\.rb$|(^|\/)(test_[^/]*|conftest)\.py$|\.\w*Tests?\/.+\.cs$/;
 /** Code that never runs for a user: mocks, test setup, stories and build scripts. */
 const NOT_PRODUCT =
   /(^|\/)(__mocks__|mocks|\.storybook)\/|(^|[/.-])(mocks?|stories|setupTests|(jest|vitest)[.-]setup)([.-]|\.[cm]?[jt]sx?$)|^(scripts|tools)\//i;

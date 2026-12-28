@@ -22,7 +22,7 @@ export function instructions(agent: string, skill?: string): string {
   return [
     read(`agents/${agent}.md`),
     skill && read(`skills/${skill}/SKILL.md`),
-    'Você não tem ferramentas nesta execução: tudo de que precisa está na mensagem. Responda somente com o conteúdo do arquivo pedido, sem comentário antes ou depois.',
+    'You have no tools in this run: everything you need is in the message. Answer only with the content of the requested file, with no comment before or after it.',
   ]
     .filter(Boolean)
     .join('\n\n');
@@ -40,12 +40,12 @@ export function createRuntime({ runtime, model, baseUrl, command }: Config['ai']
     );
   if (runtime === 'openai') {
     if (!baseUrl || !model)
-      throw new UserError('Para usar ai.runtime: openai, preencha ai.baseUrl e ai.model no codelore.yml.');
+      throw new UserError('To use ai.runtime: openai, set ai.baseUrl and ai.model in codelore.yml.');
     safeAddress(baseUrl, 'ai.baseUrl');
     return build(model, (system, input) => askServer(baseUrl, model, system, input));
   }
   if (runtime === 'command') {
-    if (!command) throw new UserError('Para usar ai.runtime: command, preencha ai.command no codelore.yml.');
+    if (!command) throw new UserError('To use ai.runtime: command, set ai.command in codelore.yml.');
     // The name goes into the pages, so it cannot tell where things are on this machine.
     const [, quoted, plain] = /^\s*(?:"([^"]+)"|(\S+))/.exec(command) ?? [];
     return build(parse(quoted ?? plain ?? command).name, (system, input) =>
@@ -75,7 +75,7 @@ async function askClaude(model: string, system: string, input: string): Promise<
       input,
       { cwd: folder, env: claudeEnv(process.env), onLine: (line) => (answer ??= claudeEvent(line)) },
     );
-    if (!answer) throw new UserError('O Claude Code terminou sem responder.');
+    if (!answer) throw new UserError('Claude Code finished without an answer.');
     return answer;
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -97,15 +97,15 @@ export function claudeEvent(line: string): string | undefined {
   const event = JSON.parse(line);
   if (event.type === 'system' && event.subtype === 'init' && event.apiKeySource !== 'none')
     throw new UserError(
-      'O Claude Code está usando uma chave de API, que é cobrada à parte. Entre com a sua assinatura (claude, depois /login) e tente de novo.',
+      'Claude Code is using an API key, which is billed separately. Sign in with your subscription (claude, then /login) and try again.',
     );
   const limit = event.type === 'rate_limit_event' ? event.rate_limit_info : undefined;
   if (limit?.overageEnabled || limit?.status === 'rejected')
     throw new UserError(
-      'Parei antes de gerar cobrança: o limite do plano acabou ou o uso adicional pago está ligado (claude.ai, Settings, Usage). As páginas prontas foram salvas. Rode de novo quando o limite voltar.',
+      'I stopped before anything was charged: the plan limit ran out, or paid extra usage is on (claude.ai, Settings, Usage). Finished pages were saved. Run it again when the limit resets.',
     );
   if (event.type !== 'result') return undefined;
-  if (event.is_error) throw new UserError(`O Claude Code não respondeu: ${event.result ?? event.subtype}`);
+  if (event.is_error) throw new UserError(`Claude Code did not answer: ${event.result ?? event.subtype}`);
   return event.result;
 }
 
@@ -128,19 +128,19 @@ async function askServer(baseUrl: string, model: string, system: string, input: 
     redirect: 'error',
     signal: AbortSignal.timeout(15 * MINUTES),
   }).catch((error: Error) => {
-    throw new UserError(`Não consegui falar com ${new URL(baseUrl).host}: ${whyFailed(error)}.`);
+    throw new UserError(`I could not reach ${new URL(baseUrl).host}: ${whyFailed(error)}.`);
   });
   if (!response.ok)
     throw new UserError(
-      `${new URL(baseUrl).host} respondeu ${response.status}: ${(await response.text()).slice(0, 300)}`,
+      `${new URL(baseUrl).host} returned ${response.status}: ${(await response.text()).slice(0, 300)}`,
     );
   const { choices } = (await response.json()) as {
     choices?: { message?: { content?: string }; finish_reason?: string }[];
   };
   const [choice] = choices ?? [];
   if (choice?.finish_reason === 'length')
-    throw new UserError(`${model} parou no meio da resposta: o limite de saída dele é pequeno demais.`);
-  if (!choice?.message?.content) throw new UserError(`${model} respondeu sem texto.`);
+    throw new UserError(`${model} stopped halfway through the answer: its output limit is too small.`);
+  if (!choice?.message?.content) throw new UserError(`${model} answered with no text.`);
   return choice.message.content;
 }
 
@@ -179,7 +179,7 @@ function run(
       fail(
         new UserError(
           error.code === 'ENOENT'
-            ? `Não encontrei o programa "${program}". Ele está instalado e no PATH?`
+            ? `I could not find the program "${program}". Is it installed and on the PATH?`
             : error.message,
         ),
       ),
@@ -189,7 +189,9 @@ function run(
       if (status === 0) done(output);
       else
         fail(
-          new UserError(`"${program}" terminou com erro ${status}: ${(errors || output).trim().slice(-400)}`),
+          new UserError(
+            `"${program}" failed with exit code ${status}: ${(errors || output).trim().slice(-400)}`,
+          ),
         );
     });
     child.stdin.on('error', () => {}).end(input);

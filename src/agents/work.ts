@@ -10,7 +10,7 @@ export interface Work {
   next: () => Step;
 }
 
-const SORTING = 'destinos.yml';
+const SORTING = 'destinations.yml';
 
 /**
  * What the team can do now. Meetings and documents come first, because the other pages use what comes out of them.
@@ -21,13 +21,13 @@ export function workLeft(
   atlas: Atlas,
   { only = [], done = new Set(), runtime }: { only?: string[]; done?: Set<string>; runtime: string },
 ): Work[] {
-  const plans = planPages(atlas).filter(({ page }) => page.id !== 'glossario');
+  const plans = planPages(atlas).filter(({ page }) => page.id !== 'glossary');
   const chosen = plans.filter(
     ({ page }) => !only.length || only.some((name) => page.id.includes(name) || page.section === name),
   );
   if (!chosen.length)
     throw new UserError(
-      `Nenhuma página tem "${only.join(' ')}" no nome. Páginas: ${plans.map(({ page }) => page.id).join(', ')}`,
+      `No page has "${only.join(' ')}" in its name. Pages: ${plans.map(({ page }) => page.id).join(', ')}`,
     );
   const now = new Map(atlas.pages.map((page) => [page.id, page]));
   const pages = chosen.filter(({ page: { id } }) => {

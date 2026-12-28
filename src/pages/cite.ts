@@ -1,6 +1,6 @@
-import { placeOf } from '../acervo.ts';
+import { placeOf } from '../material.ts';
 import { factHash, shortHash } from '../hash.ts';
-import { ACERVO, type Fact } from '../model.ts';
+import { MATERIAL, type Fact } from '../model.ts';
 import type { Workspace } from '../workspace.ts';
 
 export const CITATION = /\[\[([^\]\n]+)\]\]/g;
@@ -32,7 +32,7 @@ export function findSource(
   const at = (line: number): Fact => {
     const quote = textAt(line);
     const indent = Math.min(...quote.filter((text) => text.trim()).map((text) => text.search(/\S/)));
-    const note = repo === ACERVO ? workspace.notes.get(file!) : undefined;
+    const note = repo === MATERIAL ? workspace.notes.get(file!) : undefined;
     return {
       id: `${repo}/source/${file}#L${line}${size > 1 ? `-L${line + size - 1}` : ''}`,
       kind: 'source',

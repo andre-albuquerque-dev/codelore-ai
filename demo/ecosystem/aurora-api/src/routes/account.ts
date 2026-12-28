@@ -7,5 +7,5 @@ accountRouter.get('/api/account', (request, response) => {
   if (request.headers.authorization !== 'Bearer demo-token') {
     return response.status(401).json({ error: 'unauthorized' });
   }
-  response.json({ name: 'Lia Moraes', email: 'lia.moraes@aurora.example', orders: 3 });
+  response.json({ name: 'Lia Moore', email: 'lia.moore@aurora.example', orders: 3 });
 });

@@ -11,12 +11,12 @@ const NOT_DOC = /(^|\/)(changelog|license|code_of_conduct|pull_request_template|
 /** What the title of a section must say, in Portuguese or English, to count as an answer. Whole words only. */
 const TITLES: Record<Exclude<Question, 'purpose'>, RegExp> = {
   setup:
-    /\binstala(r|ndo|[çc][ãa]o)\b|\binstall(ing|ation)?\b|\bset[- ]?up\b|getting started|quick ?start|come[çc]ando|primeiros passos|como (rodar|executar|usar)|\brodando\b|\brunning\b|\brun (it |the \w+ )?local|\bdesenvolvimento\b|\bdevelopment\b/i,
+    /\binstala(r|ndo|[çc][ãa]o)\b|\binstall(ing|ation)?\b|\bset[- ]?up\b|getting started|\bhow (to|do i) (run|install|start|use)\b|quick ?start|come[çc]ando|primeiros passos|como (rodar|executar|usar)|\brodando\b|\brunning\b|\brun (it |the \w+ )?local|\bdesenvolvimento\b|\bdevelopment\b/i,
   test: /\b(tests?|testes?|testing|testar|testando|e2e|qa)\b/i,
   architecture:
     /arquitet|architect|\bintegra(tions?|[çc][õo]es|[çc][ãa]o(?! cont[íi]nua))\b|\bcontra(tos?|cts?)\b|\bcom quem\b|\bcomunica/i,
   config:
-    /\bconfig(s|ur(e|ar|ando|ing|ation|a[çc][ãa]o|a[çc][õo]es))?\b|\benvironments?\b|\bvari[áa]ve(l|is)\b|\benv\b|\bambientes?\b/i,
+    /\bconfig(s|ur(e|ar|ando|ing|ation|a[çc][ãa]o|a[çc][õo]es))?\b|\benvironments?\b|\bvari[áa]ve(l|is)\b|\bvariables?\b|\benv\b|\bambientes?\b/i,
   deploy:
     /\bdeploy(s|ing|ments?)?\b|\bpublica(r|ndo|[çc][ãa]o|[çc][õo]es)\b|\breleas(es?|ing)\b|\bimplanta|\bentregas?\b|\bci ?\/ ?cd\b|\bpipelines?\b|\besteiras?\b/i,
   // "One module at a time" is not about people, so the Portuguese word only counts where an English one would not be.

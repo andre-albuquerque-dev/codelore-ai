@@ -47,20 +47,20 @@ export function drawLines(buses: Bus[], items: Map<string, Item>, xs: number[], 
     ].sort((a, b) => a - b);
 
     for (const { source, target, from, to, way, long } of ends) {
-      const route = [run(`sai ${source}`, xs[bus.gap]!, x - TURN, from)];
-      if (Math.abs(to - from) < 0.5) route.push(run(`segue ${from}`, x - TURN, x + TURN, from));
-      else if (!long) route.push(turn(`desvia ${from} ${to}`, x - TURN, from, x + TURN, to));
+      const route = [run(`out ${source}`, xs[bus.gap]!, x - TURN, from)];
+      if (Math.abs(to - from) < 0.5) route.push(run(`straight ${from}`, x - TURN, x + TURN, from));
+      else if (!long) route.push(turn(`shift ${from} ${to}`, x - TURN, from, x + TURN, to));
       else {
-        route.push(turn(`vira ${from} ${way}`, x - TURN, from, x, from + way * TURN));
+        route.push(turn(`turn ${from} ${way}`, x - TURN, from, x, from + way * TURN));
         const [low, high] = [from + way * TURN, to - way * TURN].sort((a, b) => a - b) as [number, number];
         for (let i = 1; i < junctions.length; i++) {
           const [a, b] = [junctions[i - 1]!, junctions[i]!];
           if (a >= low - 0.01 && b <= high + 0.01)
-            route.push(add(`tronco ${a}`, `M${n(x)} ${n(a)}V${n(b)}`, b - a));
+            route.push(add(`trunk ${a}`, `M${n(x)} ${n(a)}V${n(b)}`, b - a));
         }
-        route.push(turn(`entra ${to} ${way}`, x, to - way * TURN, x + TURN, to));
+        route.push(turn(`in ${to} ${way}`, x, to - way * TURN, x + TURN, to));
       }
-      route.push(run(`chega ${target}`, x + TURN, xs[bus.gap + 1]!, to));
+      route.push(run(`arrive ${target}`, x + TURN, xs[bus.gap + 1]!, to));
       routes.set(`${kind}|${source}|${target}`, route);
     }
   }

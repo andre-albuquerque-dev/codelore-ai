@@ -1,8 +1,8 @@
-/** `codelore add`: brings files from outside into `acervo/`, as text that a person can read and correct. */
+/** `codelore add`: brings files from outside into `material/`, as text that a person can read and correct. */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { stringify } from 'yaml';
-import { READABLE } from '../acervo.ts';
+import { READABLE } from '../material.ts';
 import { isSecretFile, walkFolder } from '../files.ts';
 import { shortHash } from '../hash.ts';
 import { slug } from '../text.ts';
@@ -20,29 +20,29 @@ export interface Added {
 
 const MAX_FILE = 60_000_000;
 
-/** Without paths, it takes what is waiting in `acervo/`. The original files are never changed, moved or copied. */
+/** Without paths, it takes what is waiting in `material/`. The original files are never changed, moved or copied. */
 export async function addFiles(workspace: Workspace, paths: string[]): Promise<Added[]> {
-  const waiting = await workspace.readAcervo();
+  const waiting = await workspace.readMaterial();
   const known = new Map([...workspace.notes].flatMap(([file, { mark }]) => (mark ? [[mark, file]] : [])));
   const added: Added[] = [];
   const wanted = paths.length
     ? paths.flatMap(filesIn)
-    : waiting.map((file) => ({ path: workspace.path('acervo', file), name: file }));
+    : waiting.map((file) => ({ path: workspace.path('material', file), name: file }));
   for (const { path, name } of wanted) {
     const skip = (note: string) => added.push({ from: name, note, people: [] });
     if (isSecretFile(path)) {
-      skip('parece um arquivo de senhas, então nem abri');
+      skip('looks like a password file, so I did not open it');
       continue;
     }
     if (statSync(path).size > MAX_FILE) {
-      skip('tem mais de 60 MB. Separe em partes');
+      skip('the file is over 60 MB. Split it into parts');
       continue;
     }
     const bytes = readFileSync(path);
     const mark = shortHash(bytes.toString('latin1'));
     const before = known.get(mark);
     if (before) {
-      added.push({ from: name, file: before, note: 'Já estava aqui, sem mudança.', people: [] });
+      added.push({ from: name, file: before, note: 'Already here, unchanged.', people: [] });
       continue;
     }
     try {
@@ -51,7 +51,7 @@ export async function addFiles(workspace: Workspace, paths: string[]): Promise<A
       const from = [...name.split(/[\\/]/).slice(0, -1), converted.from].join('/');
       const file = freeName(workspace, [date, slug(title).slice(0, 80)].filter(Boolean).join('-'), from);
       const head = stringify({ title, kind, ...(date && { date }), from, mark }, { lineWidth: 0 });
-      workspace.write(workspace.path('acervo', file), `---\n${head}---\n\n${text}\n`);
+      workspace.write(workspace.path('material', file), `---\n${head}---\n\n${text}\n`);
       known.set(mark, file);
       added.push({ from: name, file, note: describe(converted), people });
     } catch (error) {
@@ -66,11 +66,11 @@ export async function addFiles(workspace: Workspace, paths: string[]): Promise<A
 function freeName(workspace: Workspace, base: string, from: string): string {
   for (let i = 1; ; i++) {
     const file = `${base}${i > 1 ? `-${i}` : ''}.md`;
-    const path = workspace.path('acervo', file);
+    const path = workspace.path('material', file);
     if (!existsSync(path)) return file;
     if (new RegExp(`^from: "?${RegExp.escape(from)}"?$`, 'm').test(readFileSync(path, 'utf8')))
       throw new UserError(
-        `acervo/${file} veio de outra versão deste arquivo. Para trazer a nova, apague esse e rode de novo`,
+        `material/${file} came from another version of this file. To bring in the new one, delete that and run again`,
       );
   }
 }
@@ -78,7 +78,7 @@ function freeName(workspace: Workspace, base: string, from: string): string {
 function filesIn(path: string): { path: string; name: string }[] {
   const full = resolve(path);
   const stat = statSync(full, { throwIfNoEntry: false });
-  if (!stat) throw new UserError(`Não encontrei "${path}". Se o caminho tem espaço, coloque entre aspas.`);
+  if (!stat) throw new UserError(`I could not find "${path}". If the path has spaces, put it in quotes.`);
   if (stat.isFile()) return [{ path: full, name: basename(full) }];
   return (
     walkFolder(full)

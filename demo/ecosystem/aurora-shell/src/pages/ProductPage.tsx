@@ -7,8 +7,8 @@ const Product = React.lazy(() => import('catalog/Product'));
 export function ProductPage() {
   const { id = '' } = useParams();
   return (
-    <RemoteBoundary key={id} message="Não foi possível abrir este produto agora.">
-      <Suspense fallback={<p>Carregando…</p>}>
+    <RemoteBoundary key={id} message="Could not open this product right now.">
+      <Suspense fallback={<p>Loading…</p>}>
         <Product id={id} />
       </Suspense>
     </RemoteBoundary>

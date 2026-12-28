@@ -25,9 +25,9 @@ export function App() {
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/produto/:id" element={<ProductPage />} />
-          <Route path="/carrinho" element={<CartPage />} />
-          <Route path="/conta" element={<AccountPage key={session?.token ?? 'anonymous'} />} />
+          <Route path="/product/:id" element={<ProductPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/account" element={<AccountPage key={session?.token ?? 'anonymous'} />} />
         </Routes>
       </main>
     </>

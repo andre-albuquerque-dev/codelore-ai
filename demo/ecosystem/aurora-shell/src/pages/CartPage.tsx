@@ -5,8 +5,8 @@ const Cart = React.lazy(() => import('cart/Cart'));
 
 export function CartPage() {
   return (
-    <RemoteBoundary message="O carrinho está indisponível no momento.">
-      <Suspense fallback={<p>Carregando…</p>}>
+    <RemoteBoundary message="The cart is unavailable right now.">
+      <Suspense fallback={<p>Loading…</p>}>
         <Cart />
       </Suspense>
     </RemoteBoundary>

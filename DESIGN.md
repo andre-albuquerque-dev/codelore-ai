@@ -1,57 +1,57 @@
-# Design do portal
+# Portal design
 
-As regras visuais do portal. Mude de propósito, e mude este arquivo junto. Cores, tamanhos e espaços ficam em `portal/src/styles/tokens.css`, e nenhum outro arquivo de estilo cria os seus.
+The visual rules of the portal. Change them on purpose, and change this file with them. Colors, sizes and spacing live in `portal/src/styles/tokens.css`, and no other style file creates its own.
 
-## A ideia
+## The idea
 
-O portal é sinalização para um código. Repositórios são estações, tipos de contrato são linhas, uma tela do produto é um caminho entre elas. Essa linguagem existe porque descreve o que os dados são. Ela não aparece nos textos: a interface diz repositório, contrato e tela.
+The portal is signage for code. Repositories are stations, contract kinds are lines, a product screen is a route between them. The language exists because it describes what the data is. It does not show up in the text: the interface says repository, contract and screen.
 
-## Cor
+## Color
 
-- A interface é tinta escura sobre placa clara. No tema escuro, o contrário. Cor só existe para as cinco linhas e os quatro resultados.
-- Cada linha tem cor, forma e nome: Módulo remoto (cheia e grossa), API (vazada), Evento (pontos), Dado no navegador (tracejada), Pacote (fina). As cores foram validadas para daltonismo nos dois temas. Se trocar uma, valide de novo.
-- Quebrou, Avisou, Resistiu e Não simulado têm cor reservada, sempre com sinal e palavra. Sinal preenchido foi visto no laboratório. Só o contorno é o que o código indica.
-- Gravidade é texto com peso. Sem etiquetas coloridas.
+- The interface is dark ink on a light plate. The dark theme is the reverse. Color exists only for the five lines and the four results.
+- Each line has a color, a shape and a name: Remote module (solid and thick), API (hollow), Event (dots), Browser storage (dashed), Package (thin). The colors were checked for color blindness in both themes. If you change one, check again.
+- Broke, Warned, Survived and Not simulated have reserved colors, always with a mark and a word. A filled mark was seen in the lab. An outline is only what the code suggests.
+- Severity is text with weight. No colored tags.
 
-## Letra
+## Type
 
-- Overpass para tudo, desenhada para placas de estrada. Overpass Mono só para código, caminhos e comandos.
-- Três pesos: 400 no texto, 600 nos rótulos, 800 nos títulos.
-- Texto longo com 17px, altura 1,6 e até 70 letras por linha. Números em tabela sempre alinhados.
+- Overpass for everything, drawn for road signs. Overpass Mono only for code, paths and commands.
+- Three weights: 400 for text, 600 for labels, 800 for titles.
+- Long text at 17px, line height 1.6 and up to 70 characters per line. Numbers in tables always aligned.
 
-## Estrutura
+## Structure
 
-- Navegação fixa à esquerda. Até 68rem de largura ela vira barra no topo.
-- Uma gaveta à direita para toda prova, aberta sempre do mesmo jeito. Até 78rem ela cobre a página.
-- Listas e tabelas com linhas finas, não cartões. Caixa preenchida só para código, formulário e aviso.
-- O que a pessoa escolhe fica no endereço. Voltar sempre funciona e devolve a página onde estava.
-- Em um defeito, o que aconteceu vem primeiro, em letra grande.
+- Fixed navigation on the left. Up to 68rem wide it becomes a top bar.
+- One drawer on the right for every proof, always opened the same way. Up to 78rem it covers the page.
+- Lists and tables with thin lines, not cards. Filled boxes only for code, forms and notices.
+- What the user picks stays in the address. Back always works and returns the page where it was.
+- On a defect, what happened comes first, in large type.
 
-## Mapa
+## Map
 
-- Quem usa fica à esquerda, quem fornece à direita.
-- Todo nome continua legível em qualquer zoom. Quando não cabem todos, ficam os repositórios com mais ligações, e os outros aparecem no zoom, no foco e sob o ponteiro.
-- A tabela mostra o mesmo que o mapa. Uma mudança em um vale para o outro.
+- Consumers sit on the left, providers on the right.
+- Every name stays readable at any zoom. When they do not all fit, the repositories with the most connections stay, and the others show on zoom, on focus and under the pointer.
+- The table shows the same as the map. A change to one applies to the other.
 
-## Acesso
+## Access
 
-- Tudo pelo teclado, com foco visível. No mapa, as setas andam entre repositórios.
-- 44px para o dedo em tudo que não está dentro de uma frase (`touch.css`).
-- Funciona com 320px de largura, com zoom de 200% e sem movimento.
+- Everything works from the keyboard, with visible focus. On the map, arrow keys move between repositories.
+- 44px touch targets for everything that is not inside a sentence (`touch.css`).
+- Works at 320px wide, at 200% zoom and without motion.
 
-## Não use
+## Do not use
 
-Grade de cartões iguais, número gigante como enfeite, borda lateral colorida, degradê, vidro, emoji como ícone, rótulo cinza em maiúsculas sobre título, seta dentro de link, travessão.
+Grids of identical cards, giant numbers as decoration, colored side borders, gradients, glass, emoji as icons, gray uppercase labels above titles, arrows inside links, em dashes.
 
-## Textos
+## Text
 
-Português do Brasil, frase curta, voz ativa. Lista vazia diz o que fazer. Número só quando vem dos dados. O que o código não mostra é dito assim, nunca como sim ou não.
+US English, short sentences, sentence case, active voice. An empty list says what to do. Numbers only when they come from the data. What the code does not show is said that way, never as yes or no.
 
-## Conferir uma mudança
+## Check a change
 
 ```bash
 npm run typecheck && npm test
-node src/cli.ts build -C demo/docs   # abre em demo/docs/portal/index.html
+node src/cli.ts build -C demo/docs   # opens at demo/docs/portal/index.html
 ```
 
-Olhe em 375, 768 e 1440 de largura, nos dois temas.
+Look at widths of 375, 768 and 1440, in both themes.

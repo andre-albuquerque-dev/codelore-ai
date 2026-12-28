@@ -5,10 +5,10 @@ export function safeAddress(address: string, name: string): URL {
   const url = URL.canParse(address) ? new URL(address) : undefined;
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(url?.hostname ?? '');
   if (!url || (url.protocol !== 'https:' && !(local && url.protocol === 'http:')))
-    throw new UserError(`${name} precisa ser um endereço https.`);
+    throw new UserError(`${name} must be an https address.`);
   if (url.username || url.password)
     throw new UserError(
-      `Tire o usuário e a senha do endereço em ${name}. Credenciais têm variáveis próprias.`,
+      `Remove the user name and password from the address in ${name}. Credentials have their own variables.`,
     );
   return url;
 }

@@ -1,32 +1,32 @@
-name: Loja Aurora
-summary: Loja virtual fictícia dividida em microfrontends. Serve para demonstrar o CodeLore com defeitos plantados de propósito.
+name: Aurora Store
+summary: Made-up online store split into microfrontends. It shows what CodeLore does, with defects planted on purpose.
 repos:
   - path: ../../.codelore/demo/repos/aurora-shell
-    title: Casca da loja
-    domain: Navegação
-    team: Plataforma
+    title: Store shell
+    domain: Navigation
+    team: Platform
   - path: ../../.codelore/demo/repos/aurora-catalog
-    title: Catálogo
-    domain: Compra
+    title: Catalog
+    domain: Purchase
   - path: ../../.codelore/demo/repos/aurora-cart
-    title: Carrinho
-    domain: Compra
+    title: Cart
+    domain: Purchase
   - path: ../../.codelore/demo/repos/aurora-account
-    title: Conta
-    domain: Cliente
+    title: Account
+    domain: Customer
   - path: ../../.codelore/demo/repos/aurora-ui
-    title: Componentes
-    domain: Plataforma
+    title: Components
+    domain: Platform
   - path: ../../.codelore/demo/repos/aurora-api
-    title: API da loja
-    domain: Serviços
+    title: Store API
+    domain: Services
 lab:
   url: http://localhost:3000
   examples:
     id: p1
   paths:
-    POST /api/orders: [open /produto/p1, click add-p1, click nav-cart, click checkout]
+    POST /api/orders: [open /product/p1, click add-p1, click nav-cart, click checkout]
     cart:add: [open /, click add-p1]
-    GET /api/account: [open /, click sign-in, open /conta]
-    aurora.session: [open /, click sign-in, open /conta]
+    GET /api/account: [open /, click sign-in, open /account]
+    aurora.session: [open /, click sign-in, open /account]
     aurora.cart: [open /, click add-p1]

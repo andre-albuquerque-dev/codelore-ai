@@ -23,39 +23,39 @@ for (const finding of atlas.findings) {
 }
 
 export function Contracts({ route }: { route: Route }) {
-  const { sem = '', com = '', teste } = route.query;
+  const { without = '', with: partner = '', test } = route.query;
   const [typed, setTyped] = useTypedQuery('q');
   const text = useDeferredValue(typed.trim().toLowerCase());
-  const hidden = useMemo(() => new Set(sem.split(',') as Kind[]), [sem]);
+  const hidden = useMemo(() => new Set(without.split(',') as Kind[]), [without]);
   const list = useMemo(
     () =>
       atlas.contracts.filter(
         (contract) =>
           !hidden.has(contract.kind) &&
-          (!com || contract.from === com || (contract.to ?? OUTSIDE) === com) &&
-          (teste !== 'sem' || (testable(contract) && !contract.tested)) &&
+          (!partner || contract.from === partner || (contract.to ?? OUTSIDE) === partner) &&
+          (test !== 'without' || (testable(contract) && !contract.tested)) &&
           (!text || contract.name.toLowerCase().includes(text)),
       ),
-    [hidden, com, teste, text],
+    [hidden, partner, test, text],
   );
   const [shown, more] = useChunks(list, 120);
   const toggle = (kind: Kind) =>
-    go(withQuery({ sem: present.filter((other) => hidden.has(other) !== (other === kind)).join(',') }), {
+    go(withQuery({ without: present.filter((other) => hidden.has(other) !== (other === kind)).join(',') }), {
       replace: true,
     });
 
   return (
     <div className="column column-wide">
       <header>
-        <h1>Contratos</h1>
+        <h1>Contracts</h1>
         <p className="lead">
-          Um contrato é uma ligação entre dois repositórios. Se um lado muda, o outro sente.{' '}
-          <a href={pageLink('como-as-partes-conversam')}>Entenda cada tipo</a>
+          A contract is a link between two repositories. When one side changes, the other feels it.{' '}
+          <a href={pageLink('how-parts-connect')}>See what each type means</a>
         </p>
       </header>
       <div className="filters">
         <fieldset className="legend">
-          <legend className="visually-hidden">Tipos de contrato</legend>
+          <legend className="visually-hidden">Contract types</legend>
           {present.map((kind) => (
             <label key={kind} className="check">
               <input type="checkbox" checked={!hidden.has(kind)} onChange={() => toggle(kind)} />
@@ -64,52 +64,52 @@ export function Contracts({ route }: { route: Route }) {
           ))}
         </fieldset>
         <label className="field">
-          Nome do contrato
+          Contract name
           <input type="search" value={typed} onChange={(event) => setTyped(event.target.value)} />
         </label>
         <label className="field">
-          Repositório
+          Repository
           <select
-            value={com}
-            onChange={(event) => go(withQuery({ com: event.target.value }), { replace: true })}
+            value={partner}
+            onChange={(event) => go(withQuery({ with: event.target.value }), { replace: true })}
           >
-            <option value="">Todos</option>
+            <option value="">All</option>
             {atlas.repos.map((repo) => (
               <option key={repo.id} value={repo.id}>
                 {repo.title}
               </option>
             ))}
-            {outside && <option value={OUTSIDE}>Fora da análise</option>}
+            {outside && <option value={OUTSIDE}>Outside this analysis</option>}
           </select>
         </label>
         <label className="check">
           <input
             type="checkbox"
-            checked={teste === 'sem'}
+            checked={test === 'without'}
             onChange={(event) =>
-              go(withQuery({ teste: event.target.checked ? 'sem' : '' }), { replace: true })
+              go(withQuery({ test: event.target.checked ? 'without' : '' }), { replace: true })
             }
           />
-          Só sem teste
+          Only untested
         </label>
       </div>
       <p aria-live="polite" className="count">
-        {count(list.length, 'contrato', 'contratos')}
+        {count(list.length, 'contract', 'contracts')}
       </p>
       {list.some((contract) => contract.certainty === 'candidate') && (
-        <p className="quiet">“A confirmar”: {TO_CONFIRM}</p>
+        <p className="quiet">“To confirm”: {TO_CONFIRM}</p>
       )}
       {list.length ? (
-        <Scroll label="Lista de contratos">
+        <Scroll label="Contract list">
           <table className="rows">
             <thead>
               <tr>
-                <th scope="col">Contrato</th>
-                <th scope="col">Tipo</th>
-                <th scope="col">De</th>
-                <th scope="col">Para</th>
-                <th scope="col">Tem teste</th>
-                <th scope="col">Problemas</th>
+                <th scope="col">Contract</th>
+                <th scope="col">Type</th>
+                <th scope="col">From</th>
+                <th scope="col">To</th>
+                <th scope="col">Tested</th>
+                <th scope="col">Findings</th>
               </tr>
             </thead>
             <tbody>
@@ -117,16 +117,16 @@ export function Contracts({ route }: { route: Route }) {
                 <tr key={contract.id} data-current={contract.id === route.id || undefined}>
                   <th scope="row">
                     <a
-                      href={formatRoute('contratos', contract.id, {
+                      href={formatRoute('contracts', contract.id, {
                         ...route.query,
-                        fato: undefined,
-                        problema: undefined,
+                        fact: undefined,
+                        finding: undefined,
                       })}
                       aria-current={contract.id === route.id || undefined}
                     >
                       <code>{breakable(contract.name)}</code>
                     </a>
-                    {contract.certainty === 'candidate' && <span className="quiet"> a confirmar</span>}
+                    {contract.certainty === 'candidate' && <span className="quiet"> to confirm</span>}
                   </th>
                   <td>
                     <KindName kind={contract.kind} />
@@ -138,11 +138,11 @@ export function Contracts({ route }: { route: Route }) {
                     {contract.to ? (
                       <RepoLink id={contract.to}>{titleOf(contract.to)}</RepoLink>
                     ) : (
-                      'Fora da análise'
+                      'Outside this analysis'
                     )}
                   </td>
-                  <td>{!testable(contract) ? 'Não se aplica' : contract.tested ? 'Sim' : 'Não'}</td>
-                  <td>{problems.get(contract.id) ?? 'Nenhum'}</td>
+                  <td>{!testable(contract) ? 'Not applicable' : contract.tested ? 'Yes' : 'No'}</td>
+                  <td>{problems.get(contract.id) ?? 'None'}</td>
                 </tr>
               ))}
             </tbody>
@@ -150,7 +150,7 @@ export function Contracts({ route }: { route: Route }) {
         </Scroll>
       ) : (
         <Empty>
-          Nenhum contrato com esses filtros. <a href={formatRoute('contratos')}>Limpar filtros</a>
+          No contracts match these filters. <a href={formatRoute('contracts')}>Clear filters</a>
         </Empty>
       )}
       {more}

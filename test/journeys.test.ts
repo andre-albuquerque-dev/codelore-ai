@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 import { traceJourneys } from '../src/journeys.ts';
 import { ecosystem, pkg, type Files } from './fixtures/repo.ts';
 
-/** Every screen, with what it shows: `/pedidos` → `['menu/testid/sair', …]`. */
+/** Every screen, with what it shows: `/orders` → `['menu/testid/sign-out', …]`. */
 async function screens(repos: Record<string, Files>): Promise<Record<string, string[]>> {
   const { scans, contracts } = await ecosystem(repos);
   const journeys = traceJourneys(scans, contracts);
@@ -62,23 +62,23 @@ ${type}`,
 });
 
 describe('single-spa', () => {
-  const orders = application('@loja/pedidos', {
+  const orders = application('@shop/orders', {
     'src/Root.jsx': `import List from './List'; import Order from './Order';
 export default () => <BrowserRouter><Alerts /><Routes>
-  <Route path="/pedidos" element={<List />} />
-  <Route path="/pedidos/:id" element={<Order />} />
+  <Route path="/orders" element={<List />} />
+  <Route path="/orders/:id" element={<Order />} />
 </Routes></BrowserRouter>;
 const Alerts = ${button('alerts')};`,
     'src/List.jsx': `export default ${button('list')};`,
     'src/Order.jsx': `export default ${button('order')};`,
   });
-  const menu = application('@loja/menu', { 'src/Root.jsx': `export default ${button('menu')};` });
-  const help = application('@loja/ajuda', { 'src/Root.jsx': `export default ${button('help')};` });
+  const menu = application('@shop/menu', { 'src/Root.jsx': `export default ${button('menu')};` });
+  const help = application('@shop/help', { 'src/Root.jsx': `export default ${button('help')};` });
 
   const expected = {
-    'root:/pedidos': ['pedidos/testid/alerts', 'pedidos/testid/list'],
-    'root:/pedidos/:id': ['pedidos/testid/alerts', 'pedidos/testid/order'],
-    'root:/ajuda': ['ajuda/testid/help'],
+    'root:/orders': ['orders/testid/alerts', 'orders/testid/list'],
+    'root:/orders/:id': ['orders/testid/alerts', 'orders/testid/order'],
+    'root:/help': ['help/testid/help'],
     'root:*': ['menu/testid/menu'],
   };
   const check = (found: Record<string, string[]>) => {
@@ -88,23 +88,23 @@ const Alerts = ${button('alerts')};`,
 
   test('the layout says what is on every page, and the routes of an application are screens of the shell', async () => {
     const layout = `<single-spa-router>
-  <!-- <application name="@loja/antiga"></application> -->
-  <application name="@loja/menu"></application>
-  <route path="pedidos"><application name="@loja/pedidos"></application></route>
-  <route path="/ajuda/"><application name="@loja/ajuda"></application></route>
+  <!-- <application name="@shop/legacy"></application> -->
+  <application name="@shop/menu"></application>
+  <route path="orders"><application name="@shop/orders"></application></route>
+  <route path="/help/"><application name="@shop/help"></application></route>
 </single-spa-router>`;
-    check(await screens({ root: { 'src/layout.html': layout }, pedidos: orders, menu, ajuda: help }));
+    check(await screens({ root: { 'src/layout.html': layout }, orders, menu, help }));
   });
 
   test('the same product, written with registerApplication', async () => {
     const root = {
       'src/index.js': `import { registerApplication, start } from 'single-spa';
-registerApplication({ name: '@loja/menu', app: () => System.import('@loja/menu'), activeWhen: ['/'] });
-registerApplication('@loja/pedidos', () => System.import('@loja/pedidos'), (location) => location.pathname.startsWith('/pedidos'));
-registerApplication({ name: '@loja/ajuda', app: () => System.import('@loja/ajuda'), activeWhen: '/ajuda' });
+registerApplication({ name: '@shop/menu', app: () => System.import('@shop/menu'), activeWhen: ['/'] });
+registerApplication('@shop/orders', () => System.import('@shop/orders'), (location) => location.pathname.startsWith('/orders'));
+registerApplication({ name: '@shop/help', app: () => System.import('@shop/help'), activeWhen: '/help' });
 start();`,
     };
-    check(await screens({ root, pedidos: orders, menu, ajuda: help }));
+    check(await screens({ root, orders, menu, help }));
   });
 
   test('when an application is on: everywhere, at the exact home, everywhere but one address, unknown', async () => {
@@ -112,12 +112,12 @@ start();`,
       root: {
         'src/index.js': `import { registerApplication } from 'single-spa';
 const load = () => null;
-const onOrders = (location) => location.pathname.startsWith('/pedidos');
+const onOrders = (location) => location.pathname.startsWith('/orders');
 registerApplication({ name: 'always', app: load, activeWhen: () => true });
 registerApplication({ name: 'home', app: load, activeWhen: (location) => location.pathname === '/' });
 registerApplication({ name: 'exact', app: load, activeWhen: pathToActiveWhen('/', true) });
 registerApplication({ name: 'not-login', app: load, activeWhen: (location) => !location.pathname.startsWith('/login') });
-registerApplication({ name: 'hash', app: load, activeWhen: (location) => location.hash.startsWith('#/conta') });
+registerApplication({ name: 'hash', app: load, activeWhen: (location) => location.hash.startsWith('#/account') });
 registerApplication({ name: 'named', app: load, activeWhen: onOrders });
 registerApplication({ name: 'unknown', app: load, activeWhen: (location) => allowed(location) });`,
       },
@@ -130,8 +130,8 @@ registerApplication({ name: 'unknown', app: load, activeWhen: (location) => allo
       home: ['/'],
       exact: ['/'],
       'not-login': [],
-      hash: ['/conta'],
-      named: ['/pedidos'],
+      hash: ['/account'],
+      named: ['/orders'],
       unknown: null,
     });
   });
@@ -160,16 +160,16 @@ const Order = ${button('order')};`,
       shell: shell(`const Orders = lazy(() => import('orders/App'));
 export const App = () => <><Header /><Routes>
   <Route path="/" element={<Home />} />
-  <Route path="/pedidos/*" element={<Orders />} />
+  <Route path="/orders/*" element={<Orders />} />
 </Routes></>;
 const Header = ${button('header')};
 const Home = ${button('home')};`),
       orders,
     });
-    assert.deepEqual(Object.keys(found), ['shell:/', 'shell:/pedidos', 'shell:/pedidos/:id', 'shell:*']);
+    assert.deepEqual(Object.keys(found), ['shell:/', 'shell:/orders', 'shell:/orders/:id', 'shell:*']);
     assert.deepEqual(shows(found, 'shell:/'), ['shell/testid/home']);
-    assert.deepEqual(shows(found, 'shell:/pedidos'), ['orders/testid/list', 'orders/testid/tabs']);
-    assert.deepEqual(shows(found, 'shell:/pedidos/:id'), ['orders/testid/order', 'orders/testid/tabs']);
+    assert.deepEqual(shows(found, 'shell:/orders'), ['orders/testid/list', 'orders/testid/tabs']);
+    assert.deepEqual(shows(found, 'shell:/orders/:id'), ['orders/testid/order', 'orders/testid/tabs']);
     // The header and a file that is imported only for what it does.
     assert.deepEqual(shows(found, 'shell:*'), ['shell/subscribe/session:end', 'shell/testid/header']);
   });
@@ -177,15 +177,15 @@ const Home = ${button('home')};`),
   test('routes that another repository has for itself do not become screens of a page that only shows a piece', async () => {
     const found = await screens({
       shell: shell(`const Orders = lazy(() => import('orders/App'));
-export const App = () => <Routes><Route path="/painel" element={<Orders />} /></Routes>;`),
+export const App = () => <Routes><Route path="/dashboard" element={<Orders />} /></Routes>;`),
       orders,
     });
     assert.deepEqual(
       Object.keys(found).filter((id) => id.startsWith('shell')),
-      ['shell:/painel', 'shell:*'],
+      ['shell:/dashboard', 'shell:*'],
     );
     const everything = ['orders/testid/list', 'orders/testid/order', 'orders/testid/tabs'];
-    assert.deepEqual(shows(found, 'shell:/painel'), everything);
+    assert.deepEqual(shows(found, 'shell:/dashboard'), everything);
   });
 });
 
@@ -200,9 +200,9 @@ describe('routes of one repository', () => {
         'src/App.jsx': `export default () => <Routes>
   <Route element={<Frame />}>
     <Route path="/" element={<Home />} />
-    <Route path="/conta" element={<Account />}>
+    <Route path="/account" element={<Account />}>
       <Route index element={<Data />} />
-      <Route path="senha" element={<Password />} />
+      <Route path="password" element={<Password />} />
     </Route>
   </Route>
 </Routes>;
@@ -214,8 +214,8 @@ const Password = ${button('password')};`,
       }),
     );
     assert.deepEqual(shows(found, 'app:/'), ['app/testid/home']);
-    assert.deepEqual(shows(found, 'app:/conta'), ['app/testid/account', 'app/testid/data']);
-    assert.deepEqual(shows(found, 'app:/conta/senha'), ['app/testid/account', 'app/testid/password']);
+    assert.deepEqual(shows(found, 'app:/account'), ['app/testid/account', 'app/testid/data']);
+    assert.deepEqual(shows(found, 'app:/account/password'), ['app/testid/account', 'app/testid/password']);
     assert.deepEqual(shows(found, 'app:*'), ['app/testid/frame']);
   });
 
@@ -225,20 +225,20 @@ const Password = ${button('password')};`,
         'src/App.jsx': `import Orders from './Orders';
 export default () => <Switch>
   <Route exact path="/"><Home /></Route>
-  <Route path="/pedidos"><Orders /></Route>
+  <Route path="/orders"><Orders /></Route>
 </Switch>;
 const Home = ${button('home')};`,
         'src/Orders.jsx': `export default () => { const match = useRouteMatch(); return <Switch>
-  <Route path="/pedidos/:id"><Order /></Route>
-  <Route path="/pedidos"><List /></Route>
+  <Route path="/orders/:id"><Order /></Route>
+  <Route path="/orders"><List /></Route>
 </Switch>; };
 const List = ${button('list')};
 const Order = ${button('order')};`,
       }),
     );
-    assert.deepEqual(Object.keys(found).sort(), ['app:/', 'app:/pedidos', 'app:/pedidos/:id']);
-    assert.deepEqual(shows(found, 'app:/pedidos'), ['app/testid/list']);
-    assert.deepEqual(shows(found, 'app:/pedidos/:id'), ['app/testid/order']);
+    assert.deepEqual(Object.keys(found).sort(), ['app:/', 'app:/orders', 'app:/orders/:id']);
+    assert.deepEqual(shows(found, 'app:/orders'), ['app/testid/list']);
+    assert.deepEqual(shows(found, 'app:/orders/:id'), ['app/testid/order']);
   });
 
   test('routes gathered from several files keep the address they are put under', async () => {
@@ -250,7 +250,7 @@ const Order = ${button('order')};`,
         'src/router.js': `import { orders } from './orders/routes';
 export default createRouter({ routes: [
   { path: '/', component: () => import('./Home.vue') },
-  { path: '/pedidos', children: orders },
+  { path: '/orders', children: orders },
 ] });`,
         'src/orders/routes.js': `export const orders = [
   { path: '', component: () => import('./List.vue') },
@@ -262,8 +262,8 @@ export default createRouter({ routes: [
       },
     });
     assert.deepEqual(shows(found, 'app:/'), ['app/call/GET_/api/home']);
-    assert.deepEqual(shows(found, 'app:/pedidos'), ['app/call/GET_/api/orders']);
-    assert.deepEqual(shows(found, 'app:/pedidos/:id'), ['app/call/GET_/api/order']);
+    assert.deepEqual(shows(found, 'app:/orders'), ['app/call/GET_/api/orders']);
+    assert.deepEqual(shows(found, 'app:/orders/:id'), ['app/call/GET_/api/order']);
     assert.deepEqual(shows(found, 'app:*'), ['app/subscribe/session:end']);
     assert.equal(Object.keys(found).length, 4);
   });
@@ -273,13 +273,13 @@ export default createRouter({ routes: [
       app: {
         'src/index.js': `export const root = getAsyncLifecycle(() => import('./Root'), options);
 export const card = getAsyncLifecycle(() => import('./Card'), options);`,
-        'src/Root.jsx': `export default () => <><Title /><Routes><Route path="/fila" element={<Queue />} /></Routes></>;
+        'src/Root.jsx': `export default () => <><Title /><Routes><Route path="/queue" element={<Queue />} /></Routes></>;
 const Title = ${button('title')};
 const Queue = ${button('queue')};`,
         'src/Card.jsx': `export default ${button('card')};`,
       },
     });
-    assert.deepEqual(shows(found, 'app:/fila'), ['app/testid/queue']);
+    assert.deepEqual(shows(found, 'app:/queue'), ['app/testid/queue']);
     assert.deepEqual(shows(found, 'app:*'), ['app/testid/title']);
   });
 });

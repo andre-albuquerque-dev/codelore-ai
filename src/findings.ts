@@ -69,9 +69,9 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
           [from],
           contract.facts,
           {
-            title: `${from} usa ${name}, mas nenhum repositório analisado publica esse módulo`,
-            why: 'Ou o repositório dono ficou fora da análise, ou o módulo mudou de nome e a tela vai falhar ao abrir.',
-            fix: `Inclua no codelore.yml o repositório que publica ${name} ou corrija o nome no ${from}.`,
+            title: `${from} uses ${name}, but no analyzed repository exposes that module`,
+            why: 'Either the repository that owns it is outside this analysis, or the module was renamed and the screen will fail to open.',
+            fix: `Add the repository that exposes ${name} to codelore.yml, or fix the name in ${from}.`,
           },
           contract,
         );
@@ -92,9 +92,9 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
           [from, to],
           [imported, ...offers],
           {
-            title: `${from} importa ${name}, que ${to} não publica`,
-            why: 'A importação falha no navegador assim que a tela tenta carregar esse módulo.',
-            fix: `Publique o módulo em ${to} ou ajuste a importação em ${from}.`,
+            title: `${from} imports ${name}, which ${to} does not expose`,
+            why: 'The import fails in the browser as soon as the screen tries to load the module.',
+            fix: `Expose the module in ${to}, or fix the import in ${from}.`,
           },
           contract,
         );
@@ -106,9 +106,9 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
       if (fact.name === '.' || contractOf(fact.id) || !consumed || loadsUnknown) continue;
       const name = moduleName(fact);
       add('expose-orphan', 'low', name, [fact.repo], [fact], {
-        title: `${name} é publicado, mas ninguém usa`,
-        why: 'Código publicado sem consumidor continua sendo construído, enviado e mantido.',
-        fix: 'Confirme com o time se ele ainda é necessário. Se não for, retire da configuração.',
+        title: `${name} is exposed, but nothing uses it`,
+        why: 'Code with no consumer is still built, shipped and maintained.',
+        fix: 'Ask the team whether it is still needed. If not, remove it from the configuration.',
       });
     }
     for (const fact of all('import')) {
@@ -122,14 +122,15 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
           [fact.repo],
           [fact],
           {
-            title: `${fact.repo} importa um arquivo interno de ${contract.to ?? fact.data.container}`,
-            why: 'Qualquer reorganização de pastas do outro time quebra este repositório sem aviso.',
-            fix: 'Peça para o dono publicar o que você usa como parte da interface oficial.',
+            title: `${fact.repo} imports an internal file of ${contract.to ?? fact.data.container}`,
+            why: 'If the other team moves folders around, this repository breaks without warning.',
+            fix: 'Ask the owner to expose what you use as part of the public interface.',
           },
           contract,
         );
       const react = all('dependency').some((d) => d.repo === fact.repo && d.name === 'react');
-      const net = react ? 'error boundary' : 'tratamento de erro';
+      const net = react ? 'error boundary' : 'error handling';
+      const wrapper = react ? 'an error boundary' : 'error handling';
       if (fact.data.guarded === false && contract.kind === 'module' && canTakeDownScreen(fact))
         add(
           'remote-unguarded',
@@ -138,11 +139,11 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
           [fact.repo],
           [fact],
           {
-            title: `Se ${fact.name} não carregar, a tela inteira do ${fact.repo} pode cair`,
+            title: `If ${fact.name} fails to load, the whole ${fact.repo} screen can go down`,
             why: fact.data.lazy
-              ? `Nenhum ${net} cobre todos os lugares que usam esse módulo.${react ? ' Suspense só cobre a espera, não a falha.' : ''}`
-              : 'A importação é estática: se o módulo remoto estiver fora do ar, quem importa nem chega a iniciar.',
-            fix: `Envolva o módulo em um ${net} com uma mensagem de reserva, como nas demais telas protegidas.`,
+              ? `No ${net} covers every place that uses this module.${react ? ' Suspense only covers the wait, not the failure.' : ''}`
+              : 'The import is static: if the remote module is down, the code that imports it never starts.',
+            fix: `Wrap the module in ${wrapper} with a fallback message, as the other protected screens do.`,
           },
           contract,
         );
@@ -192,9 +193,9 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
         !mentioned(fact.name)
       )
         add('event-without-listener', 'medium', fact.name, [fact.repo], [fact], {
-          title: `${fact.repo} avisa ${fact.name}, mas ninguém escuta`,
-          why: 'Ou o aviso perdeu a utilidade, ou a tela que deveria reagir a ele deixou de reagir.',
-          fix: 'Descubra quem deveria escutar. Se ninguém precisar, remova a publicação.',
+          title: `${fact.repo} publishes ${fact.name}, but nothing listens`,
+          why: 'Either the event is no longer needed, or the screen that should react to it stopped reacting.',
+          fix: 'Find out who should listen. If nobody needs it, stop publishing it.',
         });
     for (const fact of all('subscribe'))
       if (
@@ -204,9 +205,9 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
         (fact.data.channel !== 'CustomEvent' || CUSTOM_NAME.test(fact.name))
       )
         add('event-without-publisher', 'medium', fact.name, [fact.repo], [fact], {
-          title: `${fact.repo} espera ${fact.name}, que ninguém publica`,
-          why: 'O comportamento ligado a esse evento nunca acontece no produto de hoje.',
-          fix: 'Verifique se quem publicava mudou o nome do evento ou se o código que escuta pode sair.',
+          title: `${fact.repo} waits for ${fact.name}, which nothing publishes`,
+          why: 'Whatever this event triggers never happens in the product today.',
+          fix: 'Check whether the publisher renamed the event, or whether the listener can be deleted.',
         });
   }
 
@@ -225,9 +226,9 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
           [fact.repo],
           [fact],
           {
-            title: `${fact.repo} chama ${fact.name}, que nenhuma API analisada oferece`,
-            why: 'Pode ser uma API fora da análise ou um endereço que mudou e hoje responde 404.',
-            fix: 'Confirme quem atende esse endereço e inclua o repositório na análise.',
+            title: `${fact.repo} calls ${fact.name}, which no analyzed API serves`,
+            why: 'It may be an API outside this analysis, or an address that changed and now returns 404.',
+            fix: 'Confirm who serves this address and add that repository to the analysis.',
           },
           contract,
         );
@@ -240,11 +241,11 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
         [fact.repo],
         [fact],
         {
-          title: `Ninguém trata a falha de ${fact.name} no ${fact.repo}`,
+          title: `Nothing in ${fact.repo} handles a failure of ${fact.name}`,
           why: writes
-            ? 'Se a API falhar, a pessoa não sabe se a ação foi concluída e pode repeti-la.'
-            : 'Se a API falhar, a tela fica sem dados e sem explicação.',
-          fix: 'Trate o erro perto da chamada ou em quem a usa, com uma mensagem e uma forma de tentar de novo.',
+            ? 'If the API fails, the person cannot tell whether the action went through and may repeat it.'
+            : 'If the API fails, the screen is left with no data and no explanation.',
+          fix: 'Handle the error at the call or in its caller, with a message and a way to retry.',
         },
         contract,
       );
@@ -266,9 +267,9 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
       );
       if (!written.has(key) && area !== 'cookie' && !maybeWritten)
         add('storage-read-never-written', 'low', key, [fact.repo], [fact], {
-          title: `${fact.repo} lê ${key} do navegador, mas ninguém grava`,
-          why: 'A leitura sempre volta vazia, a não ser que outro sistema grave esse dado.',
-          fix: 'Descubra quem deveria gravar a chave ou remova a leitura.',
+          title: `${fact.repo} reads ${key} from the browser, but nothing writes it`,
+          why: 'The read always comes back empty unless another system writes this value.',
+          fix: 'Find out who should write the key, or remove the read.',
         });
       if (parse === 'unsafe')
         add(
@@ -278,9 +279,9 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
           [fact.repo],
           [fact],
           {
-            title: `Um valor corrompido em ${key} derruba o ${fact.repo}`,
-            why: 'O texto guardado no navegador vai direto para JSON.parse, sem proteção. Basta uma gravação interrompida ou de uma versão antiga.',
-            fix: 'Coloque a leitura em um try/catch e recomece com um valor vazio quando ela falhar.',
+            title: `A corrupted value in ${key} takes down ${fact.repo}`,
+            why: 'The text stored in the browser goes straight into JSON.parse with no guard. One interrupted write, or data from an old version, is enough.',
+            fix: 'Put the read in a try/catch and start over with an empty value when it fails.',
           },
           contractOf(fact.id),
         );
@@ -299,9 +300,9 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
           loose.map((fact) => fact.repo),
           loose,
           {
-            title: `${name} é compartilhado sem ser cópia única`,
-            why: 'Duas cópias na mesma página quebram hooks, contexto e rotas de formas difíceis de reproduzir.',
-            fix: `Marque ${name} como singleton em todos os repositórios que o compartilham.`,
+            title: `${name} is shared without being a singleton`,
+            why: 'Two copies on one page break hooks, context and routing in ways that are hard to reproduce.',
+            fix: `Mark ${name} as a singleton in every repository that shares it.`,
           },
         );
       const versioned = users.filter((fact) => fact.data.version);
@@ -310,9 +311,9 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
       for (const fact of versioned)
         if (reference && !rangesMeet(fact.data.version!, reference.data.version!))
           add('shared-version-mismatch', 'medium', name, [fact.repo], [fact, reference], {
-            title: `${fact.repo} pede ${name} ${fact.data.version}, mas o produto roda com ${reference.data.version}`,
-            why: 'A página carrega uma versão que este repositório não declara suportar. Às vezes funciona, às vezes só avisa no console.',
-            fix: `Alinhe a versão de ${name} com a do ${reference.repo} e teste as telas do ${fact.repo}.`,
+            title: `${fact.repo} requires ${name} ${fact.data.version}, but the product runs ${reference.data.version}`,
+            why: 'The page loads a version this repository does not claim to support. Sometimes it works, sometimes all you get is a console warning.',
+            fix: `Match the ${name} version in ${reference.repo} and test the ${fact.repo} screens.`,
           });
     }
   }
@@ -327,9 +328,9 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
     for (const fact of all('env'))
       if (!fact.data.documented)
         add('env-undocumented', 'medium', fact.name, [fact.repo], [fact], {
-          title: `${fact.repo} depende da variável ${fact.name}, que não está documentada`,
-          why: 'Quem configura o projeto só descobre a variável quando algo falha.',
-          fix: `Inclua ${fact.name} no .env.example com uma linha explicando para que serve.`,
+          title: `${fact.repo} depends on the variable ${fact.name}, which is not documented`,
+          why: 'Whoever sets up the project only learns about the variable when something fails.',
+          fix: `Add ${fact.name} to .env.example with one line that says what it is for.`,
         });
     for (const { repo, facts: own, loadsEnvFile } of scans) {
       const example = own.filter(
@@ -337,18 +338,18 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
       );
       if (!loadsEnvFile && example.length)
         add('env-file-ignored', 'medium', repo.id, [repo.id], example, {
-          title: `${repo.id} tem um .env.example, mas nada nele carrega o arquivo .env`,
-          why: 'Quem copia o exemplo e muda um valor não vê diferença: o código só enxerga as variáveis do terminal.',
-          fix: 'Defina a variável no terminal antes do comando, ou faça o comando carregar o arquivo, por exemplo com node --env-file=.env.',
+          title: `${repo.id} has a .env.example, but nothing in it loads the .env file`,
+          why: 'Copying the example and changing a value has no effect: the code only sees variables set in the terminal.',
+          fix: 'Set the variable in the terminal before the command, or have the command load the file, for example with node --env-file=.env.',
         });
     }
     for (const [port, users] of Map.groupBy(all('port'), (fact) => fact.name)) {
       const repos = [...new Set(users.map((fact) => fact.repo))];
       if (repos.length > 1)
         add('port-conflict', 'medium', port, repos, users, {
-          title: `${repos.join(' e ')} usam a mesma porta ${port}`,
-          why: 'Os dois não sobem juntos na mesma máquina, e a mensagem de erro não diz qual é o outro.',
-          fix: 'Reserve uma porta para cada repositório e registre a tabela na documentação.',
+          title: `${listed(repos)} use the same port ${port}`,
+          why: 'They cannot run together on one machine, and the error message does not say which other one holds the port.',
+          fix: 'Give each repository its own port and write the table down in the docs.',
         });
     }
     for (const fact of all('remote')) {
@@ -358,9 +359,9 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
       if (!wanted || !contract?.to || !used.length || used.some((port) => port.data.port === wanted))
         continue;
       add('remote-port-mismatch', 'medium', fact.name, [fact.repo, contract.to], [fact, ...used], {
-        title: `${fact.repo} procura ${fact.name} na porta ${wanted}, mas ${contract.to} abre na ${listed(used.map((port) => port.name))}`,
-        why: 'Com os dois rodando na mesma máquina, o módulo não é encontrado e a tela dele não abre.',
-        fix: `Use a porta ${wanted} no ${contract.to} ou mude o endereço no ${fact.repo}.`,
+        title: `${fact.repo} looks for ${fact.name} on port ${wanted}, but ${contract.to} starts on ${listed(used.map((port) => port.name))}`,
+        why: 'With both running on one machine, the module is not found and its screen does not open.',
+        fix: `Use port ${wanted} in ${contract.to}, or change the address in ${fact.repo}.`,
       });
     }
     const versions = all('runtime').filter((fact) => fact.name === 'node');
@@ -370,9 +371,9 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
     for (const fact of versions)
       if (reference && !rangesMeet(fact.data.version, reference.data.version))
         add('runtime-mismatch', 'medium', 'node', [fact.repo], [fact, reference], {
-          title: `${fact.repo} pede Node ${fact.data.version}, os outros pedem ${reference.data.version}`,
-          why: 'Quem roda o produto inteiro precisa trocar de versão no meio do caminho.',
-          fix: 'Combine uma versão única ou explique na documentação por que esta é diferente.',
+          title: `${fact.repo} requires Node ${fact.data.version}, the others require ${reference.data.version}`,
+          why: 'Anyone running the whole product has to switch versions partway through.',
+          fix: 'Agree on one version, or explain in the docs why this one is different.',
         });
   }
 
@@ -381,15 +382,15 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
       const docs = own.filter((fact) => fact.kind === 'doc');
       if (!repo.folder && !docs.some((fact) => fact.data.answers.includes('setup')))
         add('repo-without-setup', 'high', repo.id, [repo.id], docs, {
-          title: `${repo.id} não explica como rodar o projeto`,
-          why: 'Cada pessoa nova depende de alguém disponível para mostrar o caminho.',
-          fix: 'O CodeLore já monta o passo a passo a partir do código. Falta alguém do time confirmar.',
+          title: `${repo.id} does not explain how to run the project`,
+          why: 'Every new person depends on someone being free to show them.',
+          fix: 'CodeLore already builds the steps from the code. Someone on the team needs to confirm them.',
         });
       if (!repo.folder && !repo.team && !own.some((fact) => fact.kind === 'owner'))
         add('repo-without-owner', 'medium', repo.id, [repo.id], [], {
-          title: `${repo.id} não diz quem é o responsável`,
-          why: 'Diante de um defeito, ninguém sabe a quem perguntar.',
-          fix: 'Crie um arquivo CODEOWNERS ou informe o time no codelore.yml.',
+          title: `${repo.id} does not say who owns it`,
+          why: 'When a defect shows up, nobody knows who to ask.',
+          fix: 'Add a CODEOWNERS file, or set the team in codelore.yml.',
         });
       const pipelines = own.filter((fact) => fact.kind === 'pipeline');
       // One pipeline that cannot be read to the end may be the one that runs it.
@@ -401,33 +402,38 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
           pipelines.length &&
           runs &&
           command.data.purpose === 'test' &&
+          // Only scripts of package.json are followed inside a pipeline.
+          !command.data.type &&
           !runs.has(command.name) &&
           !/watch|ui|open|update|debug|cov|report|dev|setup|install/i.test(command.name)
         )
           add('test-outside-pipeline', 'medium', command.name, [repo.id], [command, ...pipelines], {
-            title: `A esteira do ${repo.id} não roda o teste ${command.name}`,
-            why: 'Ele só protege o produto quando alguém lembra de rodar na própria máquina.',
-            fix: `Inclua esse comando em ${pipelines[0]!.evidence[0]!.file} ou registre quando ele deve ser rodado à mão.`,
+            title: `The ${repo.id} pipeline does not run the ${command.name} test`,
+            why: 'It only protects the product when someone remembers to run it locally.',
+            fix: `Add this command to ${pipelines[0]!.evidence[0]!.file}, or write down when to run it by hand.`,
           });
-      if (project.modules.size && !own.some((fact) => fact.kind === 'test'))
+      if (
+        (project.modules.size || own.some((fact) => fact.kind === 'endpoint')) &&
+        !own.some((fact) => fact.kind === 'test')
+      )
         add('repo-without-tests', 'medium', repo.id, [repo.id], [], {
-          title: `${repo.id} não tem testes automatizados`,
-          why: 'Toda mudança depende de teste manual para saber se algo quebrou.',
-          fix: 'Comece pelos contratos com outros repositórios, que quebram fora da vista do time.',
+          title: `${repo.id} has no automated tests`,
+          why: 'Every change needs manual testing to find out whether something broke.',
+          fix: 'Start with the contracts with other repositories, which break where the team cannot see.',
         });
       for (const doc of docs)
         for (const [i, reference] of doc.data.broken.entries())
           add('doc-broken-reference', 'medium', reference, [repo.id], [doc], {
-            title: `${doc.name} do ${repo.id} cita ${reference}, que não existe mais`,
-            why: 'Quem segue o documento trava nesse passo.',
-            fix: `Atualize a linha ${doc.evidence[i + 1]?.line ?? doc.evidence[0]!.line} do ${doc.name}.`,
+            title: `${doc.name} in ${repo.id} mentions ${reference}, which no longer exists`,
+            why: 'Anyone following the document gets stuck at this step.',
+            fix: `Update line ${doc.evidence[i + 1]?.line ?? doc.evidence[0]!.line} of ${doc.name}.`,
           });
     }
     for (const fact of all('secret'))
       add('secret-in-code', 'high', fact.name, [fact.repo], [fact], {
-        title: `Possível credencial em ${fact.name}, no ${fact.repo}`,
-        why: 'O que entra no Git fica no histórico mesmo depois de apagado. O valor não foi copiado para cá.',
-        fix: 'Troque a credencial e passe a lê-la de uma variável de ambiente ou de um cofre.',
+        title: `Possible credential in ${fact.name}, in ${fact.repo}`,
+        why: 'What goes into Git stays in the history even after you delete it. The value was not copied here.',
+        fix: 'Rotate the credential and read it from an environment variable or a secrets manager.',
       });
     const testable = contracts.filter((contract) => contract.kind !== 'package' && contract.to !== null);
     const untested = testable.filter((contract) => !contract.tested);
@@ -435,13 +441,13 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
       add(
         'contract-untested',
         'medium',
-        'contratos',
+        'contracts',
         [...new Set(untested.map((contract) => contract.from))],
         [...new Set(untested.flatMap((contract) => contract.facts))],
         {
-          title: `${untested.length} de ${testable.length} contratos entre repositórios não aparecem em nenhum teste`,
-          why: 'Quando um lado muda, o outro só descobre em produção ou no teste manual.',
-          fix: 'Comece pelos contratos das telas mais usadas. O laboratório já traz os cenários prontos.',
+          title: `${untested.length} of ${testable.length} contracts between repositories appear in no test`,
+          why: 'When one side changes, the other only finds out in production or in manual testing.',
+          fix: 'Start with the contracts on the most used screens. The lab already has the scenarios ready.',
         },
       );
   }
@@ -452,15 +458,15 @@ export function findProblems(scans: ScannedRepo[], contracts: Contract[]): Findi
       if (!known) continue;
       if (known.orphanShare >= 0.5)
         add('knowledge-lost', 'high', repo.id, [repo.id], [], {
-          title: `Quem escreveu o ${repo.id} não contribui há mais de um ano`,
-          why: `${percent(known.orphanShare)} dos arquivos não têm nenhum autor principal ativo em nenhum dos repositórios analisados.`,
-          fix: 'Escolha um novo responsável e use as perguntas em aberto para recuperar o que falta.',
+          title: `The people who wrote ${repo.id} have not contributed in over a year`,
+          why: `${percent(known.orphanShare)} of the files have no main author who is still active in any analyzed repository.`,
+          fix: 'Pick a new owner and use the open questions to recover what is missing.',
         });
       else if (known.truckFactor === 1 && known.topShare >= 0.8)
         add('knowledge-concentrated', 'high', repo.id, [repo.id], [], {
-          title: `O conhecimento do ${repo.id} depende de uma pessoa`,
-          why: `${percent(known.topShare)} das mudanças do último ano vieram da mesma pessoa. Se ela sair, a maior parte dos arquivos fica sem quem os conheça.`,
-          fix: 'Peça que ela valide as páginas deste repositório e revise as mudanças com mais alguém.',
+          title: `Knowledge of ${repo.id} depends on one person`,
+          why: `${percent(known.topShare)} of the changes in the last year came from one person. If they leave, nobody will know most of the files.`,
+          fix: 'Ask them to check the pages for this repository and to review changes with someone else.',
         });
     }
   }

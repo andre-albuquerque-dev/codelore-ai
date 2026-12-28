@@ -6,7 +6,7 @@ import { UserError } from '../user-error.ts';
 const MAX_FILES = 10_000;
 const MAX_PART = 40_000_000;
 
-const damaged = () => new UserError('o arquivo está danificado ou incompleto. Baixe ou salve de novo');
+const damaged = () => new UserError('the file is damaged or incomplete. Download or save it again');
 
 export type Parts = (name: string) => string | undefined;
 
@@ -16,7 +16,7 @@ export function unzip(file: Buffer): Parts {
   const end = file.lastIndexOf('PK\x05\x06', undefined, 'latin1');
   if (end < 0 || end + 22 > file.length) throw damaged();
   const total = file.readUInt16LE(end + 10);
-  if (total > MAX_FILES) throw new UserError('o arquivo tem partes demais para um documento');
+  if (total > MAX_FILES) throw new UserError('the file has too many parts for a document');
   const parts = new Map<string, { at: number; size: number; method: number; locked: boolean }>();
   let at = file.readUInt32LE(end + 16);
   for (let i = 0; i < total; i++) {
@@ -34,7 +34,7 @@ export function unzip(file: Buffer): Parts {
   return (name) => {
     const part = parts.get(name.toLowerCase());
     if (!part) return undefined;
-    if (part.locked) throw new UserError('o arquivo está protegido por senha. Salve uma cópia sem senha');
+    if (part.locked) throw new UserError('the file is password protected. Save a copy without a password');
     if (part.at + 30 > file.length || file.readUInt32LE(part.at) !== 0x04034b50) throw damaged();
     const start = part.at + 30 + file.readUInt16LE(part.at + 26) + file.readUInt16LE(part.at + 28);
     const packed = file.subarray(start, start + part.size);
@@ -44,7 +44,7 @@ export function unzip(file: Buffer): Parts {
       return inflateRawSync(packed, { maxOutputLength: MAX_PART }).toString('utf8');
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ERR_BUFFER_TOO_LARGE')
-        throw new UserError('o arquivo é grande demais depois de aberto. Separe em arquivos menores');
+        throw new UserError('the file is too large once unpacked. Split it into smaller files');
       throw damaged();
     }
   };

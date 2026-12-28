@@ -23,41 +23,28 @@ interface Entry extends Omit<Result, 'score'> {
 
 /** Everyday words of a product team on the left, what programmers usually write on the right. */
 const WORDS: [string, string][] = [
-  ['carrinho', 'cart'],
-  ['pedido', 'order'],
-  ['produto', 'product'],
-  ['catalogo', 'catalog'],
-  ['conta', 'account'],
-  ['perfil', 'profile'],
-  ['usuario', 'user'],
-  ['cliente', 'customer'],
-  ['sessao', 'session'],
-  ['senha', 'password'],
-  ['entrar', 'login'],
-  ['pagamento', 'payment'],
-  ['fatura', 'invoice'],
-  ['preco', 'price'],
-  ['busca', 'search'],
-  ['lista', 'list'],
-  ['tela', 'page'],
-  ['botao', 'button'],
-  ['aviso', 'notification'],
-  ['erro', 'error'],
-  ['evento', 'event'],
-  ['teste', 'test'],
-  ['porta', 'port'],
-  ['variavel', 'env'],
-  ['publicar', 'deploy'],
-  ['esteira', 'pipeline'],
-  ['relatorio', 'report'],
-  ['configuracao', 'config'],
+  ['basket', 'cart'],
+  ['purchase', 'order'],
+  ['customer', 'user'],
+  ['login', 'signin'],
+  ['payment', 'billing'],
+  ['screen', 'page'],
+  ['message', 'notification'],
+  ['failure', 'error'],
+  ['setting', 'env'],
+  ['variable', 'env'],
+  ['config', 'env'],
+  ['release', 'deploy'],
+  ['ship', 'deploy'],
+  ['ci', 'pipeline'],
+  ['defect', 'bug'],
+  ['install', 'setup'],
 ];
 const STOP = new Set(
   (
-    'a o as os um uma de da do das dos e em no na nos nas para por com que se ao aos como qual quais onde quem quando ' +
-    'eu ele ela eles elas voce gente meu minha seu sua dele dela isso esse essa este esta estao la aqui ja ainda so tambem ' +
-    'ou mas mais pra pro ser sao foi tem ter ha vou vai quero preciso posso pode faco fazer faz uso usar ' +
-    'the of to in and is for how'
+    'a an the of to in on at by and or but not no is are was be been do does did how what which where who when why ' +
+    'i you he she it we they me my your our their this that these those there here for from with as if so can could ' +
+    'should would will just also get got have has had want need'
   ).split(' '),
 );
 
@@ -68,16 +55,13 @@ const fold = (text: string) =>
     .toLowerCase();
 
 /**
- * `formato`, `formatar` and `formatação` become the same word, in the text and in the question alike.
- * shortcut: endings cut by rule, with at least five letters left. Use a real stemmer if short words miss each other.
+ * `format`, `formats`, `formatted` and `formatting` become the same word, in the text and in the question alike.
+ * shortcut: endings cut by rule, with at least four letters left. Use a real stemmer if short words miss each other.
  */
 function stem(word: string): string {
   if (!/^[a-z]{5,}$/.test(word)) return word;
-  const one = word.replace(/oes$/, 'ao').replace(/ais$/, 'al').replace(/ns$/, 'm').replace(/s$/, '');
-  return one.replace(
-    /^(.{5,}?)(amentos?|imentos?|acao|icao|ando|endo|indo|aram|eram|iram|ad[ao]|id[ao]|ava|ou|ar|er|ir|am|em|[aeo])$/,
-    '$1',
-  );
+  const one = word.replace(/ies$/, 'y').replace(/(?<=[^s])s$/, '');
+  return one.replace(/^(.{4,}?)(?:ment|ations?|ing|ed|er|e)$/, '$1').replace(/([b-df-hj-np-rtv-z])\1$/, '$1');
 }
 
 /** `aurora.cart`, `cartStore` and `cart/Badge` are found by any of their parts and by the whole name. */
@@ -113,7 +97,7 @@ export function createSearch(
     synonyms.set(stem(a), (synonyms.get(stem(a)) ?? new Set()).add(b));
     synonyms.set(stem(b), (synonyms.get(stem(b)) ?? new Set()).add(a));
   };
-  for (const [pt, en] of WORDS) connect(pt, en);
+  for (const [said, written] of WORDS) connect(said, written);
   for (const { term, aliases } of atlas.glossary)
     for (const alias of aliases)
       for (const a of tokenize(term)) for (const b of tokenize(alias)) connect(a, b);
@@ -169,7 +153,7 @@ function entries(atlas: Atlas): Entry[] {
     kind: 'contract',
     id: c.id,
     title: c.name,
-    snippet: `${CONTRACT_TEXT[c.kind]} de ${c.from} para ${c.to ?? 'fora da análise'}`,
+    snippet: `${CONTRACT_TEXT[c.kind]} from ${c.from} to ${c.to ?? 'outside this analysis'}`,
     repos: [c.from, ...(c.to ? [c.to] : [])],
     names: `${c.from} ${c.to ?? ''} ${CONTRACT_TEXT[c.kind]}`,
     text: '',
@@ -181,7 +165,7 @@ function entries(atlas: Atlas): Entry[] {
     title: r.title,
     snippet: r.observed?.detail ?? r.question,
     repos: r.repos,
-    names: `simular defeito ${r.id}`,
+    names: `simulate defect ${r.id}`,
     text: [r.question, ...r.expected, r.prediction.reason].join(' '),
   }));
   const findings = atlas.findings.map((f): Entry => ({
@@ -215,16 +199,16 @@ function entries(atlas: Atlas): Entry[] {
     text: t.meaning,
   }));
   const names: Partial<Record<Fact['kind'], string>> = {
-    command: 'Comando',
-    env: 'Variável de ambiente',
-    route: 'Endereço de tela',
-    endpoint: 'Endereço de API',
-    test: 'Teste',
-    testid: 'Elemento de teste',
-    flag: 'Funcionalidade opcional',
-    expose: 'Módulo publicado',
-    use: 'Parte compartilhada',
-    port: 'Porta',
+    command: 'Command',
+    env: 'Environment variable',
+    route: 'Screen address',
+    endpoint: 'API address',
+    test: 'Test',
+    testid: 'Test element',
+    flag: 'Feature flag',
+    expose: 'Published module',
+    use: 'Shared part',
+    port: 'Port',
   };
   const facts = atlas.facts.flatMap((f): Entry[] => {
     const label = names[f.kind];
@@ -235,7 +219,7 @@ function entries(atlas: Atlas): Entry[] {
             kind: 'fact',
             id: f.id,
             title: f.name,
-            snippet: `${label} em ${f.repo}`,
+            snippet: `${label} in ${f.repo}`,
             repos: [f.repo],
             names: `${f.repo} ${label} ${f.evidence[0]?.file ?? ''}`,
             text: f.kind === 'test' ? f.data.cases.join(' ') : '',

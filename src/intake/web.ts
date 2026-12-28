@@ -18,7 +18,7 @@ export function readWeb(html: string): Reading {
   return {
     title: contentOf(all(root, 'title')[0]).replace(/\s+/g, ' ').trim() || undefined,
     blocks: blocksOf(text),
-    left: images.length ? [count(images.length, 'imagem', 'imagens')] : [],
+    left: images.length ? [count(images.length, 'image', 'images')] : [],
   };
 }
 

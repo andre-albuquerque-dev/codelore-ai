@@ -6,18 +6,18 @@ import { useRequest } from './useRequest';
 export default function Showcase({ onSelect }: { onSelect: (id: string) => void }) {
   const { state, retry } = useRequest(listProducts, 'products');
 
-  if (state.status === 'loading') return <p>Carregando produtos…</p>;
+  if (state.status === 'loading') return <p>Loading products…</p>;
 
   if (state.status === 'error') {
     return (
       <Notice data-testid="showcase-error">
-        Não foi possível carregar os produtos. <Button onClick={retry}>Tentar de novo</Button>
+        Could not load the products. <Button onClick={retry}>Try again</Button>
       </Notice>
     );
   }
 
   if (state.data.length === 0) {
-    return <Notice data-testid="showcase-empty">Nenhum produto disponível por enquanto.</Notice>;
+    return <Notice data-testid="showcase-empty">No products available right now.</Notice>;
   }
 
   return (
@@ -26,7 +26,7 @@ export default function Showcase({ onSelect }: { onSelect: (id: string) => void 
         <article key={product.id} className="card">
           <h2>
             <a
-              href={`/produto/${product.id}`}
+              href={`/product/${product.id}`}
               data-testid={`open-${product.id}`}
               onClick={(event) => {
                 event.preventDefault();
@@ -40,7 +40,7 @@ export default function Showcase({ onSelect }: { onSelect: (id: string) => void 
             <Price value={product.price} />
           </p>
           <Button data-testid={`add-${product.id}`} onClick={() => addToCart(product)}>
-            Adicionar ao carrinho
+            Add to cart
           </Button>
         </article>
       ))}

@@ -44,11 +44,11 @@ const underGit = (folder: string): boolean =>
 export async function whyNot(root: string): Promise<void> {
   if (!underGit(root)) return;
   const reason = await start(root, ['rev-parse', '--git-dir'], 'utf8').then(
-    () => 'Ainda não há nenhum commit. O CodeLore lê o que já foi commitado.',
+    () => 'There are no commits yet. CodeLore reads what has been committed.',
     (error: { code?: unknown; stderr?: string; message: string }) =>
-      error.code === 'ENOENT' ? 'O programa git não foi encontrado.' : error.stderr || error.message,
+      error.code === 'ENOENT' ? 'The git program was not found.' : error.stderr || error.message,
   );
-  throw new UserError(`Não consegui ler ${root} com o git.\n${reason.trim()}`);
+  throw new UserError(`Could not read ${root} with git.\n${reason.trim()}`);
 }
 
 /**
@@ -62,7 +62,7 @@ export async function committedFiles(
   const tree = await git(root, ['ls-tree', '-r', '-l', '-z', 'HEAD']);
   if (tree === undefined) return void (await whyNot(root));
   if (!tree)
-    throw new UserError(`${root} está dentro de um repositório git, mas nenhum arquivo dela foi commitado.`);
+    throw new UserError(`${root} is inside a git repository, but none of its files have been committed.`);
   // Links and submodules have another mode. Both would lead outside the repository.
   const entries = [...tree.matchAll(/100\d{3} blob ([0-9a-f]+) +(\d+)\t([^\0]+)\0/g)]
     .map(([, id, bytes, path]) => ({ id: id!, bytes: Number(bytes), path: path! }))

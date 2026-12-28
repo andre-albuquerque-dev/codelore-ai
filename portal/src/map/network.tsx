@@ -68,7 +68,7 @@ export function Network({ layout, scale, hidden, lit, out, selected, onOpen, onP
         <g key={zone.name} className="zone" data-odd={i % 2 === 1 || undefined}>
           <rect x={frame.x} y={zone.y} width={frame.width} height={zone.height} />
           <text x={frame.x + 14} y={zone.y + 22}>
-            {zone.name || 'Sem domínio'}
+            {zone.name || 'No domain'}
           </text>
         </g>
       ))}
@@ -267,8 +267,8 @@ function contractsByPiece(layout: MapLayout): Map<string, string[]> {
 const describe = ({ title, note, role }: Placed, out: boolean) =>
   [
     [title, note].filter(Boolean).join(' '),
-    role === 'outside' ? 'serviços que ninguém leu' : ROLE_TEXT[role].toLowerCase(),
-    out && 'fora do ar',
+    role === 'outside' ? 'services nobody read' : ROLE_TEXT[role].toLowerCase(),
+    out && 'down',
   ]
     .filter(Boolean)
     .join(', ');

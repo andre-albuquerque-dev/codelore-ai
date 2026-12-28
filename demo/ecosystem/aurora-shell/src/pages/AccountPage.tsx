@@ -5,8 +5,8 @@ const Profile = React.lazy(() => import('account/Profile'));
 
 export function AccountPage() {
   return (
-    <RemoteBoundary message="A área da conta está indisponível no momento.">
-      <Suspense fallback={<p>Carregando…</p>}>
+    <RemoteBoundary message="The account area is unavailable right now.">
+      <Suspense fallback={<p>Loading…</p>}>
         <Profile />
       </Suspense>
     </RemoteBoundary>

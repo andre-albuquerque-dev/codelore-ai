@@ -1,0 +1,115 @@
+# Documentation exam. Written by an agent that read only the code of the six repositories, without seeing the documentation.
+# `a|b` accepts any of the forms and `a*` accepts any ending.
+
+# Getting it running
+- question: I ran the start:all the shell README says to and got "Missing script". So how do I start the store?
+  must:
+    [
+      'npm start|npm run start',
+      "does not exist|doesn't exist|no longer|not anymore|removed|removal|deleted|dropped|taken out|gone|is missing|outdated|out of date|stale|each one|each repo*|in each|every repo*|one by one|one at a time|separately",
+      'api',
+    ]
+- question: Hey, I started cart and account together and one of them says the port is taken. Is it my machine? What port does the store expect the account on?
+  must: ['3002', '3003']
+- question: I've got Node 20 here for the store. Does the back end run on that too or does it want another version?
+  must: ['18']
+- question: I want to point the store at an API that isn't on localhost:4000. Does setting the env var take care of everything?
+  must:
+    [
+      'account',
+      "hardcod*|hard-cod*|hard cod*|fixed|baked in|written into the code|directly in the code|in the code itself|doesn't read|does not read|ignores|doesn't use the variable|does not use the variable|doesn't respect|does not respect",
+    ]
+- question: I copied the back end's .env.example to .env, changed the port, and it still comes up on 4000. What am I doing wrong?
+  must:
+    [
+      "doesn't read|does not read|doesn't load|does not load|not read|not loaded|never read|never loaded|nothing reads|nothing loads|ignores .env|ignores the .env|ignores the file|dotenv|env-file",
+      'environment variable*|env var*|PORT=|env:PORT|terminal|shell|env-file|export|dotenv',
+    ]
+
+# Testing
+- question: If I take down the cart service and open the store, what shows up on screen?
+  must:
+    [
+      'blank|white screen|white page|unmount*|empty page|takes down the store|takes the store down|takes everything down|whole page|entire page|whole screen|entire screen|everything disappears|everything vanishes|crashes the whole*|the whole store',
+      'counter|badge|header',
+    ]
+- question: If the API goes down right when the customer clicks to place the order, what do they see?
+  must:
+    [
+      'sending',
+      'stuck|hang*|frozen|freez*|disabled|forever|indefinitely|never comes back|never recovers|stays|remains|keeps',
+    ]
+- question: That notice saying the catalog is unavailable, does it have a data-testid? How do I grab it in a test?
+  must:
+    [
+      "no data-testid|no test id|no testid|no test-id|without a data-testid|without data-testid|doesn't have|does not have|has no|has none|there is no|there isn't|does not exist|none",
+      'status|text|.notice|notice class|getByText|getByRole',
+    ]
+- question: Does the test that does the purchase in the browser run on its own when I open a PR?
+  must:
+    [
+      "does not run|doesn't run|is not run|isn't run|never runs|not executed|does not execute|doesn't execute|not part of|not included|left out|only runs|only run|only npm test|just npm test|manual*|by hand|outside CI|outside of CI|outside the pipeline",
+    ]
+- question: I want to test the storefront with no products at all. How do I trigger that and what should show up?
+  must:
+    [
+      '[]|empty list|empty array|empty product list|empty products list|empty response|returns empty|return empty|returning empty|empty products|no items|zero products',
+      'No products available|showcase-empty',
+    ]
+- question: If someone's token goes bad, does the store sign them out on its own?
+  must:
+    [
+      'could not load|account-error|error',
+      "nobody|nothing|no one|none|never fired|never dispatched|never emitted|never published|not fired|not dispatched|doesn't fire|does not fire|doesn't dispatch|does not dispatch|doesn't publish|does not publish|doesn't emit|does not emit|no publisher|no emitter",
+    ]
+
+# Changing something
+- question: I'm going to change how the price shows up, over in the shared component. Which parts of the store will feel it?
+  must: ['catalog|storefront|showcase', 'cart']
+- question: I want to send the product photo along when someone adds to the cart. Where do I have to make changes?
+  must:
+    ['addToCart|cart:add', "CartAddDetail|events.ts|aurora-cart|cart repo*|cart side|cart's side|in the cart"]
+- question: If I change how the login is stored in the browser, who else breaks besides the store shell?
+  must: ['the account|account remote|account repo*|my account|aurora-account|profile']
+- question: The catalog is moving to a new address. Where do I change it so the store still finds it? The README mentions a file I couldn't find.
+  must: ['rspack.config|rspack', 'shell']
+- question: Before I upgrade React, do all the pieces of the store ask for the same version today?
+  must: ['account', '17']
+
+# Product rules
+- question: Can the customer remove just one item from the cart, or lower the quantity?
+  must:
+    [
+      "can't|cannot|can not|not possible|no way|there is no|there isn't|does not exist|doesn't have|does not have|doesn't let|does not let|doesn't allow|does not allow|not able|only|just",
+      'empty the cart|emptying|empties|clear*|remove everything|delete everything|all at once|whole cart|entire cart|all items|all the items',
+    ]
+- question: If a product's price changes after the customer already put it in the cart, which price counts?
+  must:
+    [
+      'old|previous|original|earlier|when it was added|when they added|at the time|moment it|saved|stored|recorded|kept',
+      'API|server|back end|backend',
+    ]
+- question: After someone places an order, does the number of orders in My account go up?
+  must: ['fixed|always|hardcod*|hard-cod*|hard cod*|static|constant', '3|three']
+- question: Do you have to be signed in to be able to place an order?
+  must:
+    [
+      "do not need|don't need|does not need|doesn't need|not needed|not necessary|not required|does not require|doesn't require|without signing in|without logging in|without being signed in|without being logged in|without a login|without sign*|anonymous*|does not ask|doesn't ask|not mandatory|no requirement|does not check|doesn't check",
+    ]
+
+# Coordination
+- question: Is it Ana or Bruno who has to approve changes to the store shell pages?
+  must: ['carla']
+- question: How does the cart get to production? Is there a deploy pipeline I can follow?
+  must:
+    [
+      "does not exist|doesn't exist|there is no|there isn't|has no|none|nobody defined|not defined|isn't defined|never defined|not configured|isn't configured|not set up|isn't set up|not documented|isn't documented",
+    ]
+- question: Who's officially responsible for reviewing changes to the cart?
+  must:
+    [
+      'diego',
+      "codeowners|no owner|no one is assigned|no one defined|nobody defined|nobody assigned|not defined|isn't defined|never defined|no official|no assigned|no designated|officially|formally",
+    ]
+- question: Is there any part of the store that only one person knows today? I'm worried about vacations.
+  must: ['diego', 'owen']

@@ -14,7 +14,7 @@ import {
   type Recipe,
   type RepoRole,
 } from '../model.ts';
-import { codeSpan as code, listed, literal } from '../text.ts';
+import { codeSpan as code, day, listed, literal } from '../text.ts';
 
 /**
  * A page is prose with blocks in the middle. A block is a line such as `{{commands aurora-cart}}`: it says what
@@ -32,18 +32,18 @@ export type Block =
 export const BLOCK_LINE = /^\{\{([a-z]+)(?: ([^{}]+))?\}\}$/;
 
 export const ROLE_TEXT: Record<RepoRole, string> = {
-  shell: 'Aplicação principal',
+  shell: 'Shell application',
   microfrontend: 'Microfrontend',
-  library: 'Biblioteca',
-  service: 'Serviço',
-  other: 'Outro',
+  library: 'Library',
+  service: 'Service',
+  other: 'Other',
 };
 export const CONTRACT_TEXT: Record<Contract['kind'], string> = {
-  module: 'Módulo remoto',
-  package: 'Pacote',
+  module: 'Remote module',
+  package: 'Package',
   api: 'API',
-  event: 'Evento',
-  storage: 'Dado no navegador',
+  event: 'Event',
+  storage: 'Browser storage',
 };
 
 /** Undefined when the block does not exist or its target is not in the atlas. An empty table means "nothing to show". */
@@ -67,7 +67,7 @@ export function resolveBlock(atlas: Atlas, name: string, target = ''): Block | u
     );
   const table = (columns: string[], rows: string[][]): Block => ({ type: 'table', columns, rows });
   const from = (fact: Fact) => (repo ? [] : [link(fact.repo)]);
-  const column = repo ? [] : ['Repositório'];
+  const column = repo ? [] : ['Repository'];
   const touches = (repos: string[]) => !repo || repos.includes(repo.id);
 
   switch (name) {
@@ -93,59 +93,55 @@ export function resolveBlock(atlas: Atlas, name: string, target = ''): Block | u
       return { type: 'questions', questions: atlas.questions.filter((question) => touches([question.repo])) };
     case 'repos':
       return table(
-        ['Repositório', 'Papel', 'O que faz', 'Tecnologia'],
+        ['Repository', 'Role', 'What it does', 'Technology'],
         atlas.repos.map((r) => [
           link(r.id),
           ROLE_TEXT[r.role],
-          r.summary || 'Ainda sem descrição',
+          r.summary || 'No description yet',
           r.stack.slice(0, 3).join(', '),
         ]),
       );
     case 'setup':
       return table(
-        ['Ordem', 'Repositório', 'Uma vez', 'Para subir', 'Endereço'],
+        ['Order', 'Repository', 'Once', 'To start', 'Address'],
         startOrder(atlas).map((step, i) => [
           String(i + 1),
           link(step.repo),
-          code(step.install),
+          step.install.split('\n').map(code).join(', then '),
           code(step.command),
           step.port
             ? code(`http://localhost:${step.port}`)
-            : 'O código não informa a porta. Veja no terminal',
+            : 'The code does not say which port. Check the terminal',
         ]),
       );
     case 'screens':
       return table(
-        ['Tela', 'O que precisa estar no ar'],
+        ['Screen', 'What has to be running'],
         atlas.journeys
           .filter((j) => j.route !== '*')
           .map((j) => [`[${literal(j.title)}](page:${j.page})`, listed(neededFor(atlas, j).map(link))]),
       );
     case 'uses':
-      return table(['Parte', 'Quem usa', 'Onde'], usesOf(atlas, repo?.id));
+      return table(['Part', 'Used by', 'Where'], usesOf(atlas, repo?.id));
     case 'newmodule':
-      return table(['Passo', 'Exemplo que já existe'], newModule(atlas));
+      return table(['Step', 'Existing example'], newModule(atlas));
     case 'commands':
       return table(
-        [...column, 'Comando', 'O que executa'],
-        facts('command').map((fact) => [
-          ...from(fact),
-          code(`${managerOf(atlas, fact.repo)} run ${fact.name}`),
-          code(fact.data.run),
-        ]),
+        [...column, 'Command', 'What it runs'],
+        facts('command').map((fact) => [...from(fact), code(typed(atlas, fact)), code(fact.data.run)]),
       );
     case 'runtime':
       return table(
-        [...column, 'Ferramenta', 'Versão'],
+        [...column, 'Tool', 'Version'],
         facts('runtime').map((fact) => [...from(fact), fact.name, code(fact.data.version)]),
       );
     case 'env':
       return table(
-        [...column, 'Variável', 'Documentada', 'Onde é lida'],
+        [...column, 'Variable', 'Documented', 'Where it is read'],
         facts('env').map((fact) => [
           ...from(fact),
           code(fact.name),
-          fact.data.documented ? 'Sim' : 'Não',
+          fact.data.documented ? 'Yes' : 'No',
           place(fact),
         ]),
       );
@@ -155,41 +151,41 @@ export function resolveBlock(atlas: Atlas, name: string, target = ''): Block | u
         (c) => touches([c.from, c.to ?? '']) && (!journey || journey.contracts.includes(c.id)),
       );
       return table(
-        ['Tipo', 'Nome', 'De', 'Para', 'Em teste'],
+        ['Type', 'Name', 'From', 'To', 'In a test'],
         mine.map((c) => [
           CONTRACT_TEXT[c.kind],
           code(c.name),
           link(c.from),
-          c.to ? link(c.to) : 'Fora da análise',
-          c.kind === 'package' ? 'Não se aplica' : c.tested ? 'Sim' : 'Não',
+          c.to ? link(c.to) : 'Outside this analysis',
+          c.kind === 'package' ? 'Does not apply' : c.tested ? 'Yes' : 'No',
         ]),
       );
     }
     case 'shared':
       return table(
-        ['Biblioteca', 'Repositório', 'Versão pedida', 'Cópia única'],
+        ['Library', 'Repository', 'Requested version', 'Single copy'],
         facts('shared')
           .map((fact) => [
             code(fact.name),
             link(fact.repo),
-            code(fact.data.version ?? 'qualquer'),
-            fact.data.singleton ? 'Sim' : 'Não',
+            code(fact.data.version ?? 'any'),
+            fact.data.singleton ? 'Yes' : 'No',
           ])
           .sort((a, b) => a[0]!.localeCompare(b[0]!)),
       );
     case 'tests':
       return table(
-        [...column, 'Arquivo', 'Nível', 'O que verifica'],
+        [...column, 'File', 'Level', 'What it checks'],
         facts('test').map((fact) => [
           ...from(fact),
           code(fact.name),
-          fact.data.level === 'e2e' ? 'Navegador' : 'Unidade',
+          fact.data.level === 'e2e' ? 'Browser' : 'Unit',
           literal(fact.data.cases.slice(0, 6).join('; ')),
         ]),
       );
     case 'testids':
       return table(
-        [...column, 'Identificador', 'Onde está'],
+        [...column, 'Test id', 'Where it is'],
         facts('testid').map((fact) => {
           // The same name can sit in two screens: only the files of this one count.
           const here = fact.evidence.filter(
@@ -200,14 +196,14 @@ export function resolveBlock(atlas: Atlas, name: string, target = ''): Block | u
       );
     case 'pipelines':
       return table(
-        [...column, 'Esteira', 'Quando roda', 'Comandos que roda'],
+        [...column, 'Pipeline', 'When it runs', 'Commands it runs'],
         facts('pipeline').map((fact) => [
           ...from(fact),
           literal(fact.name),
-          fact.data.triggers.map(code).join(', ') || 'Não informado',
+          fact.data.triggers.map(code).join(', ') || 'Not stated',
           [
             ...fact.data.scripts.map(code),
-            fact.data.partial ? 'passos que o arquivo não detalha' : fact.data.scripts.length ? '' : 'Nenhum',
+            fact.data.partial ? 'steps the file does not spell out' : fact.data.scripts.length ? '' : 'None',
           ]
             .filter(Boolean)
             .join(', '),
@@ -215,24 +211,24 @@ export function resolveBlock(atlas: Atlas, name: string, target = ''): Block | u
       );
     case 'documents':
       return table(
-        [...column, 'Documento', 'Responde a', 'Última mudança'],
+        [...column, 'Document', 'Answers', 'Last change'],
         facts('doc').map((fact) => [
           ...from(fact),
           `[${literal(fact.name)}](page:${libraryOf(atlas, fact.repo, fact.name)?.id})`,
           fact.data.answers
             .map((q) => `${QUESTION_TEXT[q]} ${literal(sectionOf(fact, q))}`.trim())
-            .join(' ') || 'Nenhuma das oito perguntas',
-          fact.data.updatedAt?.slice(0, 10).split('-').reverse().join('/') ?? 'Sem histórico',
+            .join(' ') || 'None of the eight questions',
+          fact.data.updatedAt ? day(fact.data.updatedAt) : 'No history',
         ]),
       );
     case 'coverage':
       return table(
-        ['Repositório', ...QUESTIONS.map((q) => QUESTION_TEXT[q])],
+        ['Repository', ...QUESTIONS.map((q) => QUESTION_TEXT[q])],
         atlas.repos.map((r) => [
           link(r.id),
           ...QUESTIONS.map(
             (q) =>
-              ({ docs: 'Documento', code: 'Código', person: 'Pessoa', nobody: 'Ninguém' })[
+              ({ docs: 'Document', code: 'Code', person: 'Person', nobody: 'Nobody' })[
                 atlas.coverage[r.id]![q].by
               ],
           ),
@@ -240,7 +236,7 @@ export function resolveBlock(atlas: Atlas, name: string, target = ''): Block | u
       );
     case 'glossary':
       return table(
-        ['Termo', 'Significado', 'Também chamado de'],
+        ['Term', 'Meaning', 'Also called'],
         atlas.glossary.map((term) => [term.term, term.meaning, term.aliases.join(', ')]),
       );
     default:
@@ -279,7 +275,7 @@ function usesOf(atlas: Atlas, provider?: string): string[][] {
   return [...Map.groupBy(uses, (fact) => fact.name)]
     .sort(([a, x], [b, y]) => y.length - x.length || a.localeCompare(b))
     .map(([, facts]) => [
-      facts[0]!.data.piece === '*' ? `Todo o ${code(facts[0]!.data.package)}` : code(facts[0]!.data.piece),
+      facts[0]!.data.piece === '*' ? `All of ${code(facts[0]!.data.package)}` : code(facts[0]!.data.piece),
       listed(facts.map((fact) => link(fact.repo))),
       facts.flatMap((fact) => fact.evidence.map((e) => code(`${fact.repo}/${e.file}`))).join(', '),
     ]);
@@ -290,7 +286,7 @@ function newModule(atlas: Atlas): string[][] {
   const shell = atlas.repos.find((repo) => repo.role === 'shell');
   const all = <K extends FactKind>(kind: K, inShell: boolean) =>
     atlas.facts.filter((f): f is FactOf<K> => f.kind === kind && (f.repo === shell?.id) === inShell);
-  const where = (fact: Fact | undefined) => (fact ? `${link(fact.repo)}, em ${place(fact)}` : undefined);
+  const where = (fact: Fact | undefined) => (fact ? `${link(fact.repo)}, at ${place(fact)}` : undefined);
   // An import map also lists the shell itself. A real example is one that leads to another repository.
   const linked = new Set(
     atlas.contracts.filter((c) => c.kind === 'module' && c.from === shell?.id).flatMap((c) => c.facts),
@@ -304,35 +300,35 @@ function newModule(atlas: Atlas): string[][] {
   const ports = [...new Set(atlas.facts.flatMap((f) => (f.kind === 'port' ? [f.data.port] : [])))];
   const steps: [string, string | undefined][] = [
     [
-      'Publique o módulo na configuração do repositório novo.',
+      "Expose the module in the new repository's configuration.",
       where(exposes.find((fact) => providers.includes(fact.repo)) ?? exposes[0]),
     ],
     [
-      'Escolha uma porta livre.',
+      'Pick a free port.',
       ports.length
-        ? `Em uso: ${ports
+        ? `In use: ${ports
             .toSorted((a, b) => a - b)
             .map((port) => code(String(port)))
             .join(', ')}`
         : undefined,
     ],
-    [`Registre o nome e o endereço dele no ${shell.id}.`, where(remote)],
+    [`Register its name and address in ${shell.id}.`, where(remote)],
     ...(mount
-      ? [[`Diga no ${shell.id} em que endereços ele aparece.`, where(mount)] as [string, string]]
+      ? [[`Tell ${shell.id} which addresses it shows up on.`, where(mount)] as [string, string]]
       : ([
           [
-            'Carregue o módulo com uma proteção para quando ele não abrir.',
+            'Load the module with a fallback for when it does not open.',
             where(all('import', true).find((fact) => fact.data.guarded)) ??
-              'Nenhum módulo tem essa proteção hoje',
+              'No module has this fallback today',
           ],
-          ['Crie o endereço da tela, se ela for nova.', where(all('route', true)[0])],
+          ['Create the route for the screen, if it is new.', where(all('route', true)[0])],
         ] as [string, string | undefined][])),
     [
-      `Inclua o repositório em ${code('codelore.yml')} e rode ${code('codelore scan')}.`,
-      'Ele passa a aparecer no mapa, com os contratos e os defeitos para simular.',
+      `Add the repository to ${code('codelore.yml')} and run ${code('codelore scan')}.`,
+      'It then shows up on the map, with its contracts and the defects to simulate.',
     ],
   ];
-  return steps.map(([step, example]) => [step, example ?? 'Nenhum exemplo encontrado']);
+  return steps.map(([step, example]) => [step, example ?? 'No example found']);
 }
 
 /** Services first, then what the shell mounts, then the shell: each one finds what it needs already running. */
@@ -346,22 +342,37 @@ export function startOrder(
     .flatMap((repo) => {
       const own = atlas.facts.filter((fact) => fact.repo === repo.id);
       const commands = own
-        .filter((fact) => fact.kind === 'command' && fact.data.purpose === 'dev')
-        .map((fact) => fact.name);
-      const command = ['start', 'dev', 'serve'].find((name) => commands.includes(name)) ?? commands[0];
+        .filter((fact) => fact.kind === 'command')
+        .filter((fact) => fact.data.purpose === 'dev');
+      // Beside a server in another language, the scripts of package.json only build the screens.
+      const command =
+        commands.find((fact) => fact.data.type && !fact.data.type.startsWith('make ')) ??
+        ['start', 'dev', 'serve'].flatMap((name) => commands.filter((fact) => fact.name === name))[0] ??
+        commands[0];
+      const installs = own.flatMap((fact) =>
+        fact.kind === 'command' && fact.data.purpose === 'install' && !fact.name.startsWith('make ')
+          ? (fact.data.type ?? [])
+          : [],
+      );
+      if (!installs.length || own.some((fact) => fact.evidence[0]?.file === 'package.json'))
+        installs.push(`${managerOf(atlas, repo.id)} install`);
       const port = own.find((fact) => fact.kind === 'port');
       return command
         ? [
             {
               repo: repo.id,
-              install: `${managerOf(atlas, repo.id)} install`,
-              command: `${managerOf(atlas, repo.id)} run ${command}`,
+              install: installs.join('\n'),
+              command: typed(atlas, command),
               port: port?.kind === 'port' ? port.data.port : undefined,
             },
           ]
         : [];
     });
 }
+
+/** What a person types to run a command. */
+const typed = (atlas: Atlas, { repo, name, data }: FactOf<'command'>) =>
+  data.type ?? `${managerOf(atlas, repo)} run ${name}`;
 
 const managerOf = (atlas: Atlas, repo: string) =>
   atlas.facts.find((f) => f.repo === repo && f.kind === 'runtime' && /^(yarn|pnpm|bun)$/.test(f.name))

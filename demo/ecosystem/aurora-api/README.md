@@ -1,12 +1,12 @@
 # aurora-api
 
-Serviço HTTP da Loja Aurora. Os dados ficam em memória e são fictícios.
+HTTP service for Aurora Store. The data lives in memory and is made up.
 
 ## Endpoints
 
-| Método | Caminho             | Descrição                        |
-| ------ | ------------------- | -------------------------------- |
-| GET    | `/api/products`     | Lista os produtos                |
-| GET    | `/api/products/:id` | Detalhe de um produto            |
-| POST   | `/api/orders`       | Cria um pedido                   |
-| GET    | `/api/account`      | Dados da conta (token no header) |
+| Method | Path                | Description                        |
+| ------ | ------------------- | ---------------------------------- |
+| GET    | `/api/products`     | Lists the products                 |
+| GET    | `/api/products/:id` | Details of one product             |
+| POST   | `/api/orders`       | Creates an order                   |
+| GET    | `/api/account`      | Account data (token in the header) |

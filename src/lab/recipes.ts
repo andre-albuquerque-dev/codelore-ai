@@ -1,6 +1,7 @@
 import { factHash, shortHash } from '../hash.ts';
 import type { Contract, Fact, FactKind, FactOf, Failure, Injection, Journey, Recipe } from '../model.ts';
 import { addresses } from '../names.ts';
+import { isScript } from '../scan/ast.ts';
 import { escapeRegExp } from '../text.ts';
 import { consoleSnippet, playwrightSnippet, SLOW_MS } from './snippets.ts';
 
@@ -56,7 +57,7 @@ export function writeRecipes(
 
   /** `route` when some screen is known to use it. Otherwise nobody is sent to an address that was never found. */
   function place(shared: { journeys: string[]; route: string }, name: string): string {
-    return shared.journeys.length ? shared.route : `a tela que usa ${name}`;
+    return shared.journeys.length ? shared.route : `the screen that uses ${name}`;
   }
 
   function add(
@@ -92,38 +93,35 @@ export function writeRecipes(
       ...where((j) => group.some((c) => j.contracts.includes(c.id))),
     };
     const names = imports.map((fact) => fact.name).join(', ') || container;
-    const open = `Abra ${place(shared, names)} com as ferramentas do navegador (F12) na aba Rede.`;
+    const open = `Open ${place(shared, names)} with the browser tools (F12) on the Network tab.`;
     const react = ofKind('dependency').some((fact) => fact.repo === from && fact.name === 'react');
-    const net = react ? 'error boundary' : 'tratamento de erro';
+    const net = react ? 'an error boundary' : 'error handling';
     const survives = loose.length ? false : unclear ? null : true;
     const reason = loose.length
-      ? `${loose[0]!.name} é usado sem ${net} em ${loose[0]!.evidence[0]!.file}:${loose[0]!.evidence[0]!.line}.`
+      ? `${loose[0]!.name} is used without ${net} at ${loose[0]!.evidence[0]!.file}:${loose[0]!.evidence[0]!.line}.`
       : mount
-        ? 'O single-spa mantém as outras aplicações na página, mas o código não mostra o que aparece no lugar desta. Só executando dá para saber.'
+        ? 'single-spa keeps the other applications on the page, but the code does not show what appears in place of this one. Only running it will tell.'
         : unclear
-          ? `O código não mostra se há um ${net} em volta de todos os usos. Só executando dá para saber.`
-          : `Todos os lugares que usam ${names} têm um ${net} em volta.`;
-    const find = `o arquivo ${entry?.split('/').at(-1) ?? 'de entrada'} do ${container}`;
+          ? `The code does not show whether there is ${net} around every use. Only running it will tell.`
+          : `Every place that uses ${names} has ${net} around it.`;
+    const file = entry?.split('/').at(-1);
+    const find = `the ${file ?? 'entry'} file of ${container}`;
     add(`module:${container}`, 'down', {
-      title: `${container} fora do ar`,
-      question: `O resto da tela continua de pé quando ${container} não carrega?`,
+      title: `${container} is down`,
+      question: `Does the rest of the screen keep working when ${container} does not load?`,
       ...shared,
       inject: { type: 'request', url: base, reply: 'abort' },
-      steps: [
-        open,
-        `Localize ${find}, clique com o botão direito e escolha "Bloquear URL da solicitação".`,
-        'Recarregue a página.',
-      ],
+      steps: [open, `Find ${find}, right-click it and choose "Block request URL".`, 'Reload the page.'],
       expected: [
-        'O cabeçalho e a navegação continuam funcionando.',
-        `No lugar de ${container} aparece uma mensagem, não um espaço vazio.`,
-        'A falha fica registrada no monitoramento.',
+        'The header and the navigation keep working.',
+        `A message shows where ${container} should be, not an empty space.`,
+        'The failure is recorded in monitoring.',
       ],
       prediction: { survives, reason },
     });
     add(`module:${container}`, 'missing', {
-      title: `${container} publicado de novo com a tela aberta`,
-      question: 'Quem já estava com a página aberta consegue continuar depois de uma publicação?',
+      title: `${container} is redeployed while the screen is open`,
+      question: 'Can someone who already had the page open keep going after a deployment?',
       ...shared,
       inject: {
         type: 'request',
@@ -132,39 +130,37 @@ export function writeRecipes(
       },
       steps: [
         open,
-        `Bloqueie os arquivos de ${container}, menos ${find}.`,
-        'Navegue até a parte da tela que usa o módulo.',
+        `Block the files of ${container}, except ${find}.`,
+        'Go to the part of the screen that uses the module.',
       ],
-      expected: [
-        'A tela avisa que há uma versão nova e oferece recarregar.',
-        'Nenhuma página fica em branco.',
-      ],
+      expected: ['The screen says there is a new version and offers to reload.', 'No page goes blank.'],
       prediction: { survives, reason },
     });
     add(`module:${container}`, 'slow', {
-      title: `${container} demora ${SLOW_MS / 1000} segundos para carregar`,
-      question: 'A pessoa entende que algo está carregando e consegue usar o resto?',
+      title: `${container} takes ${SLOW_MS / 1000} seconds to load`,
+      question: 'Can the user tell that something is loading, and use the rest?',
       ...shared,
       inject: { type: 'request', url: base, reply: 'delay' },
-      steps: [open, 'Escolha a velocidade "3G" no controle de limitação.', 'Recarregue a página.'],
+      steps: [open, 'Choose "3G" in the throttling menu.', 'Reload the page.'],
       expected: [
-        'Aparece um indicador de carregamento no lugar do módulo.',
-        'O resto da tela pode ser usado durante a espera.',
-        'Nada muda de lugar quando o módulo chega.',
+        'A loading indicator shows where the module will be.',
+        'The rest of the screen can be used during the wait.',
+        'Nothing jumps around when the module arrives.',
       ],
       prediction: {
         survives: null,
         reason:
           mount || imports.every((fact) => fact.data.lazy)
-            ? 'O módulo é carregado sob demanda. Só executando dá para ver o que aparece na espera.'
-            : 'A importação é estática: a página toda espera por ele.',
+            ? 'The module loads on demand. Only running it will show what appears during the wait.'
+            : 'The import is static: the whole page waits for it.',
       },
     });
   }
 
   function apiFails(contract: Contract) {
     const call = ofKind('call', contract.facts)[0];
-    if (!call) return;
+    // A call between servers never passes through the browser, so nothing here can make it fail.
+    if (!call || !isScript(call.evidence[0]!.file)) return;
     const { method, path, handled } = call.data;
     const at = `${call.evidence[0]!.file}:${call.evidence[0]!.line}`;
     const shared = {
@@ -180,39 +176,39 @@ export function writeRecipes(
       method,
       reply,
     });
-    const open = `Abra ${place(shared, contract.name)}${method === 'GET' ? '' : ' e vá até o ponto em que a tela envia os dados'}.`;
-    const paste = 'Cole o trecho abaixo no console (F12) antes de repetir a ação.';
+    const open = `Open ${place(shared, contract.name)}${method === 'GET' ? '' : ' and go to the point where the screen sends the data'}.`;
+    const paste = 'Paste the snippet below in the console (F12) before you repeat the action.';
     const repeat =
-      method === 'GET' ? 'Saia da tela e volte a ela, sem recarregar a página.' : 'Envie de novo.';
+      method === 'GET' ? 'Leave the screen and come back to it without reloading the page.' : 'Submit again.';
     const caught = {
       survives: handled,
       reason: {
-        true: `A falha é tratada a partir de ${at}.`,
-        false: `Nada trata a falha da chamada em ${at}.`,
-        null: `O código não mostra quem trata a falha da chamada em ${at}. Só executando dá para saber.`,
+        true: `The failure is handled starting at ${at}.`,
+        false: `Nothing handles a failure of the call at ${at}.`,
+        null: `The code does not show what handles a failure of the call at ${at}. Only running it will tell.`,
       }[`${handled}`],
     };
     const unknown = (reason: string) => ({ survives: null, reason });
     add(contract.name, 'error', {
-      title: `${contract.name} responde erro 500`,
+      title: `${contract.name} returns a 500 error`,
       question:
         method === 'GET'
-          ? 'A tela explica a falha e permite tentar de novo?'
-          : 'A pessoa sabe se a ação foi concluída ou não?',
+          ? 'Does the screen explain the failure and let the user try again?'
+          : 'Can the user tell whether the action went through?',
       ...shared,
-      inject: inject({ status: 500, body: '{"error":"falha simulada"}' }),
+      inject: inject({ status: 500, body: '{"error":"simulated failure"}' }),
       steps: [open, paste, repeat],
       expected:
         method === 'GET'
           ? [
-              'Aparece uma mensagem que não culpa a pessoa.',
-              'Existe um jeito de tentar de novo.',
-              'O resto da tela continua utilizável.',
+              'A message appears that does not blame the user.',
+              'There is a way to try again.',
+              'The rest of the screen stays usable.',
             ]
           : [
-              'Fica claro que a ação não foi concluída.',
-              'O que a pessoa digitou ou escolheu não se perde.',
-              'O botão volta a funcionar.',
+              'It is clear that the action did not go through.',
+              'What the user typed or picked is not lost.',
+              'The button works again.',
             ],
       prediction: caught,
     });
@@ -220,60 +216,60 @@ export function writeRecipes(
     const foreign = !contract.to && /^https?:/.test(path);
     if (!foreign)
       add(contract.name, 'expired', {
-        title: `Sessão expira durante ${contract.name}`,
-        question: 'A pessoa é levada ao login sem perder o que estava fazendo?',
+        title: `Session expires during ${contract.name}`,
+        question: 'Is the user sent to sign in without losing their work?',
         ...shared,
-        inject: inject({ status: 401, body: '{"error":"sessão expirada"}' }),
+        inject: inject({ status: 401, body: '{"error":"session expired"}' }),
         steps: [open, paste, repeat],
         expected: [
-          'A tela pede para entrar de novo.',
-          'Depois do login, a pessoa volta ao mesmo ponto.',
-          'Não há repetição infinita de chamadas.',
+          'The screen asks the user to sign in again.',
+          'After signing in, the user is back at the same point.',
+          'Calls do not repeat forever.',
         ],
         prediction: caught,
       });
     add(contract.name, 'slow', {
-      title: `${contract.name} demora ${SLOW_MS / 1000} segundos`,
+      title: `${contract.name} takes ${SLOW_MS / 1000} seconds`,
       question:
         method === 'GET'
-          ? 'A espera é visível e não trava a tela?'
-          : 'Clicar de novo enquanto espera duplica a ação?',
+          ? 'Is the wait visible, without freezing the screen?'
+          : 'Does clicking again during the wait duplicate the action?',
       ...shared,
       inject: inject('delay'),
-      steps: [open, 'Na aba Rede (F12), escolha a velocidade "3G" no controle de limitação.', repeat],
+      steps: [open, 'On the Network tab (F12), choose "3G" in the throttling menu.', repeat],
       expected:
         method === 'GET'
-          ? ['Aparece um indicador de carregamento.', 'Trocar de tela durante a espera não mistura os dados.']
-          : ['O botão fica desabilitado enquanto envia.', 'Um segundo clique não cria outro registro.'],
-      prediction: unknown('Só executando dá para ver o que aparece durante a espera.'),
+          ? ['A loading indicator appears.', 'Switching screens during the wait does not mix up the data.']
+          : ['The button is disabled while it sends.', 'A second click does not create another record.'],
+      prediction: unknown('Only running it will show what appears during the wait.'),
     });
     add(contract.name, 'invalid', {
-      title: `${contract.name} responde num formato diferente`,
-      question: 'Se a API mudar sem aviso, a tela percebe?',
+      title: `${contract.name} responds in a different format`,
+      question: 'If the API changes without notice, does the screen notice?',
       ...shared,
       inject: inject({ status: 200, body: '{}' }),
       steps: [open, paste, repeat],
       expected: [
-        'A tela trata a resposta como falha.',
-        'Não aparece "undefined", "NaN" nem um valor vazio como se fosse real.',
+        'The screen treats the response as a failure.',
+        'No "undefined", "NaN" or empty value shows up as if it were real.',
       ],
       prediction: handled
-        ? unknown('A chamada trata falhas de rede. O formato só dá para confirmar executando.')
+        ? unknown('The call handles network failures. Only running it will confirm what a new format does.')
         : caught,
     });
     // shortcut: a plural last word is taken for a list, read the response type if this proves wrong often.
     if (method === 'GET' && /(s|list|all|search)$/i.test(path))
       add(contract.name, 'empty', {
-        title: `${contract.name} responde uma lista vazia`,
-        question: 'A tela diz que não há nada, em vez de parecer quebrada?',
+        title: `${contract.name} returns an empty list`,
+        question: 'Does the screen say there is nothing, instead of looking broken?',
         ...shared,
         inject: inject({ status: 200, body: '[]' }),
         steps: [open, paste, repeat],
         expected: [
-          'Aparece uma mensagem própria para "nada encontrado".',
-          'A mensagem é diferente da mensagem de erro.',
+          'A specific "nothing found" message appears.',
+          'The message is different from the error message.',
         ],
-        prediction: unknown('Depende do que a tela faz com uma lista sem itens.'),
+        prediction: unknown('It depends on what the screen does with a list that has no items.'),
       });
   }
 
@@ -284,33 +280,33 @@ export function writeRecipes(
       facts: contract.facts,
       ...where((j) => j.contracts.includes(contract.id)),
     };
-    const open = `Abra ${place(shared, contract.name)} e cole o trecho abaixo no console (F12).`;
-    const act = `Faça a ação que publica ${contract.name}.`;
+    const open = `Open ${place(shared, contract.name)} and paste the snippet below in the console (F12).`;
+    const act = `Do the action that publishes ${contract.name}.`;
     add(contract.name, 'missing', {
-      title: `${contract.to} não recebe ${contract.name}`,
-      question: 'Alguém percebe quando o aviso entre os dois módulos se perde?',
+      title: `${contract.to} does not receive ${contract.name}`,
+      question: 'Does anyone notice when the event between the two modules is lost?',
       ...shared,
       inject: { type: 'event', name: contract.name, how: 'drop' },
       steps: [open, act],
       expected: [
-        'A pessoa vê que a ação não teve efeito.',
-        'Os dois módulos não ficam mostrando informações diferentes.',
+        'The user can see that the action had no effect.',
+        'The two modules do not end up showing different information.',
       ],
       prediction: {
         survives: null,
-        reason: 'Um evento é um aviso sem resposta: quem publica não fica sabendo se alguém recebeu.',
+        reason: 'An event gets no reply: the publisher never learns whether anyone received it.',
       },
     });
     add(contract.name, 'duplicate', {
-      title: `${contract.name} chega duas vezes`,
-      question: 'O mesmo aviso repetido muda o resultado?',
+      title: `${contract.name} arrives twice`,
+      question: 'Does the same event, repeated, change the result?',
       ...shared,
       inject: { type: 'event', name: contract.name, how: 'repeat' },
       steps: [open, act],
-      expected: ['O resultado é o mesmo de um aviso só.'],
+      expected: ['The result is the same as with a single event.'],
       prediction: {
         survives: null,
-        reason: 'O código não mostra nenhum controle de repetição que dê para confirmar sem executar.',
+        reason: 'The code shows no duplicate check that can be confirmed without running it.',
       },
     });
   }
@@ -339,37 +335,43 @@ export function writeRecipes(
     const start = writers.some((j) => j.route === '*' || j.route === shared.route) ? undefined : writers[0];
     const write =
       written &&
-      `faça a ação que grava ${key} (${written.repo}/${written.evidence[0]!.file}:${written.evidence[0]!.line})`;
+      `do the action that saves ${key} (${written.repo}/${written.evidence[0]!.file}:${written.evidence[0]!.line})`;
     const prepare = start
-      ? `Abra ${start.route}, ${write} e vá para ${place(shared, key)}.`
-      : `Abra ${place(shared, key)}${write ? ` e ${write}` : ''}.`;
+      ? `Open ${start.route}, ${write} and go to ${place(shared, key)}.`
+      : `Open ${place(shared, key)}${write ? ` and ${write}` : ''}.`;
     add(key, 'invalid', {
-      title: `${key} guardado com conteúdo corrompido`,
-      question: 'Um dado ruim no navegador impede a pessoa de usar o produto?',
+      title: `${key} is stored with corrupted content`,
+      question: 'Does bad data in the browser stop the user from using the product?',
       ...shared,
-      inject: { type: 'storage', area, key, value: '{corrompido' },
+      inject: { type: 'storage', area, key, value: '{corrupted' },
       steps: [
         prepare,
-        'Cole o trecho abaixo no console (F12). Ele troca o valor por um inválido e recarrega a página.',
+        'Paste the snippet below in the console (F12). It replaces the value with an invalid one and reloads the page.',
       ],
-      expected: ['A página abre normalmente.', 'O valor ruim é descartado e substituído por um válido.'],
+      expected: ['The page opens normally.', 'The bad value is thrown away and replaced with a valid one.'],
       prediction: unsafe
         ? {
             survives: false,
-            reason: `O valor vai direto para JSON.parse em ${unsafe.evidence[0]!.file}:${unsafe.evidence[0]!.line}.`,
+            reason: `The value goes straight into JSON.parse at ${unsafe.evidence[0]!.file}:${unsafe.evidence[0]!.line}.`,
           }
         : reads.every((fact) => fact.data.parse === 'safe')
-          ? { survives: true, reason: 'A leitura está protegida por try/catch.' }
-          : { survives: null, reason: 'O valor é usado sem conversão. Só executando dá para ver o efeito.' },
+          ? { survives: true, reason: 'The read is protected by try/catch.' }
+          : {
+              survives: null,
+              reason: 'The value is used without parsing. Only running it will show the effect.',
+            },
     });
     add(key, 'missing', {
-      title: `${key} apagado do navegador`,
-      question: 'O produto se comporta como no primeiro acesso?',
+      title: `${key} is deleted from the browser`,
+      question: 'Does the product behave as it does on a first visit?',
       ...shared,
       inject: { type: 'storage', area, key, value: null },
-      steps: [prepare, 'Cole o trecho abaixo no console (F12). Ele apaga o valor e recarrega a página.'],
-      expected: ['A página abre como em um primeiro acesso.', 'Nada pede para a pessoa limpar o navegador.'],
-      prediction: { survives: null, reason: 'Só executando dá para ver o que aparece sem o valor.' },
+      steps: [
+        prepare,
+        'Paste the snippet below in the console (F12). It deletes the value and reloads the page.',
+      ],
+      expected: ['The page opens as on a first visit.', 'Nothing asks the user to clear the browser.'],
+      prediction: { survives: null, reason: 'Only running it will show what appears without the value.' },
     });
   }
 }

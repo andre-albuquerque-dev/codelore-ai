@@ -1,20 +1,20 @@
 # aurora-shell
 
-Aplicação hospedeira da Loja Aurora. Monta os microfrontends de catálogo, carrinho e conta com Module Federation.
+Shell application of Aurora Store. It puts together the catalog, cart, and account microfrontends with Module Federation.
 
-## Como rodar
+## Run it locally
 
 ```bash
 npm install
 npm run start:all
 ```
 
-O comando sobe o shell e todos os remotes. A loja abre em http://localhost:3000.
+The command starts the shell and every remote. The store opens at http://localhost:3000.
 
 ## Remotes
 
-Os remotes são registrados em `src/bootstrap/registerRemotes.ts`. Para incluir um novo, adicione o nome e a URL nesse arquivo.
+Remotes are registered in `src/bootstrap/registerRemotes.ts`. To add one, put its name and URL in that file.
 
-## Testes
+## Tests
 
-`npm test` roda os testes de unidade e `npm run e2e` roda o fluxo de compra no navegador.
+`npm test` runs the unit tests and `npm run e2e` runs the purchase flow in the browser.

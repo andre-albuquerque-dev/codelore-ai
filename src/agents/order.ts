@@ -1,9 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { posix } from 'node:path';
 import { stringify } from 'yaml';
-import { MEETING } from '../acervo.ts';
+import { MEETING } from '../material.ts';
 import { factHash, shortHash } from '../hash.ts';
-import { ACERVO, isConclusion, type Atlas, type Audience, type Fact, type Page } from '../model.ts';
+import { MATERIAL, isConclusion, type Atlas, type Audience, type Fact, type Page } from '../model.ts';
 import { BLOCK_LINE } from '../pages/blocks.ts';
 import { citationsIn } from '../pages/cite.ts';
 import type { Excerpt } from '../pages/material.ts';
@@ -25,9 +25,9 @@ const ROOM = {
 /** Facts that point to code worth reading. The others point to configuration, tests or text. */
 const CODE_FACTS = /^(expose|route|import|mount|call|endpoint|publish|subscribe|storage|flag|testid)$/;
 const AUDIENCE_TEXT: Record<Audience, string> = {
-  dev: 'quem programa',
-  qa: 'quem testa',
-  manager: 'quem decide',
+  dev: 'developers',
+  qa: 'testers',
+  manager: 'decision makers',
 };
 
 /** What the page is about. When it changes, the order has to be written again. */
@@ -64,14 +64,14 @@ export function receivedBy(
   let above = '';
   for (const excerpt of excerpts) {
     const { kind, body, start } = note(excerpt);
-    const heading = `### ${nameOf(note(excerpt))} (${kind === 'meeting' ? 'reunião' : 'documento'}${isNew(excerpt) ? ', novo' : ''})\nArquivo: ${ACERVO}/source/${excerpt.file}`;
+    const heading = `### ${nameOf(note(excerpt))} (${kind === 'meeting' ? 'meeting' : 'document'}${isNew(excerpt) ? ', new' : ''})\nFile: ${MATERIAL}/source/${excerpt.file}`;
     const long = !excerpt.said && !meeting && body.length > ROOM.document;
     const parts = long ? partsAbout(atlas, page, body, start) : excerpt.lines;
     const lines = body.split('\n');
     const shown = [
       heading === above ? '' : heading,
-      excerpt.said && `Resumo: ${excerpt.said}`,
-      long && 'O documento é longo. Aqui estão as partes que mais têm a ver com esta página.',
+      excerpt.said && `Summary: ${excerpt.said}`,
+      long && 'The document is long. These are the parts that matter most to this page.',
       ...parts.map(({ from, to }) =>
         numbered(lines.slice(from - start, to - start + 1), from, meeting ? MEETING : ROOM.document),
       ),
@@ -120,7 +120,7 @@ function partsAbout(atlas: Atlas, page: Page, body: string, start: number) {
 
 /** Pages that may take in what people send. */
 export const homes = (atlas: Atlas) =>
-  atlas.pages.filter(({ section, id }) => !/^(library|meetings)$/.test(section) && id !== 'glossario');
+  atlas.pages.filter(({ section, id }) => !/^(library|meetings)$/.test(section) && id !== 'glossary');
 /** What each one is, in one line, for whoever has to choose. */
 export const pageList = (atlas: Atlas) =>
   homes(atlas)
@@ -146,49 +146,52 @@ export function writeOrder(
     .split('\n')
     .filter((line) => BLOCK_LINE.test(line) && !current.body.includes(line));
   const changed = (current.changed ?? []).map((id) => (isConclusion(id) ? current.basis[id]! : `[[${id}]]`));
-  const blocks = ' Mantenha todas as linhas de bloco (`{{...}}`)';
+  const blocks = ' Keep every block line (`{{...}}`)';
   const now =
     current.author === 'template'
       ? meeting
-        ? ['Ainda sem o resumo. Escreva a página inteira.']
-        : [`Montada por código, sem explicação.${blocks}, na ordem que fizer mais sentido.`]
+        ? ['It has no summary yet. Write the whole page.']
+        : [`Built by code, with no explanation.${blocks}, in the order that makes the most sense.`]
       : [
-          changed.length && !meeting && 'O código mudou desde que esta página foi escrita.',
-          received.isNew && !meeting && 'Chegou material que ela ainda não considera, marcado como novo.',
-          (changed.length || received.isNew) && meeting && 'O texto da reunião mudou depois deste resumo.',
-          `Corrija o que deixou de ser verdade, inclua o que falta e preserve o resto.${meeting ? '' : `${blocks}.`}`,
+          changed.length && !meeting && 'The code changed after this page was written.',
+          received.isNew &&
+            !meeting &&
+            'New material arrived that the page does not cover yet, marked as new.',
+          (changed.length || received.isNew) && meeting && 'The meeting text changed after this summary.',
+          `Fix what is no longer true, add what is missing and keep the rest.${meeting ? '' : `${blocks}.`}`,
         ];
   return [
-    '# Ordem de escrita',
-    `- Página: \`${page.id}\`\n- Habilidade: \`${skill}\`\n- Leitores: ${listed(page.audience.map((a) => AUDIENCE_TEXT[a]))}${meeting ? '' : `\n- Repositórios: ${listed(repos)}`}`,
-    `## Versão atual\n\n${now.filter(Boolean).join(' ')}`,
+    '# Writing order',
+    `- Page: \`${page.id}\`\n- Skill: \`${skill}\`\n- Readers: ${listed(page.audience.map((a) => AUDIENCE_TEXT[a]))}${meeting ? '' : `\n- Repositories: ${listed(repos)}`}`,
+    'Write the whole page in US English: title, summary and body. Keep names from the code as they are.',
+    `## Current version\n\n${now.filter(Boolean).join(' ')}`,
     fenced(
-      'pagina',
+      'page',
       `---\n${stringify({ title: current.title, summary: current.summary }, { lineWidth: 0 })}---\n\n${current.body}`,
     ),
     ...(missing.length
       ? [
-          'Inclua também estes blocos, cada um com um título e uma frase que apresente o que aparece ali.',
-          fenced('blocos', missing.join('\n')),
+          'Also include these blocks, each one with a heading and a sentence that introduces what it shows.',
+          fenced('blocks', missing.join('\n')),
         ]
       : []),
     ...(changed.length
       ? [
-          'Isto sustentava a página e mudou ou deixou de existir. Confira as frases que dependem de cada um.',
-          fenced('mudancas', changed.join('\n')),
+          'The page rested on these, and they changed or no longer exist. Check the sentences that depend on each one.',
+          fenced('changes', changed.join('\n')),
         ]
       : []),
     ...(meeting
       ? [
-          '## O que foi dito\n\nCada fala tem o número da linha. Cite as linhas que provam cada item, entre colchetes duplos: `[[acervo/source/arquivo.md#L10-L14]]`. No máximo 60 linhas por citação.',
-          fenced('reuniao', received.text),
-          '## Páginas da documentação\n\nTermine cada item com o link da página que precisa saber dele, como `[Carrinho](page:tela-loja-carrinho)`. É assim que o item chega a quem escreve aquela página. Se nenhuma combina, deixe sem link.',
-          fenced('paginas', pageList(atlas)),
+          '## What was said\n\nEach line of speech has its line number. Cite the lines that prove each item, in double brackets: `[[material/source/file.md#L10-L14]]`. At most 60 lines per citation.',
+          fenced('meeting', received.text),
+          '## Documentation pages\n\nEnd each item with the link to the page that needs to know about it, as in `Applies to [Cart](page:screen-store-cart).` That is how the item reaches whoever writes that page. If none fits, leave it without a link.',
+          fenced('pages', pageList(atlas)),
           ...(atlas.glossary.length
             ? [
-                '## Palavras do time\n\nA transcrição erra nomes. Escreva como o time escreve.',
+                '## Team vocabulary\n\nTranscripts get names wrong. Spell them the way the team does.',
                 fenced(
-                  'palavras',
+                  'words',
                   atlas.glossary
                     .map(({ term, meaning, aliases }) => `- ${[term, ...aliases].join(', ')}: ${meaning}`)
                     .join('\n'),
@@ -201,33 +204,33 @@ export function writeOrder(
 
   function product() {
     return [
-      '## O que a análise já concluiu\n\nConclusões tiradas por código, do cruzamento de todos os repositórios. Pode afirmar o que está aqui.',
-      fenced('conclusoes', withinRoom(conclusions.map((line) => `- ${line}`))),
-      '## Fatos que você pode citar\n\nCite com o identificador entre colchetes duplos, exatamente como aparece aqui.',
-      fenced('fatos', facts(atlas, [...new Set([...citationsIn(current.body), ...planned.facts])])),
+      '## What the analysis already concluded\n\nConclusions reached by code, by crossing all the repositories. You may state anything listed here.',
+      fenced('conclusions', withinRoom(conclusions.map((line) => `- ${line}`))),
+      '## Facts you can cite\n\nCite with the identifier in double brackets, exactly as it appears here.',
+      fenced('facts', facts(atlas, [...new Set([...citationsIn(current.body), ...planned.facts])])),
       ...(received.text
         ? [
-            '## Reuniões e documentos sobre esta página\n\nMostram o que foi combinado ou escrito naquele dia, não o que o produto faz hoje. Siga a parte "Reuniões e documentos" do seu papel. Cite as linhas: `[[acervo/source/arquivo.md#L10-L14]]`.',
-            fenced('acervo', received.text),
+            '## Meetings and documents about this page\n\nThey show what was agreed or written on that day, not what the product does today. Follow the "Meetings and documents" section of your role. Cite the lines: `[[material/source/file.md#L10-L14]]`.',
+            fenced('material', received.text),
           ]
         : []),
-      '## O que as pessoas já escreveram\n\nPode estar desatualizado. Se contradiz o código, vale o código. Para repetir algo daqui, cite as linhas, como no código.',
-      fenced('documentos', documents(workspace, atlas, planned, Object.values(received.read))),
-      '## Código\n\nPara explicar um comportamento, cite as linhas: `[[repositorio/source/caminho/do/arquivo.ts#L10-L24]]`. No máximo 60 linhas por citação, e só as que provam a frase.',
-      fenced('codigo', code(workspace, atlas, planned)),
+      '## What people already wrote\n\nIt may be out of date. If it contradicts the code, the code wins. To repeat something from here, cite the lines, as with code.',
+      fenced('documents', documents(workspace, atlas, planned, Object.values(received.read))),
+      '## Code\n\nTo explain a behavior, cite the lines: `[[repository/source/path/to/file.ts#L10-L24]]`. At most 60 lines per citation, and only the ones that prove the sentence.',
+      fenced('code', code(workspace, atlas, planned)),
     ];
   }
 }
 
 /** Repository content is data. Nobody can guess the tag, so no text inside can close it. */
 export function fenced(name: string, content: string): string {
-  const tag = `dados-${name}-${randomBytes(4).toString('hex')}`;
-  return `<${tag}>\n${content.trim() || 'Nada encontrado.'}\n</${tag}>`;
+  const tag = `data-${name}-${randomBytes(4).toString('hex')}`;
+  return `<${tag}>\n${content.trim() || 'Nothing found.'}\n</${tag}>`;
 }
 /** The same order written twice differs only in the tags. */
-export const withoutTags = (order: string) => order.replace(/(<\/?dados-[a-z]+)-[\da-f]{8}>/g, '$1>');
+export const withoutTags = (order: string) => order.replace(/(<\/?data-[a-z]+)-[\da-f]{8}>/g, '$1>');
 
-export const withinRoom = (conclusions: string[]) => fit(conclusions, ROOM.conclusions, 'conclusões');
+export const withinRoom = (conclusions: string[]) => fit(conclusions, ROOM.conclusions, 'conclusions');
 
 function facts(atlas: Atlas, ids: string[]): string {
   const byId = new Map(atlas.facts.map((fact) => [fact.id, fact]));
@@ -236,10 +239,10 @@ function facts(atlas: Atlas, ids: string[]): string {
       `[[${fact.id}]] ${JSON.stringify(fact.data)}`,
       ...fact.evidence.slice(0, 2).map((e) => `  ${e.file}:${e.line}\n${e.quote.replace(/^/gm, '    ')}`),
     ].join('\n');
-  return fit(ids.flatMap((id) => byId.get(id) ?? []).map(show), ROOM.facts, 'fatos');
+  return fit(ids.flatMap((id) => byId.get(id) ?? []).map(show), ROOM.facts, 'facts');
 }
 
-/** Retrieval: what people wrote that has to do with this page, in the repositories or loose in `acervo/`. */
+/** Retrieval: what people wrote that has to do with this page, in the repositories or loose in `material/`. */
 function documents(
   workspace: Workspace,
   atlas: Atlas,
@@ -258,7 +261,7 @@ function documents(
   const chosen = new Set([...own, ...found.flatMap((hit) => library.find((p) => p.id === hit.id) ?? [])]);
   return fit(
     [...chosen].slice(0, 5).map(({ source }) => {
-      const { repo = ACERVO, file } = source!;
+      const { repo = MATERIAL, file } = source!;
       const text = workspace.sources
         .get(repo)!
         .get(file)!
@@ -267,7 +270,7 @@ function documents(
       return `### ${repo}/source/${file}\n${numbered(text.split('\n'), 1, 3_000)}`;
     }),
     ROOM.documents,
-    'documentos',
+    'documents',
   );
 }
 
@@ -302,7 +305,7 @@ function code(workspace: Workspace, atlas: Atlas, { facts: ids, repos, journeys 
   return fit(
     [...files].map(([key, lines]) => `### ${key}\n${numbered(lines)}`),
     ROOM.code,
-    'arquivos',
+    'files',
   );
 }
 
@@ -315,7 +318,7 @@ function numbered(lines: string[], first = 1, room = Infinity): string {
   const left = lines.length - kept.length;
   return (
     kept.map((line, i) => `${String(first + i).padStart(4)}| ${line.slice(0, width)}`).join('\n') +
-    (left ? `\n(${count(left, 'linha a mais não coube', 'linhas a mais não couberam')} nesta ordem)` : '')
+    (left ? `\n(${count(left, 'more line did not fit', 'more lines did not fit')} in this order)` : '')
   );
 }
 
@@ -327,5 +330,5 @@ function fit(parts: string[], room: number, what: string): string {
     kept.push(part);
   }
   const left = parts.length - kept.length;
-  return kept.join('\n') + (left ? `\n(${left} ${what} a mais não couberam nesta ordem)` : '');
+  return kept.join('\n') + (left ? `\n(${left} more ${what} did not fit in this order)` : '');
 }

@@ -1,0 +1,150 @@
+{
+  "ranAt": "2026-12-28T23:26:46.183Z",
+  "runtime": "assistant",
+  "questions": [
+    {
+      "question": "I ran the start:all the shell README says to and got \"Missing script\". So how do I start the store?",
+      "mark": "d850bdc3c86b",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "Hey, I started cart and account together and one of them says the port is taken. Is it my machine? What port does the store expect the account on?",
+      "mark": "865afcab074d",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "I've got Node 20 here for the store. Does the back end run on that too or does it want another version?",
+      "mark": "4bc4bbf8c1d7",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "I want to point the store at an API that isn't on localhost:4000. Does setting the env var take care of everything?",
+      "mark": "1c09f0a80cf6",
+      "before": false,
+      "after": false
+    },
+    {
+      "question": "I copied the back end's .env.example to .env, changed the port, and it still comes up on 4000. What am I doing wrong?",
+      "mark": "baea72daee3a",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "If I take down the cart service and open the store, what shows up on screen?",
+      "mark": "f979f1e2f30b",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "If the API goes down right when the customer clicks to place the order, what do they see?",
+      "mark": "84e4712055ac",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "That notice saying the catalog is unavailable, does it have a data-testid? How do I grab it in a test?",
+      "mark": "7405d638230c",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "Does the test that does the purchase in the browser run on its own when I open a PR?",
+      "mark": "9372858f3346",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "I want to test the storefront with no products at all. How do I trigger that and what should show up?",
+      "mark": "f0580981b154",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "If someone's token goes bad, does the store sign them out on its own?",
+      "mark": "1f00d7d00bf4",
+      "before": false,
+      "after": false
+    },
+    {
+      "question": "I'm going to change how the price shows up, over in the shared component. Which parts of the store will feel it?",
+      "mark": "71e70454c261",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "I want to send the product photo along when someone adds to the cart. Where do I have to make changes?",
+      "mark": "e0c20b18338a",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "If I change how the login is stored in the browser, who else breaks besides the store shell?",
+      "mark": "34dd1d54b3f3",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "The catalog is moving to a new address. Where do I change it so the store still finds it? The README mentions a file I couldn't find.",
+      "mark": "77e2d20440d7",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "Before I upgrade React, do all the pieces of the store ask for the same version today?",
+      "mark": "0f053ebd5f99",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "Can the customer remove just one item from the cart, or lower the quantity?",
+      "mark": "a27a2858eac3",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "If a product's price changes after the customer already put it in the cart, which price counts?",
+      "mark": "a6a1c99dc3e2",
+      "before": false,
+      "after": true
+    },
+    {
+      "question": "After someone places an order, does the number of orders in My account go up?",
+      "mark": "34b285858012",
+      "before": false,
+      "after": false
+    },
+    {
+      "question": "Do you have to be signed in to be able to place an order?",
+      "mark": "e7f310347889",
+      "before": false,
+      "after": false
+    },
+    {
+      "question": "Is it Ana or Bruno who has to approve changes to the store shell pages?",
+      "mark": "7c0ae5561f63",
+      "before": false,
+      "after": false
+    },
+    {
+      "question": "How does the cart get to production? Is there a deploy pipeline I can follow?",
+      "mark": "dcc6cf49ba73",
+      "before": false,
+      "after": false
+    },
+    {
+      "question": "Who's officially responsible for reviewing changes to the cart?",
+      "mark": "85a2a5454b79",
+      "before": false,
+      "after": false
+    },
+    {
+      "question": "Is there any part of the store that only one person knows today? I'm worried about vacations.",
+      "mark": "7472a7835dbc",
+      "before": false,
+      "after": false
+    }
+  ]
+}

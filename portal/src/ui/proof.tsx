@@ -5,37 +5,37 @@ import { sourceLink } from '../report.ts';
 import { pageLink, Scroll } from './parts.tsx';
 
 const FACT_TEXT: Record<FactKind, string> = {
-  command: 'Comando',
-  runtime: 'Versão exigida',
-  dependency: 'Dependência',
-  use: 'Parte compartilhada',
-  port: 'Porta',
-  container: 'Nome entre os repositórios',
-  expose: 'Módulo publicado',
-  remote: 'Módulo de que depende',
-  mount: 'Microfrontend montado',
-  import: 'Carregamento de módulo',
-  shared: 'Biblioteca compartilhada',
-  route: 'Endereço de tela',
-  call: 'Chamada de API',
-  endpoint: 'Endereço de API',
-  publish: 'Aviso publicado',
-  subscribe: 'Aviso escutado',
-  storage: 'Dado no navegador',
-  env: 'Variável de ambiente',
-  flag: 'Funcionalidade opcional',
-  test: 'Teste',
-  testid: 'Elemento de teste',
-  pipeline: 'Esteira de publicação',
-  owner: 'Responsáveis',
-  doc: 'Documento',
-  secret: 'Credencial exposta',
-  source: 'Trecho do código',
+  command: 'Command',
+  runtime: 'Required version',
+  dependency: 'Dependency',
+  use: 'Shared part',
+  port: 'Port',
+  container: 'Name across repositories',
+  expose: 'Published module',
+  remote: 'Module it depends on',
+  mount: 'Mounted microfrontend',
+  import: 'Module load',
+  shared: 'Shared library',
+  route: 'Screen address',
+  call: 'API call',
+  endpoint: 'API endpoint',
+  publish: 'Published event',
+  subscribe: 'Received event',
+  storage: 'Browser storage',
+  env: 'Environment variable',
+  flag: 'Optional feature',
+  test: 'Test',
+  testid: 'Test element',
+  pipeline: 'Release pipeline',
+  owner: 'Owners',
+  doc: 'Document',
+  secret: 'Exposed credential',
+  source: 'Code excerpt',
 };
 
 export function kindOf({ kind, evidence: [proof] }: Fact): string {
   if (!proof?.place) return FACT_TEXT[kind];
-  return materials.get(proof.file)?.kind === 'meeting' ? 'O que foi dito' : 'Trecho do documento';
+  return materials.get(proof.file)?.kind === 'meeting' ? 'What was said' : 'Document excerpt';
 }
 
 /** The literal lines behind a statement, and the way to them in the repository. */
@@ -62,7 +62,7 @@ function Quote({ repo, proof }: { repo: string; proof: Evidence }) {
             href={link}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Abrir ${whereIs(proof)} no repositório`}
+            aria-label={`Open ${whereIs(proof)} in the repository`}
           >
             {where}
           </a>
@@ -70,7 +70,7 @@ function Quote({ repo, proof }: { repo: string; proof: Evidence }) {
           where
         )}
       </figcaption>
-      <Scroll as="pre" label={`Linhas de ${whereIs(proof)}`}>
+      <Scroll as="pre" label={`Lines of ${whereIs(proof)}`}>
         <code>
           {proof.quote.split('\n').map((line, i) => (
             <span key={i} data-line={proof.line + i}>

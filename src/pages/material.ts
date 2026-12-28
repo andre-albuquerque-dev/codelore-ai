@@ -1,13 +1,13 @@
 /** What people sent that a page has to take into account: what a meeting agreed on, and documents on its subject. */
 import { shortHash } from '../hash.ts';
-import { ACERVO, type Atlas } from '../model.ts';
+import { MATERIAL, type Atlas } from '../model.ts';
 import { decoded } from '../text.ts';
 import type { Workspace } from '../workspace.ts';
 import { findSource } from './cite.ts';
 import { piecesOf } from './markdown.ts';
 
 export interface Excerpt {
-  /** In `acervo/`. */
+  /** In `material/`. */
   file: string;
   lines: { from: number; to: number }[];
   /** How the page of the meeting tells it. */
@@ -18,7 +18,7 @@ export interface Excerpt {
 
 /**
  * By page. The page of a meeting reads all of it and says, in its links, which page each item is for. A document
- * goes whole to the pages that `destinos.yml` names.
+ * goes whole to the pages that `destinations.yml` names.
  */
 export function findExcerpts(workspace: Workspace, atlas: Atlas): Map<string, Excerpt[]> {
   const found = new Map<string, Excerpt[]>();
@@ -36,7 +36,7 @@ export function findExcerpts(workspace: Workspace, atlas: Atlas): Map<string, Ex
     if (section !== 'meetings' || author === 'template') continue;
     for (const { text, proof, links } of piecesOf(body)) {
       const said = proof.flatMap((id) => {
-        const fact = id.startsWith(`${ACERVO}/`) ? findSource(workspace, id, basis[id])?.fact : undefined;
+        const fact = id.startsWith(`${MATERIAL}/`) ? findSource(workspace, id, basis[id])?.fact : undefined;
         return fact?.evidence ?? [];
       });
       if (!said.length) continue;

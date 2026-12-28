@@ -34,25 +34,29 @@ export const literal = (text: string) => text.replace(/[\\`*_[\]{}~!]/g, '\\$&')
 
 export const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** `a, b e c` */
+/** `a, b and c` */
 export const listed = (items: string[]) =>
-  items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} e ${items.at(-1)}`;
+  items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 
-/** `2026-12-31` becomes `31/12/2026`. */
-export const day = (date: string) => date.slice(0, 10).split('-').reverse().join('/');
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** `2026-12-31` becomes `Dec 31, 2026`: with the month in letters, no country reads it the other way round. */
+export const day = (date: string) => {
+  const [year, month, days] = date.slice(0, 10).split('-').map(Number);
+  return `${MONTHS[month! - 1]} ${days}, ${year}`;
+};
 
-/** `Planning da sprint 12, 12/12/2026` */
+/** `Sprint 12 planning, Dec 14, 2026` */
 export const nameOf = ({ title, date }: Pick<Material, 'title' | 'date'>) =>
   [title, date && day(date)].filter(Boolean).join(', ');
 
 /** Where a proof is, as people say it: the moment of a meeting, the page of a document, or the line of a file. */
 export const whereIs = ({ place, file, line }: Evidence) => place ?? `${file}:${line}`;
 
-/** `/produto/:id` becomes `produto-id`. */
+/** `/product/:id` becomes `product-id`. */
 export const slug = (text: string) =>
   text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'inicio';
+    .replace(/^-|-$/g, '') || 'home';

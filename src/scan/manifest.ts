@@ -169,7 +169,7 @@ function scanLockFile(root: string, facts: Collector) {
     } catch {
       continue;
     }
-    const fact = facts.add('runtime', manager, { version: `a do ${file}` }, file, 1);
+    const fact = facts.add('runtime', manager, { version: `the one in ${file}` }, file, 1);
     // `bun.lockb` is binary, so its name is the only safe quote.
     fact.evidence[0]!.quote = file.endsWith('b') ? file : start.toString().split(/[\r\n\0]/)[0]!;
     return;

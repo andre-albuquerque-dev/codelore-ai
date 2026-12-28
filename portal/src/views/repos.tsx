@@ -18,21 +18,21 @@ export function Repos() {
   return (
     <div className="column column-wide">
       <header>
-        <h1>Repositórios</h1>
+        <h1>Repositories</h1>
         <p className="lead">
-          Oito perguntas que qualquer pessoa faz ao chegar, e quem responde cada uma hoje. Abra um repositório
-          para ler as respostas.
+          Eight questions every newcomer asks, and who answers each one today. Open a repository to read the
+          answers.
         </p>
       </header>
       {atlas.repos.length > MANY && (
         <div className="filters">
           <label className="field">
-            Nome, time ou domínio
+            Name, team or domain
             <input type="search" value={typed} onChange={(event) => setTyped(event.target.value)} />
           </label>
         </div>
       )}
-      {list.length ? <CoverageMatrix repos={list} /> : <Empty>Nenhum repositório com esse nome.</Empty>}
+      {list.length ? <CoverageMatrix repos={list} /> : <Empty>No repository with that name.</Empty>}
     </div>
   );
 }
