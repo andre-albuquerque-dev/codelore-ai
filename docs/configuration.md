@@ -1,12 +1,13 @@
 # Configuration
 
-Everything lives in one folder, the documentation folder, created with `codelore init`. It can be a new repository or a folder inside an existing one. It just cannot be the root of a repository it describes, because the files of the two would mix.
+Everything lives in one folder, the documentation folder, created with `codelore start`, `codelore connect` or `codelore init`. `npm start` uses `workspace/`, inside CodeLore, which git ignores. It can be a new repository or a folder inside an existing one. It just cannot be the root of a repository it describes, because the files of the two would mix.
 
 CodeLore reads the last commit of the copy on your machine and never writes to the product repositories. Anything not committed yet is left out. A folder without git is read in full.
 
 | File               | Who writes it        | What it is for                                                                                     |
 | ------------------ | -------------------- | -------------------------------------------------------------------------------------------------- |
 | `codelore.yml`     | You                  | Which repositories are included and what the team calls each thing.                                |
+| `repos/`           | `codelore connect`   | The repositories downloaded by address. Stays out of git.                                          |
 | `docs/`            | Agents and people    | [Saved pages](#pages-in-docs). The others are assembled from the code on the fly.                  |
 | `material/`        | `codelore add`       | Meetings and loose documents, already as plain text. A `.md` or `.txt` added by hand works too.    |
 | `destinations.yml` | Agent and people     | Which pages each document in `material/` belongs to.                                               |
@@ -22,15 +23,16 @@ CodeLore reads the last commit of the copy on your machine and never writes to t
 Only `name` and `repos` are required.
 
 ```yaml
-name: Aurora Store
+name: My product
 summary: Online store split into microfrontends.
 
 repos:
-  - path: ../aurora-shell # folder already cloned, relative to this file
+  - path: repos/shell # folder, relative to this file
+    url: https://github.com/my-team/shell # where codelore connect downloads it from
     title: Store shell # what the team calls it
     domain: Navigation # product area. Groups the map and the dashboard
     team: Platform # who owns it
-  - path: ../aurora-cart
+  - path: ../cart
     title: Cart
     domain: Purchase
 ```
@@ -40,6 +42,7 @@ repos:
 | Field      | What it is                                                                                                                                                                                                                                            |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `path`     | Repository folder. In a monorepo, use one item per package.                                                                                                                                                                                           |
+| `url`      | Address to download it from. Filled in by `start` and `connect`. Without it, the folder is yours and CodeLore only reads it.                                                                                                                          |
 | `id`       | Name used in addresses and citations. Default: the folder name.                                                                                                                                                                                       |
 | `title`    | Name people use.                                                                                                                                                                                                                                      |
 | `summary`  | What it is for, in one sentence. Counts for more than what the tool infers.                                                                                                                                                                           |
@@ -73,7 +76,7 @@ lab:
   paths: # how to reach the point that fails, by contract name
     POST /api/orders: [open /product/p1, click add-p1, click nav-cart, click checkout]
     GET /api/account: [open /, type email test@example.com, click sign-in, open /account]
-    aurora.cart: [open /product/p1, click add-p1] # for browser storage, a path that writes it
+    store.cart: [open /product/p1, click add-p1] # for browser storage, a path that writes it
 ```
 
 The steps are `open <address>`, `click <target>` and `type <data-testid> <text>`. The `click` target is a `data-testid` or the text of a button or link. Do not put passwords here: the file goes into git.
@@ -124,7 +127,7 @@ summary: What was decided and why.
 section: architecture # or start, features, repos, tests, operation
 ---
 
-The cart is kept in the browser. [[aurora-cart/source/src/store/cartStore.ts#L5-L9]]
+The cart is kept in the browser. [[cart/source/src/store/cartStore.ts#L5-L9]]
 ```
 
 - **Whoever edits becomes the author.** After an edit, the AI no longer writes over the page. It only warns when the code changes.
@@ -146,7 +149,7 @@ Meetings do not go here. The meeting summary links each decision to its page.
 The portal lists what nobody answered and builds the snippet to copy.
 
 ```yaml
-aurora-cart:purpose:
+cart:purpose:
   answer: Keeps the selected items and sends the order.
   by: Ana Prado
   at: 2026-12-25

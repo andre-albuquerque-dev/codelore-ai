@@ -13,7 +13,7 @@
   },
   "scripts": {
     "codelore": "node src/cli.ts",
-    "demo": "node demo/materialize.mjs && node src/cli.ts build -C demo/docs",
+    "start": "node src/cli.ts start -C workspace",
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit && tsc --noEmit -p portal",
     "format": "prettier --write .",

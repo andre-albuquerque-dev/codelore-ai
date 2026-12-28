@@ -401,10 +401,10 @@ test('any program or compatible server can be the model', async () => {
 
 test('the exam accepts only complete answers', () => {
   assert.ok(
-    isRight('It listens on port **4000**, through the `aurora-api`.', ['4000', 'aurora-api|store API']),
+    isRight('It listens on port **4000**, through the `store-api`.', ['4000', 'store-api|store API']),
   );
   assert.ok(!isRight('It listens on port 14000.', ['4000']));
-  assert.ok(!isRight('On port 4000.', ['4000', 'aurora-api']));
+  assert.ok(!isRight('On port 4000.', ['4000', 'store-api']));
   assert.ok(isRight('The résumé expires.', ['resume']));
   assert.ok(isRight('The script was removed.', ['remov*']));
   assert.ok(!isRight('The script was removed.', ['remov']));

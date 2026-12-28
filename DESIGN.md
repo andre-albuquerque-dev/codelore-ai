@@ -51,7 +51,7 @@ US English, short sentences, sentence case, active voice. An empty list says wha
 
 ```bash
 npm run typecheck && npm test
-node src/cli.ts build -C demo/docs   # opens at demo/docs/portal/index.html
+npm start   # paste the address of a public product to see real data
 ```
 
 Look at widths of 375, 768 and 1440, in both themes.

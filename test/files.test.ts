@@ -66,12 +66,10 @@ test('listing skips what is never opened', async () => {
 
 test('redaction keeps line numbers and leaves names and addresses alone', () => {
   const key = `-----BEGIN PRIVATE KEY-----\nabc\ndef\n-----END PRIVATE KEY-----`;
-  const { text, secrets } = redact(
-    `${key}\nconst TOKEN_KEY = 'aurora.token';\nTOKEN_URL=https://x.com/token`,
-  );
+  const { text, secrets } = redact(`${key}\nconst TOKEN_KEY = 'store.token';\nTOKEN_URL=https://x.com/token`);
   assert.equal(text.split('\n').length, 6);
   assert.ok(!text.includes('abc'));
-  assert.ok(text.includes('aurora.token') && text.includes('https://x.com/token'));
+  assert.ok(text.includes('store.token') && text.includes('https://x.com/token'));
   assert.equal(secrets.length, 1);
 });
 
@@ -141,7 +139,7 @@ test('a credential inside a package.json script is hidden and the file is still 
 
 test('names, labels, placeholders and code are not credentials', () => {
   const lines: [string, string][] = [
-    ['a.ts', `const TOKEN_KEY = 'aurora.token.v2';`],
+    ['a.ts', `const TOKEN_KEY = 'store.token.v2';`],
     ['a.ts', `const { password } = form.values; login({ password: form.password });`],
     ['a.ts', `const token: string = await readTokenFromStorage2(session1);`],
     ['a.ts', `const labels = { password: 'Password', confirmPassword: 'confirmPassword' };`],

@@ -1,6 +1,0 @@
-# Which pages each document in the material matters to. The AI suggests. Correct it here if needed.
-
-2026-03-02-visual-identity.md: [repo-aurora-ui, overview]
-2026-05-04-access-guide-for-newcomers.md: [run-locally, how-it-ships]
-2026-08-17-cart-test-cases.md: [screen-aurora-shell-cart]
-2026-11-09-support-issues.md: [when-something-fails]

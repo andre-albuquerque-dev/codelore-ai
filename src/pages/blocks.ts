@@ -17,7 +17,7 @@ import {
 import { codeSpan as code, day, listed, literal } from '../text.ts';
 
 /**
- * A page is prose with blocks in the middle. A block is a line such as `{{commands aurora-cart}}`: it says what
+ * A page is prose with blocks in the middle. A block is a line such as `{{commands cart}}`: it says what
  * to show, and the data comes from the atlas at the moment of display. That keeps tables right without asking
  * any person or model to copy them. This file is safe to use in the browser.
  */

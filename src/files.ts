@@ -170,7 +170,7 @@ const PLACEHOLDER =
   /^([<%*{]|\$[A-Z_{(]|#\{|x{3}|\.{3}|(your|change|replace|insert|insira|coloque|example)\b)/i;
 /** An address, a file or a path of names, as in `form.password`. */
 const PLACE = /^(https?:|\.{0,2}\/|[a-z_$][\w$]*(\.[a-z_$][\w$]*)+$)/i;
-/** `aurora.token.v2`: words with separators name things. */
+/** `store.token.v2`: words with separators name things. */
 const WORDS = /^[a-z]*\d*([-_.:/@][a-z]*\d*)+$/i;
 
 /** `confirmPassword` as `_confirm_password_`. */

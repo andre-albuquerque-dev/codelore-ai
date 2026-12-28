@@ -9,15 +9,32 @@ const SOURCE = fileURLToPath(new URL('../portal/src/', import.meta.url));
 
 /** Writes the whole portal, with script, styles, fonts and data, in one HTML file that needs no server and no network. */
 export async function buildPortal(atlas: Atlas, outFile: string): Promise<void> {
-  const { js, css } = await bundle();
   const file = resolve(outFile);
+  const html = page(await bundle('main.tsx'), {
+    title: `${atlas.name}: product documentation`,
+    description: atlas.summary || `How the ${atlas.name} repositories work together.`,
+    data: `<script type="application/json" id="atlas">${json(atlas)}</script>\n`,
+  });
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, page(atlas, js, css));
+  await writeFile(file, html);
 }
 
-async function bundle(): Promise<{ js: string; css: string }> {
+/** The screen of `codelore start`, where a person says which repositories to read. */
+export const connectScreen = async () =>
+  page(await bundle('connect.tsx'), {
+    title: 'CodeLore: repositories',
+    description: 'Choose the repositories to document.',
+    policy: "connect-src 'self'",
+  });
+
+interface Bundle {
+  js: string;
+  css: string;
+}
+
+async function bundle(entry: string): Promise<Bundle> {
   const { outputFiles } = await build({
-    entryPoints: [`${SOURCE}main.tsx`],
+    entryPoints: [`${SOURCE}${entry}`],
     outdir: 'portal',
     bundle: true,
     write: false,
@@ -35,7 +52,10 @@ async function bundle(): Promise<{ js: string; css: string }> {
   return { js: text('.js'), css: text('.css') };
 }
 
-function page(atlas: Atlas, js: string, css: string): string {
+function page(
+  { js, css }: Bundle,
+  about: { title: string; description: string; data?: string; policy?: string },
+): string {
   // Nothing in the bundle may close its own tag. In both languages the escaped form means the same.
   const script = js.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '\\x3C!--');
   const style = css.replace(/<\/(style)/gi, '<\\/$1');
@@ -47,8 +67,8 @@ function page(atlas: Atlas, js: string, css: string): string {
     'font-src data:',
     "base-uri 'none'",
     "form-action 'none'",
+    ...(about.policy ? [about.policy] : []),
   ].join('; ');
-  const title = escape(`${atlas.name}: product documentation`);
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -56,16 +76,15 @@ function page(atlas: Atlas, js: string, css: string): string {
 <meta http-equiv="Content-Security-Policy" content="${policy}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="${escape(atlas.summary || `How the ${atlas.name} repositories work together.`)}">
+<meta name="description" content="${escape(about.description)}">
 <meta name="referrer" content="no-referrer">
-<title>${title}</title>
+<title>${escape(about.title)}</title>
 <style>${style}</style>
 </head>
 <body>
 <div id="root"></div>
-<noscript>This portal needs JavaScript to show the documentation.</noscript>
-<script type="application/json" id="atlas">${json(atlas)}</script>
-<script>${script}</script>
+<noscript>This page needs JavaScript.</noscript>
+${about.data ?? ''}<script>${script}</script>
 </body>
 </html>
 `;

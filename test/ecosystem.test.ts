@@ -1,108 +1,94 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { after, before, test } from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { buildAtlas } from '../src/atlas.ts';
+import { before, test } from 'node:test';
 import { impactOf, isAt, neededFor } from '../src/impact.ts';
-import type { Atlas, Contract, Finding, Observation } from '../src/model.ts';
+import type { Atlas, Observation } from '../src/model.ts';
 import { resolveBlock } from '../src/pages/blocks.ts';
 import { createSearch } from '../src/search.ts';
-import { Workspace } from '../src/workspace.ts';
+import { atlasOf, pkg, type Files } from './fixtures/repo.ts';
 
-const demo = fileURLToPath(new URL('../demo/', import.meta.url));
-const truth = JSON.parse(readFileSync(join(demo, 'truth.json'), 'utf8')) as {
-  contracts: Pick<Contract, 'kind' | 'name' | 'from' | 'to'>[];
-  findings: Pick<Finding, 'rule' | 'about' | 'repos'>[];
-  behaviour: { failure: string; target: string; url: string; verdict: string }[];
-};
-
-let folder: string;
 let atlas: Atlas;
 
+const remote = (name: string, port: number, component: string, body: string): Files => ({
+  'package.json': pkg(['react'], { name, scripts: { start: `webpack serve --port ${port}` } }),
+  'webpack.config.js': `module.exports = { devServer: { port: ${port} }, plugins: [new ModuleFederationPlugin({
+  name: '${name}', filename: 'remoteEntry.js', exposes: { './${component}': './src/${component}.jsx' } })] };`,
+  [`src/${component}.jsx`]: body,
+});
+
+/** A shell with a menu around every screen, which nothing protects, and a list that an error boundary protects. */
 before(async () => {
-  folder = mkdtempSync(join(tmpdir(), 'codelore-demo-'));
-  execFileSync(process.execPath, [join(demo, 'materialize.mjs'), join(folder, 'repos')]);
-  // The demo's own configuration, pointed at the repositories just created.
-  const config = readFileSync(join(demo, 'docs', 'codelore.yml'), 'utf8');
-  writeFileSync(join(folder, 'codelore.yml'), config.replaceAll('../../.codelore/demo/repos/', './repos/'));
-  atlas = await buildAtlas(new Workspace(folder));
-});
-
-after(() => rmSync(folder, { recursive: true, force: true, maxRetries: 3 }));
-
-test('contracts are exactly the ones in the answer key', () => {
-  const line = (c: (typeof truth.contracts)[number]) => `${c.kind} ${c.from} > ${c.to} ${c.name}`;
-  assert.deepEqual(atlas.contracts.map(line).sort(), truth.contracts.map(line).sort());
-});
-
-test('findings are exactly the ones in the answer key', () => {
-  const line = (f: (typeof truth.findings)[number]) => `${f.rule} ${f.about} [${[...f.repos].sort()}]`;
-  assert.deepEqual(atlas.findings.map(line).sort(), truth.findings.map(line).sort());
-});
-
-test('the lab saw what the answer key says each failure does', () => {
-  const lab = JSON.parse(readFileSync(join(demo, 'docs', 'lab.json'), 'utf8')) as Record<string, Observation>;
-  const compared = truth.behaviour.flatMap(({ failure, target, verdict }) => {
-    const seen = lab[`${failure}:${target}`];
-    return seen ? [[`${failure}:${target}`, seen.verdict, verdict]] : [];
+  atlas = await atlasOf({
+    shell: {
+      'package.json': pkg(['react', 'react-dom', 'react-router-dom'], {
+        scripts: { start: 'webpack serve --port 3000' },
+      }),
+      'webpack.config.js': `module.exports = { devServer: { port: 3000 }, plugins: [new ModuleFederationPlugin({
+  name: 'shell',
+  remotes: {
+    menu: 'menu@http://localhost:3001/remoteEntry.js',
+    list: 'list@http://localhost:3002/remoteEntry.js',
+  } })] };`,
+      'src/App.jsx': `import { ErrorBoundary } from './ErrorBoundary';
+const Menu = lazy(() => import('menu/Menu'));
+const List = lazy(() => import('list/List'));
+const Home = () => <main data-testid="home"><ErrorBoundary><Suspense><List /></Suspense></ErrorBoundary></main>;
+const Item = () => <main data-testid="item"><ErrorBoundary><Suspense><List /></Suspense></ErrorBoundary></main>;
+const Account = () => <main data-testid="account" />;
+export const App = () => <BrowserRouter><Suspense><Menu /></Suspense><Routes>
+  <Route path="/" element={<Home />} />
+  <Route path="/item/:id" element={<Item />} />
+  <Route path="/account" element={<Account />} />
+</Routes></BrowserRouter>;`,
+      'src/ErrorBoundary.jsx': `export class ErrorBoundary extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? <p role="alert">This part is not available.</p> : this.props.children; }
+}`,
+    },
+    menu: remote('menu', 3001, 'Menu', `export default () => <nav data-testid="menu" />;`),
+    list: remote(
+      'list',
+      3002,
+      'List',
+      `export default () => { useEffect(() => { fetch('/api/items'); }, []); return <ul data-testid="list" />; };`,
+    ),
   });
-  assert.ok(compared.length >= 15, `${compared.length} compared`);
-  for (const [id, seen, expected] of compared) assert.equal(seen, expected, id);
 });
+
+const observed = (id: string, screen: string, verdict: Observation['verdict'], detail: string): Atlas => {
+  assert.ok(
+    atlas.recipes.some((recipe) => recipe.id === id),
+    id,
+  );
+  const seen = { verdict, detail, errors: [], url: '/', screen, ranAt: '', mark: '', code: {} };
+  return {
+    ...atlas,
+    recipes: atlas.recipes.map((recipe) => (recipe.id === id ? { ...recipe, observed: seen } : recipe)),
+  };
+};
 
 test('what surrounds every screen counts for all of them', () => {
-  const profile = atlas.journeys.find((journey) => journey.route === '/account')!;
-  // The cart is there only because of the counter in the header.
-  assert.ok(!profile.contracts.some((id) => id.includes('aurora-cart')));
-  assert.ok(neededFor(atlas, profile).includes('aurora-cart'));
+  const account = atlas.journeys.find((journey) => journey.route === '/account')!;
+  assert.ok(!account.contracts.some((id) => id.includes('menu')));
+  assert.ok(neededFor(atlas, account).includes('menu'));
 
   const effects = (repo: string) =>
     Object.fromEntries(impactOf(atlas, repo).map(({ journey, effect }) => [journey.route, effect]));
-  assert.deepEqual(effects('aurora-cart'), {
-    '/': 'broke',
-    '/account': 'broke',
-    '/cart': 'broke',
-    '/product/:id': 'broke',
-  });
-  assert.equal(effects('aurora-catalog')['/'], 'degraded');
-  assert.equal(effects('aurora-catalog')['/account'], undefined);
-  // A library is copied when each project is built, so nothing stops when its repository does.
-  assert.deepEqual(effects('aurora-ui'), {});
+  assert.deepEqual(effects('menu'), { '/': 'broke', '/account': 'broke', '/item/:id': 'broke' });
+  assert.deepEqual(effects('list'), { '/': 'degraded', '/item/:id': 'degraded' });
 });
 
 test('a result of the lab counts only for the screen where it was seen', () => {
-  const [id, detail] = ['down:module:catalog', 'It loses a part and says so.'];
-  const seenAt = (screen: string) => {
-    const observed: Observation = {
-      verdict: 'degraded',
-      detail,
-      errors: [],
-      url: '/',
-      screen,
-      ranAt: '',
-      mark: '',
-      code: {},
-    };
-    const recipes = atlas.recipes.map((recipe) => (recipe.id === id ? { ...recipe, observed } : recipe));
-    const impact = impactOf({ ...atlas, recipes }, 'aurora-catalog');
-    return ['/', '/product/:id'].map((route) => {
-      const told = impact.find(({ journey }) => journey.route === route)!;
-      return told.observed ? told.because : /error boundary/.test(told.because) && 'code';
+  const detail = 'It loses a part and says so.';
+  const told = (screen: string) => {
+    const impact = impactOf(observed('down:module:list', screen, 'degraded', detail), 'list');
+    return ['/', '/item/:id'].map((route) => {
+      const one = impact.find(({ journey }) => journey.route === route)!;
+      return one.observed ? one.because : /error boundary/.test(one.because) && 'code';
     });
   };
-  assert.deepEqual(seenAt('/'), [detail, 'code']);
-  assert.deepEqual(seenAt('/product/:id'), ['code', detail]);
-});
-
-test('without a repository, every screen tells the worst that was seen', () => {
-  const lab = JSON.parse(readFileSync(join(demo, 'docs', 'lab.json'), 'utf8')) as Record<string, Observation>;
-  const recipes = atlas.recipes.map((recipe) => ({ ...recipe, observed: lab[recipe.id] }));
-  // The cart also changes a number, and its screen has a reading of the code. None matters more than an empty page.
-  for (const { because, observed } of impactOf({ ...atlas, recipes }, 'aurora-cart'))
-    assert.deepEqual([observed, /The whole page goes blank\.$/.test(because)], [true, true], because);
+  assert.deepEqual(told('/'), [detail, 'code']);
+  assert.deepEqual(told('/item/:id'), ['code', detail]);
 });
 
 test('an address is recognised as the screen that opens there', () => {
@@ -127,15 +113,13 @@ test('the steps to add a microfrontend point to where the current ones do it', (
   assert.ok(block?.type === 'table');
   const examples = block.rows.map(([, example]) => example);
   assert.match(examples[1]!, /3000.*3001.*3002/);
-  assert.match(examples[2]!, /aurora-shell.*rspack\.config\.mjs:\d+/);
-  assert.ok(!examples.includes('No example found'));
+  assert.match(examples[2]!, /shell.*webpack\.config\.js:\d+/);
 });
 
 test('everyday words and endings do not change what a search finds', () => {
   const search = createSearch(atlas);
   const found = (query: string) => search(query, { limit: 5 }).map((result) => result.id);
-  assert.ok(found('publish').length);
-  assert.deepEqual(found('how is it that we do the publish'), found('publish'));
-  assert.deepEqual(found('publishing'), found('publish'));
-  assert.ok(found('purchases').some((id) => id.includes('order')));
+  assert.ok(found('account').length);
+  assert.deepEqual(found('how is it that we do the account'), found('account'));
+  assert.deepEqual(found('accounts'), found('account'));
 });

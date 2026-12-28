@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { mkdir, rename, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import type { Knowledge } from './model.ts';
@@ -26,6 +27,62 @@ function start(root: string, args: string[], encoding: 'utf8' | 'buffer') {
       env: { ...env, GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0' },
     },
   );
+}
+
+/**
+ * The only commands that use the network, with the access the person already has: Git Credential Manager or an SSH key.
+ * CodeLore never sees a password. No file is unpacked, because only the commits are read, so nothing in the repository
+ * gets to run.
+ */
+function remote(args: string[]) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !HOOK.test(name)));
+  return run('git', ['-c', 'core.longpaths=true', ...args], {
+    maxBuffer: 1 << 26,
+    windowsHide: true,
+    timeout: 30 * 60_000,
+    env: { ...env, GIT_TERMINAL_PROMPT: '0', GIT_ALLOW_PROTOCOL: 'https:http:ssh' },
+  }).catch((error: { code?: unknown; killed?: boolean; stderr?: string; message: string }) => {
+    throw new UserError(whyRefused(error));
+  });
+}
+
+function whyRefused({
+  code,
+  killed,
+  stderr = '',
+  message,
+}: {
+  code?: unknown;
+  killed?: boolean;
+  stderr?: string;
+  message: string;
+}): string {
+  if (code === 'ENOENT') return 'The git program was not found. Install Git and try again.';
+  if (killed) return 'It took more than 30 minutes, so the download stopped.';
+  if (/could not resolve host|failed to connect|timed out|connection refused/i.test(stderr))
+    return 'Could not reach the server. Check the address, the network and the VPN.';
+  if (
+    /not found|authentication failed|could not read (username|password)|permission denied|access denied|returned error: 40[134]|SAML/i.test(
+      stderr,
+    )
+  )
+    return 'Not found, or your Git sign-in cannot read it. Check that "git clone" works with this address in your terminal.';
+  return (stderr || message).trim().split('\n').at(-1)!;
+}
+
+/** Downloads the history of the main branch. The folder only gets its name once it is complete. */
+export async function download(url: string, folder: string): Promise<void> {
+  const part = `${folder}.part`;
+  await rm(part, { recursive: true, force: true, maxRetries: 3 });
+  await mkdir(dirname(folder), { recursive: true });
+  await remote(['clone', '--no-checkout', '--single-branch', '--no-tags', '--quiet', '--', url, part]);
+  await rename(part, folder);
+}
+
+/** Moves a downloaded repository to the newest commit. */
+export async function refresh(folder: string): Promise<void> {
+  await remote(['-C', folder, 'fetch', '--no-tags', '--quiet', 'origin', 'HEAD']);
+  await remote(['-C', folder, 'update-ref', 'HEAD', 'FETCH_HEAD']);
 }
 
 /** Undefined when the folder is not a repository or the command fails. */

@@ -12,7 +12,7 @@ CodeLore reads the repositories, the loose documents and the meeting transcripts
 | Missed the meeting   | What was decided, by when, and what part of the product does it change?           | Meetings and documents |
 | Leads the team       | What is documented, what depends on one person and what is out of date?           | Dashboard              |
 
-## See it working
+## Start
 
 You need Git and Node 22.18 or newer.
 
@@ -20,24 +20,39 @@ You need Git and Node 22.18 or newer.
 git clone https://github.com/andre-albuquerque-dev/codelore-ai.git codelore
 cd codelore
 npm ci
-npm run demo
+npm start
 ```
 
-Open `demo/docs/portal/index.html`. It is Aurora Store, a made-up product with six repositories and [defects planted on purpose](demo/README.md#planted-defects), so you can check that the tool finds each one.
+CodeLore opens in the browser. Paste the addresses of the repositories, one per line, and click **Read the repositories**. It downloads them, finds how they connect and builds the documentation.
 
-## Use it on your product
+To try it with a real public product, use these six repositories of a microfrontend example:
 
-The repositories must be cloned on your machine. CodeLore reads the last commit of each one and never writes to them.
+```text
+https://github.com/react-microfrontends/root-config
+https://github.com/react-microfrontends/navbar
+https://github.com/react-microfrontends/people
+https://github.com/react-microfrontends/planets
+https://github.com/react-microfrontends/api
+https://github.com/react-microfrontends/styleguide
+```
+
+- **Any Git server.** GitHub, GitHub Enterprise, GitLab, Bitbucket and Azure DevOps, by `https://` or `git@`. A folder on your machine also works.
+- **Private repositories** use the Git sign-in your machine already has. If `git clone` works in your terminal, it works here. Never put a token in the address: CodeLore refuses it.
+- **Only your machine reaches the screen.** The downloaded code and the documentation stay in `workspace/`, which git ignores.
+- **Your repositories are never changed.** CodeLore reads the last commit of the main branch and runs nothing from it.
+
+## From the terminal
+
+For a documentation folder you will share with the team, or to run it in a pipeline:
 
 ```bash
-cd codelore && npm link            # once, to get the codelore command
+npm link                           # once, to get the codelore command
 mkdir ../documentation && cd ../documentation
-codelore init ../repositories-folder --name "Product name"
-codelore scan                      # what it found, with no AI and no network
+codelore connect https://github.com/my-team/shell https://github.com/my-team/cart --name "Product name"
 codelore build                     # portal/index.html
 ```
 
-If your machine does not allow `npm link`, replace `codelore` with `node ../codelore/src/cli.ts`.
+`codelore connect` with no address brings the new commits of them all. If you already have the repositories cloned, use `codelore init ../repositories-folder` in its place. If your machine does not allow `npm link`, replace `codelore` with `node ../codelore/src/cli.ts`.
 
 The portal already comes out with the map, the contracts, the machine setup and the defects to simulate. The text that explains each part comes later. The next steps fill in what the code does not say:
 
@@ -116,7 +131,7 @@ Search uses words and the contract graph, with no vector database: every answer 
 
 ## AI and data
 
-- `init`, `scan`, `add`, `build`, `check` and `export` use no AI and no network. The exception is sending to Confluence, when you ask for it.
+- Reading, building, checking and exporting use no AI and no network. The network is used only to download the repositories you list and to send to Confluence, when you ask for it.
 - With `write` and `exam`, excerpts of code, documents and meetings go to the model you chose. It can be the assistant your company already approved or a model on your machine. See [the options](docs/configuration.md#ai).
 - Passwords, tokens and keys found in the code are hidden before any use. The search goes by format and name, so a password with nothing to identify it can slip through, as in a text that only says `admin / abc123`. `.env` files are not read, only the example ones.
 - The clean transcript stays in `material/`, which goes into git, and the portal shows the quoted lines. A name that only comes up mid-conversation, without that person speaking, stays in the text. Tell the participants, follow your company's rule on recordings and read the file before pushing.

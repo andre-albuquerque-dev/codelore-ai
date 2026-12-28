@@ -403,3 +403,25 @@ export interface Atlas {
   pages: Page[];
   exam?: Exam;
 }
+
+/** A repository someone asked `connect` to read. */
+export interface Connected {
+  /** What the person typed, or the address already in codelore.yml. */
+  source: string;
+  /** Why it is not in. Without it, the repository is ready. */
+  problem?: string;
+}
+
+/** What the screen shows. It asks again every second while there is work. */
+export interface AppState {
+  name: string;
+  folder: string;
+  repos: { path: string; name: string; url?: string }[];
+  /** The step of each source that is being downloaded or read. */
+  steps: { source: string; step: string }[];
+  busy: string | null;
+  /** The sources of the last request that did not work. */
+  problems: Connected[];
+  error: string | null;
+  found: { at: string; repos: number; contracts: number; screens: number; defects: number } | null;
+}
