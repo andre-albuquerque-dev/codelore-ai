@@ -38,7 +38,7 @@ export const git = (root: string, ...args: string[]) =>
       '-c',
       'user.name=Ana',
       '-c',
-      'user.email=ana@loja.example',
+      'user.email=ana@store.example',
       '-c',
       'core.autocrlf=false',
       '-C',
@@ -49,7 +49,7 @@ export const git = (root: string, ...args: string[]) =>
   );
 
 /** Commits everything the folder has now, creating the repository when it is the first time. */
-export function commit(root: string, message = 'mudança') {
+export function commit(root: string, message = 'change') {
   git(root, 'init', '-q', '-b', 'main');
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '--allow-empty', '-m', message);
@@ -85,7 +85,7 @@ export function workspaceOf(repos: Record<string, Files>, docs: Files = {}): Wor
   for (const [id, files] of Object.entries(repos)) put(join(root, id), files);
   const listed = Object.keys(repos).map((id) => ({ path: `../${id}` }));
   // Every JSON file is also a YAML file.
-  put(join(root, 'docs'), { 'codelore.yml': { name: 'Loja', repos: listed }, ...docs });
+  put(join(root, 'docs'), { 'codelore.yml': { name: 'Store', repos: listed }, ...docs });
   return new Workspace(join(root, 'docs'));
 }
 

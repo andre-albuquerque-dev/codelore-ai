@@ -19,8 +19,8 @@ export async function readPdf(bytes: Buffer): Promise<Reading> {
   const pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 }).catch((error: Error) => {
     throw new UserError(
       error.name === 'PasswordException'
-        ? 'o PDF está protegido por senha. Salve uma cópia sem senha'
-        : 'o PDF está danificado. Baixe ou exporte de novo',
+        ? 'the PDF is password protected. Save a copy without a password'
+        : 'the PDF is damaged. Download or export it again',
     );
   });
   try {
@@ -35,12 +35,12 @@ export async function readPdf(bytes: Buffer): Promise<Reading> {
     const letters = pages.flat().reduce((sum, { text }) => sum + text.length, 0);
     if (letters < 25 * pages.length)
       throw new UserError(
-        'o PDF parece ser uma digitalização, com imagens no lugar do texto. Passe por um programa de OCR, ou procure o arquivo de origem',
+        'the PDF looks like a scan, with images instead of text. Run it through an OCR program, or find the source file',
       );
     return {
       date: year && `${year}-${month}-${day}`,
       blocks: blocksOf(withoutMargins(pages)),
-      left: ['imagens e o desenho das tabelas, se houver'],
+      left: ['images and table layout, if any'],
     };
   } finally {
     await pdf.loadingTask.destroy();
@@ -97,7 +97,7 @@ function blocksOf(pages: Line[][]): Block[] {
       if (size >= body * 1.15 && text.length < 120 && /\p{L}{3}/u.test(text)) return { heading: 2, text };
       return BULLET.test(text) ? { item: text.replace(BULLET, ''), level: 0 } : { text };
     });
-    return found.length ? [{ heading: 1, text: `Página ${i + 1}` }, ...found] : [];
+    return found.length ? [{ heading: 1, text: `Page ${i + 1}` }, ...found] : [];
   });
 }
 

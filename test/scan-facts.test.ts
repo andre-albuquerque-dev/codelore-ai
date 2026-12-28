@@ -55,7 +55,7 @@ export const g = map.get('g');`,
       'src/a.ts': `process.env.A; import.meta.env.B; const { C, D: renamed } = process.env; process.env['E'];
 process.env[name]; process.env.NODE_ENV; process.env.JEST_WORKER_ID;`,
       '.env.local.example': '# B=\nC=1\n',
-      'README.md': 'Defina `D` antes de rodar.',
+      'README.md': 'Set `D` before you run it.',
     });
     const documented = Object.fromEntries(facts(scanned, 'env').map((f) => [f.name, f.data.documented]));
     assert.deepEqual(documented, { A: false, B: true, C: true, D: true, E: false });
@@ -224,7 +224,7 @@ localStorage.setItem('k', '${aws}');`,
       'webpack.config.js': `module.exports = { name: 'a', shared: [], remotes: { c: 'c@https://u:${url}@host/e.js?token=${query}' } };`,
       '.env.example': `API_SECRET=${env}\nAWS=${aws}\nTOKEN_URL=https://login.example.com/oauth\n`,
       '.env': `REAL=${env}`,
-      'README.md': `Use \`${github}\` e ${apiKey}.`,
+      'README.md': `Use \`${github}\` and ${apiKey}.`,
       'package.json': pkg([], { scripts: { dev: `TOKEN=${github} node x` }, description: aws }),
       '.github/workflows/ci.yml': `name: CI\non: push\n# password: ${yaml}\n`,
       'docs/ci.md': `\`\`\`\nDB_PASSWORD: ${yaml}\n\`\`\``,
@@ -239,21 +239,32 @@ localStorage.setItem('k', '${aws}');`,
 describe('documents', () => {
   const answers = async (files: Record<string, string>) =>
     Object.fromEntries(facts(await scan(files), 'doc').map((f) => [f.name, f.data.sections]));
-  const body = '\n\nUm texto com o tamanho de uma resposta de verdade, e não só um título.\n\n';
+  const body = '\n\nText as long as a real answer, and not only a title.\n\n';
 
   test('a question is answered by a section whose title says so', async () => {
     const found = await answers({
-      'README.md': `# root-config${body}## Getting Started${body}## Latest news${body}\`\`\`sh\n# deploy${body}\`\`\`\n## Variáveis${body}`,
-      'docs/guia.md': `# Testes${body}## Nosso time${body}## Erros comuns\n\nVeja.\n`,
+      'README.md': `# root-config${body}## Getting Started${body}## Latest news${body}\`\`\`sh\n# deploy${body}\`\`\`\n## Variables${body}`,
+      'docs/guide.md': `# Tests${body}## Our team${body}## Common errors\n\nSee.\n`,
     });
     // `root-config` is a name, `Latest` is no test, and a comment of the shell is no title.
     assert.deepEqual(found, {
       'README.md': {
         purpose: { title: '', line: 1 },
         setup: { title: 'Getting Started', line: 5 },
-        config: { title: 'Variáveis', line: 19 },
+        config: { title: 'Variables', line: 19 },
       },
-      'docs/guia.md': { test: { title: 'Testes', line: 1 }, owner: { title: 'Nosso time', line: 5 } },
+      'docs/guide.md': { test: { title: 'Tests', line: 1 }, owner: { title: 'Our team', line: 5 } },
+    });
+  });
+
+  test('titles in Portuguese are still read', async () => {
+    const found = await answers({ 'docs/guia.md': `# Testes${body}## Nosso time${body}## Variáveis${body}` });
+    assert.deepEqual(found, {
+      'docs/guia.md': {
+        test: { title: 'Testes', line: 1 },
+        owner: { title: 'Nosso time', line: 5 },
+        config: { title: 'Variáveis', line: 9 },
+      },
     });
   });
 
@@ -274,7 +285,7 @@ test('the version of Node comes from the pipeline only when nothing else tells i
 
 test('a package.json that cannot be read is told, and an empty one is not', async () => {
   const noteOf = async (content: string) => (await scan({ 'package.json': content })).note ?? '';
-  assert.match(await noteOf('{ "name": "a" "version": 1 }'), /package\.json não abre como JSON/);
+  assert.match(await noteOf('{ "name": "a" "version": 1 }'), /package\.json is not valid JSON/);
   assert.doesNotMatch(await noteOf('{}'), /package\.json/);
 });
 
@@ -282,9 +293,9 @@ test('the lock file names the package manager when package.json does not', async
   const runtime = async (files: Record<string, string>) =>
     facts(await scan(files), 'runtime').map((f) => [f.name, f.data.version, f.evidence[0]!.quote]);
   assert.deepEqual(await runtime({ 'yarn.lock': '# yarn lockfile v1\n\nx:', 'package-lock.json': '{}' }), [
-    ['yarn', 'a do yarn.lock', '# yarn lockfile v1'],
+    ['yarn', 'the one in yarn.lock', '# yarn lockfile v1'],
   ]);
-  assert.deepEqual(await runtime({ 'bun.lockb': '\0\0' }), [['bun', 'a do bun.lockb', 'bun.lockb']]);
+  assert.deepEqual(await runtime({ 'bun.lockb': '\0\0' }), [['bun', 'the one in bun.lockb', 'bun.lockb']]);
   assert.deepEqual(await runtime({ 'package-lock.json': '{}' }), []);
   const declared = await runtime({ 'package.json': '{"packageManager":"pnpm@9.1.0"}', 'yarn.lock': '' });
   assert.deepEqual(

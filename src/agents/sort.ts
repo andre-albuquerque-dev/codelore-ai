@@ -16,16 +16,16 @@ const Answer = z.object({
 
 /**
  * Sends each document people brought to the pages it is about, so that who writes them reads it. An agent suggests,
- * code checks that the pages exist, and a person can correct `destinos.yml`.
+ * code checks that the pages exist, and a person can correct `destinations.yml`.
  */
 export function sortDocuments(workspace: Workspace, atlas: Atlas, sorted = 0): Step {
-  const step = { page: 'destinos.yml' };
+  const step = { page: 'destinations.yml' };
   const pending = atlas.material
     .filter(({ file, unsorted }) => unsorted && !(file in workspace.destinations))
     .slice(0, DOCUMENTS);
   if (!pending.length) return { ...step, do: 'sorted', documents: sorted };
-  const read = workspace.cache('work', 'destinos', 'ordem.md');
-  const answer = workspace.cache('work', 'destinos', 'destinos.json');
+  const read = workspace.cache('work', 'destinations', 'order.md');
+  const answer = workspace.cache('work', 'destinations', 'destinations.json');
   const order = sortOrder(workspace, atlas, pending);
   // An answer about other documents does not count.
   if (!existsSync(read) || withoutTags(readFileSync(read, 'utf8')) !== withoutTags(order)) {
@@ -35,7 +35,7 @@ export function sortDocuments(workspace: Workspace, atlas: Atlas, sorted = 0): S
   const ask = (problems: string[]): Step => ({
     ...step,
     do: 'sort',
-    agent: 'arquivista',
+    agent: 'archivist',
     read: [read],
     answer,
     problems,
@@ -54,19 +54,19 @@ function sortOrder(workspace: Workspace, atlas: Atlas, documents: Material[]): s
     const headings = body.match(/^##\s.+$/gm) ?? [];
     return [
       `### d${i + 1}: ${nameOf(material)}`,
-      headings.length > 1 && `Partes: ${headings.slice(0, 40).join(' ').replaceAll('## ', '| ')}`,
+      headings.length > 1 && `Sections: ${headings.slice(0, 40).join(' ').replaceAll('## ', '| ')}`,
       body.trim().slice(0, 1_500),
     ]
       .filter(Boolean)
       .join('\n');
   };
   return [
-    '# Ordem de triagem',
-    `${count(documents.length, 'documento', 'documentos')} para dar destino. De cada um, aqui está o começo.`,
-    '## Páginas da documentação',
-    fenced('paginas', pageList(atlas)),
-    '## Documentos',
-    fenced('documentos', documents.map(about).join('\n\n')),
+    '# Sorting order',
+    `${count(documents.length, 'document', 'documents')} to send to pages. Below is the start of each one.`,
+    '## Documentation pages',
+    fenced('pages', pageList(atlas)),
+    '## Documents',
+    fenced('documents', documents.map(about).join('\n\n')),
   ].join('\n\n');
 }
 
@@ -79,14 +79,12 @@ function readDestinations(
   if (typeof answer === 'string') return answer;
   const given = new Map(answer.documents.map(({ id, pages }) => [id, pages]));
   const missing = documents.map((_, i) => `d${i + 1}`).filter((id) => !given.has(id));
-  if (missing.length)
-    return `Faltou dar destino a: ${missing.join(', ')}. Se nenhuma página combina, responda [].`;
+  if (missing.length) return `No destination yet for: ${missing.join(', ')}. If no page fits, answer [].`;
   const pages = new Set(homes(atlas).map(({ id }) => id));
   const unknown = [...given.values()].flat().filter((id) => !pages.has(id));
   if (unknown.length)
-    return `Estas páginas não existem: ${unknown.join(', ')}. Use os nomes da lista, sem o "page:".`;
+    return `These pages do not exist: ${unknown.join(', ')}. Use the names in the list, without "page:".`;
   const many = [...given].filter(([, list]) => list.length > PAGES).map(([id]) => id);
-  if (many.length)
-    return `No máximo ${PAGES} páginas por documento. Escolha as principais de: ${many.join(', ')}.`;
+  if (many.length) return `At most ${PAGES} pages per document. Keep the main ones for: ${many.join(', ')}.`;
   return Object.fromEntries(documents.map(({ file }, i) => [file, given.get(`d${i + 1}`)!]));
 }

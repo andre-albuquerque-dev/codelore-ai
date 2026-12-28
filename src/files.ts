@@ -108,7 +108,7 @@ export interface Secret {
   level: 'certain' | 'possible';
 }
 
-export const REDACTED = 'SEGREDO_REMOVIDO';
+export const REDACTED = 'REMOVED_SECRET';
 
 // Every repetition below is bounded or starts at a fixed mark, so no file can make the search slow.
 const CERTAIN = [
@@ -152,10 +152,10 @@ const NAMED = {
   /** `key: x`, as in YAML and in what people write. In code, the value would be the name of something. */
   written: /(?<![\w$.-])(?<name>[\w$.-]{2,80})\s{0,10}[:=]\s{0,10}(?<value>[^\s"'`;,&|<>(){}[\]]{6,200})/g,
 };
-/** "usuário admin, senha x1y2z3", as people write in their notes. */
+/** "user admin, password x1y2z3" (or "senha"), as people write in their notes. */
 const TOLD =
   /\b(?:senha|password)\s{1,3}(?:(?:é|is)\s{1,3})?["'`]?(?<value>(?=[^\s"'`,;()<>]{0,60}\d)(?=[^\s"'`,;()<>]{0,60}[a-z])[^\s"'`,;()<>]{6,60})/gi;
-/** "**Senha do admin (homologação):** `x1y2z3`": emphasis and a few words between the name and the value. */
+/** "**Admin password (staging):** `x1y2z3`": emphasis and a few words between the name and the value. */
 const EXPLAINED =
   /(?<![\p{L}\d$.-])(?<name>senha|password|token|secret|segredo|credencial|(?:api|access)[ _-](?:key|token)|chave (?:d[ea] )?(?:api|acesso|privada|secreta))(?=[ \t*_`(:])[*_`]{0,3}(?:[ \t]{1,3}[^\s:=|]{1,30}){0,4}[*_`]{0,3}[ \t]{0,5}:[*_` \t]{0,8}(?<value>[^\s"'`;,|<>(){}[\]*]{6,200})/giu;
 const CODE = /\.([cm]?[jt]sx?|vue|svelte|java|kt|cs|py|go|rb|php|swift|dart|rs|scala)$/i;

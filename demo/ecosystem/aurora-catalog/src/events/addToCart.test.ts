@@ -6,9 +6,9 @@ describe('cart:add', () => {
     const listener = vi.fn();
     window.addEventListener('cart:add', listener);
 
-    addToCart({ id: 'p1', name: 'Luminária', price: 10, description: 'x' });
+    addToCart({ id: 'p1', name: 'Lamp', price: 10, description: 'x' });
 
-    expect(listener.mock.calls[0]?.[0].detail).toEqual({ id: 'p1', name: 'Luminária', price: 10 });
+    expect(listener.mock.calls[0]?.[0].detail).toEqual({ id: 'p1', name: 'Lamp', price: 10 });
     window.removeEventListener('cart:add', listener);
   });
 });

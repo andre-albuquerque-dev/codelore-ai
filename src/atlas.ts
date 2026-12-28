@@ -51,7 +51,7 @@ export async function buildAtlas(
   tellApart(journeys, first);
   tellApart(journeys, ({ route }) => route);
   const findings = findProblems(scans, contracts);
-  const observed = workspace.readJson<Record<string, LabResult>>(workspace.path('laboratorio.json')) ?? {};
+  const observed = workspace.readJson<Record<string, LabResult>>(workspace.path('lab.json')) ?? {};
   const recipes = writeRecipes(facts, contracts, journeys, config.lab.remotes).map((recipe) => {
     const seen = observed[recipe.id];
     if (seen?.mark !== recipe.mark) return { ...recipe, outdated: seen };
@@ -59,7 +59,7 @@ export async function buildAtlas(
     if (verdict === 'not-reached') return { ...recipe, missed: seen.detail };
     const since = repos.filter(({ id, code }) => recipe.repos.includes(id) && seen.code?.[id] !== code);
     if (since.length)
-      recipe.caution = `O código de ${listed(since.map(({ title }) => title))} mudou depois deste resultado. Rode o laboratório de novo para confirmar.`;
+      recipe.caution = `The code of ${listed(since.map(({ title }) => title))} changed after this result. Run the lab again to confirm.`;
     return { ...recipe, observed: { ...seen, verdict } };
   });
   tellApart(recipes, first);
@@ -70,7 +70,7 @@ export async function buildAtlas(
       ? { ...question, answer: given.answer, answeredBy: given.by, answeredAt: given.at }
       : question;
   });
-  const exam = workspace.readJson<Exam>(workspace.path('prova.json'));
+  const exam = workspace.readJson<Exam>(workspace.path('exam.json'));
   const asked = new Set(workspace.questions.map(({ mark }) => mark));
   const atlas: Atlas = {
     version: 1,
@@ -92,7 +92,7 @@ export async function buildAtlas(
     pages: [],
     exam: exam && { ...exam, questions: exam.questions.filter(({ mark }) => asked.has(mark)) },
   };
-  await workspace.readAcervo();
+  await workspace.readMaterial();
   const notes = [...workspace.notes.values()];
   const library = [
     ...scans.flatMap(({ repo, documents }) =>
@@ -112,7 +112,7 @@ export async function buildAtlas(
     kind,
     title,
     date,
-    page: read.get(file) ?? address(`reuniao-${slug(file.replace(/\.\w+$/, ''))}`, '-'),
+    page: read.get(file) ?? address(`meeting-${slug(file.replace(/\.\w+$/, ''))}`, '-'),
     ...(kind === 'document' && !(file in destinations) && { unsorted: true as const }),
   }));
   // The library comes in before the other pages, because their tables point to it.

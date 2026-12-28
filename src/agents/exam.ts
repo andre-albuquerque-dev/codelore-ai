@@ -23,14 +23,14 @@ export function advanceExam(workspace: Workspace, atlas: Atlas, runtime: string)
   const { questions } = workspace;
   if (!questions.length)
     throw new UserError(
-      'Crie perguntas.yml com dúvidas reais do time e o que a resposta certa precisa citar:\n\n- question: Em que porta a API responde?\n  must: ["4000"]',
+      'Create questions.yml with real questions from the team and what a right answer has to mention:\n\n- question: What port does the API listen on?\n  must: ["4000"]',
     );
 
-  const read = (side: 'antes' | 'depois', pages: Page[]) => {
+  const read = (side: 'before' | 'after', pages: Page[]) => {
     const order = examOrder(atlas, pages, questions);
     const paths = {
-      read: workspace.cache('work', 'prova', `${side}.md`),
-      answer: workspace.cache('work', 'prova', `${side}.json`),
+      read: workspace.cache('work', 'exam', `${side}.md`),
+      answer: workspace.cache('work', 'exam', `${side}.json`),
     };
     // Another set of documents or questions asks for other answers.
     if (!existsSync(paths.read) || withoutTags(readFileSync(paths.read, 'utf8')) !== withoutTags(order)) {
@@ -46,10 +46,10 @@ export function advanceExam(workspace: Workspace, atlas: Atlas, runtime: string)
     };
   };
   const before = read(
-    'antes',
+    'before',
     atlas.pages.filter((page) => page.section === 'library'),
   );
-  const after = read('depois', atlas.pages);
+  const after = read('after', atlas.pages);
   if (!before.right || !after.right)
     return {
       do: 'answer',
@@ -66,7 +66,7 @@ export function advanceExam(workspace: Workspace, atlas: Atlas, runtime: string)
       after: after.right!.has(id),
     })),
   };
-  workspace.write(workspace.path('prova.json'), `${JSON.stringify(exam, null, 2)}\n`);
+  workspace.write(workspace.path('exam.json'), `${JSON.stringify(exam, null, 2)}\n`);
   return { do: 'done', exam };
 }
 
@@ -79,7 +79,7 @@ function examOrder(atlas: Atlas, pages: Page[], questions: { id: string; questio
       .map((text, i): Page => ({
         ...page,
         id: `${page.id}~${i}`,
-        title: `${page.source ? `${page.source.repo ?? 'acervo'}/${page.source.file}` : page.title}`,
+        title: `${page.source ? `${page.source.repo ?? 'material'}/${page.source.file}` : page.title}`,
         body: text.slice(0, 4_000),
       })),
   );
@@ -99,12 +99,12 @@ function examOrder(atlas: Atlas, pages: Page[], questions: { id: string; questio
     .filter((part) => found.has(part.id))
     .map((part) => `### ${part.title} (${part.id.split('~')[0]})\n${part.body.trim()}`);
   return [
-    '# Ordem de leitura',
-    'Responda às perguntas usando só os trechos abaixo.',
-    `## Trechos da documentação`,
-    fenced('trechos', excerpts.join('\n\n')),
-    '## Perguntas',
-    fenced('perguntas', questions.map(({ id, question }) => `${id}: ${question}`).join('\n')),
+    '# Reading order',
+    'Answer the questions using only the excerpts below. Answer in US English.',
+    `## Documentation excerpts`,
+    fenced('excerpts', excerpts.join('\n\n')),
+    '## Questions',
+    fenced('questions', questions.map(({ id, question }) => `${id}: ${question}`).join('\n')),
   ].join('\n\n');
 }
 
@@ -121,7 +121,7 @@ const fold = (text: string) =>
     .replace(/\s+/g, ' ')
     .toLowerCase();
 
-/** `4000` must not be found inside `14000`, nor `cart` inside `cartão`. `remov*` accepts any ending. */
+/** `4000` must not be found inside `14000`, nor `cart` inside `cartography`. `remov*` accepts any ending. */
 export function isRight(answer: string | undefined, must: string[]): boolean {
   if (!answer) return false;
   const text = fold(answer);

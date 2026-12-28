@@ -36,7 +36,7 @@ interface Opened {
   shows: boolean;
 }
 
-/** `/pedidos/*` hands over every address that begins with `/pedidos`. */
+/** `/orders/*` hands over every address that begins with `/orders`. */
 const startOf = (address: string) => address.replace(/\/(\*|:\w+(\(\.\*\))?\*)?$/, '');
 /** single-spa keeps an application on while the address begins with the one it was given. */
 const isUnder = (address: string, start: string) =>
@@ -100,10 +100,10 @@ export function traceJourneys(scans: ScannedRepo[], contracts: Contract[]): Jour
   for (const scan of scans) {
     const { screens, frame, alone } = found.get(scan)!;
     const own = perAddress(screens.filter(({ root }) => !root || !continued.has(root)));
-    for (const { address, title, steps } of own) push(scan, address, title ?? `Tela ${address}`, steps);
+    for (const { address, title, steps } of own) push(scan, address, title ?? `Screen ${address}`, steps);
     if (!frame.some((step) => step.facts.length)) continue;
-    if (own.length) push(scan, '*', 'Em todas as telas', frame);
-    else if (alone) push(scan, '/', 'Tela /', frame);
+    if (own.length) push(scan, '*', 'On every screen', frame);
+    else if (alone) push(scan, '/', 'Screen /', frame);
   }
   return journeys;
 
@@ -154,10 +154,10 @@ export function traceJourneys(scans: ScannedRepo[], contracts: Contract[]): Jour
     for (const address of new Set(mounts.flatMap(({ data }) => data.activeWhen ?? [])))
       mountAt(
         address,
-        `Área ${address}`,
+        `Area ${address}`,
         mounts.filter(({ data }) => data.activeWhen?.some((when) => isUnder(address, when))),
       );
-    for (const mount of mounts) if (!mount.data.activeWhen) mountAt('/', `Área ${mount.name}`, [mount]);
+    for (const mount of mounts) if (!mount.data.activeWhen) mountAt('/', `Area ${mount.name}`, [mount]);
 
     // What surrounds the addresses: header, menu, listeners. If it breaks, every screen breaks.
     const always = mounts.filter(({ data }) => data.activeWhen?.length === 0);
@@ -242,10 +242,10 @@ export function traceJourneys(scans: ScannedRepo[], contracts: Contract[]): Jour
   function push(scan: ScannedRepo, route: string, title: string, first: JourneyStep[]) {
     const steps = follow(first);
     const id = screenId(`${scan.repo.id}:${route}`, ` ${title}`);
-    const name = slug(id.replace(/:\/$/, ' inicial').replace(/:\*$/, ' todas'));
+    const name = slug(id.replace(/:\/$/, ' home').replace(/:\*$/, ' all'));
     journeys.push({
       id,
-      page: pageId(`tela-${name}`, `-${shortHash(id).slice(0, 4)}`),
+      page: pageId(`screen-${name}`, `-${shortHash(id).slice(0, 4)}`),
       title,
       route,
       repos: unique(steps.map((step) => step.repo)),

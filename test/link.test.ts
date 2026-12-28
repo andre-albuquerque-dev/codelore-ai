@@ -6,19 +6,19 @@ import { ecosystem, facts, pkg, scan } from './fixtures/repo.ts';
 test('a person tells the beginning that a gateway puts in the addresses', async () => {
   const code = `const app = require('express')(); app.get('/orders/:id', f); app.get('/orders/open', f);`;
   const api = await scan({ 'api.js': code }, 'api');
-  const calls = `export const a = (id) => fetch('/loja/v1/orders/' + id); fetch('/loja/v1/orders/open');`;
+  const calls = `export const a = (id) => fetch('/shop/v1/orders/' + id); fetch('/shop/v1/orders/open');`;
   const site = await scan({ 'a.js': calls }, 'site');
   const found = () =>
     linkRepos([api, site]).map(({ name, to, certainty }) => `${name} > ${to}, ${certainty}`);
   // One word and a parameter are too little to join two addresses. Two words are enough to suggest it.
   assert.deepEqual(found(), [
-    'GET /loja/v1/orders/:id > null, exact',
-    'GET /loja/v1/orders/open > api, candidate',
+    'GET /shop/v1/orders/:id > null, exact',
+    'GET /shop/v1/orders/open > api, candidate',
   ]);
-  api.provides.push('/loja/v1');
+  api.provides.push('/shop/v1');
   assert.deepEqual(found(), [
-    'GET /loja/v1/orders/:id > api, exact',
-    'GET /loja/v1/orders/open > api, exact',
+    'GET /shop/v1/orders/:id > api, exact',
+    'GET /shop/v1/orders/open > api, exact',
   ]);
 });
 

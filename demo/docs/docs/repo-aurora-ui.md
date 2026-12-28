@@ -1,23 +1,23 @@
 ---
 id: repo-aurora-ui
 section: repos
-title: Componentes
-summary: As peças visuais que as telas da loja dividem, para botões, preços e avisos.
+title: Components
+summary: The visual pieces the store screens share, for buttons, prices and messages.
 audience:
   - dev
   - qa
 author: agent
-written: a5d6a9ef0908
+written: 4c55a14767b5
 review:
-  runtime: assistente
+  runtime: assistant
   rounds: 1
   claims:
     supported: 29
     partial: 0
 read:
-  09f35936b435: 2026-03-02-identidade-visual.md
+  42d980947423: 2026-03-02-visual-identity.md
 basis:
-  aurora-ui/source/README.md#L3: c3ca2d48dcdb
+  aurora-ui/source/README.md#L3: 23988aa6df8c
   aurora-shell/use/@aurora/ui/Button: 4c7ae1c0cc26
   aurora-cart/use/@aurora/ui/Price: 4d32ef8a14ef
   aurora-account/use/@aurora/ui/Notice: 00bf54f5c1fd
@@ -25,7 +25,7 @@ basis:
   aurora-catalog/dependency/@aurora/ui: ce40b1fb381b
   aurora-cart/dependency/@aurora/ui: ce40b1fb381b
   aurora-account/dependency/@aurora/ui: ce40b1fb381b
-  aurora-ui/test/src/Price.test.ts: eae669d2d8bb
+  aurora-ui/test/src/Price.test.ts: f4722f63ac59
   aurora-ui/dependency/react: cc74bfbff5a2
   aurora-ui/dependency/vitest: dc0fcd0e6662
   aurora-ui/owner/*: 78e03a57fa4c
@@ -37,84 +37,85 @@ basis:
   aurora-shell/use/@aurora/ui/Notice: aa2e71bf29fe
   aurora-catalog/use/@aurora/ui/Notice: e9819b2d602b
   aurora-cart/use/@aurora/ui/Notice: 197904a7b7ca
-  acervo/source/2026-03-02-identidade-visual.md#L13: 6763153c1be7
-  acervo/source/2026-03-02-identidade-visual.md#L27: cb7f79b85406
-  acervo/source/2026-03-02-identidade-visual.md#L36: 96c87227aa01
-  acervo/source/2026-03-02-identidade-visual.md#L17-L23: 66ece8093d6e
-  acervo/source/2026-03-02-identidade-visual.md#L31-L32: a939fadc9bba
+  material/source/2026-03-02-visual-identity.md#L13: bf7807dd4ed3
+  material/source/2026-03-02-visual-identity.md#L27: 7ec10df3099e
+  material/source/2026-03-02-visual-identity.md#L36: 6d928cfeb6eb
+  material/source/2026-03-02-visual-identity.md#L17-L23: 8125a660b196
+  material/source/2026-03-02-visual-identity.md#L31-L32: c4a459c4ad70
+  aurora-ui/source/README.md#L13-L16: e7002879e5a3
   aurora-ui/doc/README.md: 9b9cc83aabb4
-  analise/f4d1c657612f: "Quem depende dele: aurora-account, aurora-cart, aurora-catalog e aurora-shell. Ele não depende de nenhum outro."
-  analise/e405d49aa6f9: O código não lê nenhuma variável de ambiente.
-  analise/28710871001b: Nenhuma esteira foi encontrada no repositório, nem de teste nem de publicação.
+  analysis/2723654e159b: "Who depends on it: aurora-account, aurora-cart, aurora-catalog and aurora-shell. It does not depend on any other."
+  analysis/a7a5d49a94e0: The code reads no environment variables.
+  analysis/5a303ef54a9f: No pipeline was found in the repository, for tests or for releases.
 ---
 
-Este repositório entrega `Button`, `Price` e `Notice`, os componentes compartilhados da Loja Aurora. [[aurora-ui/source/README.md#L3]] Por exemplo: a casca importa o botão, o carrinho importa o preço e a conta importa o aviso. [[aurora-shell/use/@aurora/ui/Button]] [[aurora-cart/use/@aurora/ui/Price]] [[aurora-account/use/@aurora/ui/Notice]]
+This repository delivers `Button`, `Price` and `Notice`, the shared components of Aurora Store. [[aurora-ui/source/README.md#L3]] For example, the shell imports the button, the cart imports the price and the account imports the message. [[aurora-shell/use/@aurora/ui/Button]] [[aurora-cart/use/@aurora/ui/Price]] [[aurora-account/use/@aurora/ui/Notice]]
 
-Dependem dele, pelo pacote `@aurora/ui`, o `aurora-shell`, o `aurora-catalog`, o `aurora-cart` e o `aurora-account`. Ele não depende de nenhum outro repositório analisado. [[aurora-shell/dependency/@aurora/ui]] [[aurora-catalog/dependency/@aurora/ui]] [[aurora-cart/dependency/@aurora/ui]] [[aurora-account/dependency/@aurora/ui]]
+`aurora-shell`, `aurora-catalog`, `aurora-cart` and `aurora-account` depend on it through the `@aurora/ui` package. It depends on no other analyzed repository. [[aurora-shell/dependency/@aurora/ui]] [[aurora-catalog/dependency/@aurora/ui]] [[aurora-cart/dependency/@aurora/ui]] [[aurora-account/dependency/@aurora/ui]]
 
-## Quem usa cada componente
+## Who uses each part
 
-A lista abaixo mostra quais repositórios importam `Button`, `Price` e `Notice`; consulte antes de mudar um deles. [[aurora-shell/use/@aurora/ui/Button]] [[aurora-cart/use/@aurora/ui/Price]] [[aurora-account/use/@aurora/ui/Notice]]
+The list below shows which repositories import `Button`, `Price` and `Notice`. Check it before you change one of them. [[aurora-shell/use/@aurora/ui/Button]] [[aurora-cart/use/@aurora/ui/Price]] [[aurora-account/use/@aurora/ui/Notice]]
 
 {{uses aurora-ui}}
 
-## Onde fica cada coisa
+## Where things live
 
-- **Mudar a formatação de preço:** comece pelo teste em `src/Price.test.ts`, que descreve a função `formatPrice`. [[aurora-ui/test/src/Price.test.ts]]
-- **Mudar a versão do React ou das ferramentas de teste:** `package.json`. [[aurora-ui/dependency/react]] [[aurora-ui/dependency/vitest]]
-- **Saber a quem pedir revisão:** o arquivo `CODEOWNERS`. [[aurora-ui/owner/*]]
+- **Change the price formatting:** start with the test in `src/Price.test.ts`, which describes the `formatPrice` function. [[aurora-ui/test/src/Price.test.ts]]
+- **Change the version of React or of the test tools:** `package.json`. [[aurora-ui/dependency/react]] [[aurora-ui/dependency/vitest]]
+- **Find who to ask for a review:** the `CODEOWNERS` file. [[aurora-ui/owner/*]]
 
-## Comandos
+## Commands
 
 {{commands aurora-ui}}
 
-É preciso Node 20 ou mais novo. [[aurora-ui/runtime/node]]
+You need Node 20 or newer. [[aurora-ui/runtime/node]]
 
-Para ver um componente na tela, use um dos repositórios que o consomem. [[aurora-ui/command/test]] [[aurora-shell/dependency/@aurora/ui]]
+To see a component on screen, use one of the repositories that consume it. [[aurora-ui/command/test]] [[aurora-shell/dependency/@aurora/ui]]
 
-## O que configurar
+## What to configure
 
-O código não lê nenhuma variável de ambiente. [[aurora-ui/runtime/node]]
+The code reads no environment variables. [[aurora-ui/runtime/node]]
 
-## Contratos com outros repositórios
+## Contracts with other repositories
 
 {{contracts aurora-ui}}
 
-- **Nomes `Button`, `Price` e `Notice`:** são o que este pacote oferece. Remover ou renomear um deles pode quebrar os repositórios que o importam. [[aurora-ui/source/README.md#L3]] O `Price`, por exemplo, é importado pelo catálogo e pelo carrinho. [[aurora-catalog/use/@aurora/ui/Price]] [[aurora-cart/use/@aurora/ui/Price]]
-- **Versão do pacote:** os quatro pedem `^1.4.0`. Uma mudança incompatível publicada ainda na série 1 pode chegar a eles em uma próxima instalação, sem que ninguém edite o `package.json`. [[aurora-shell/dependency/@aurora/ui]] [[aurora-catalog/dependency/@aurora/ui]] [[aurora-cart/dependency/@aurora/ui]] [[aurora-account/dependency/@aurora/ui]]
+- **The names `Button`, `Price` and `Notice`:** they are what this package offers. Removing or renaming one of them can break the repositories that import it. [[aurora-ui/source/README.md#L3]] `Price`, for example, is imported by the catalog and the cart. [[aurora-catalog/use/@aurora/ui/Price]] [[aurora-cart/use/@aurora/ui/Price]]
+- **Package version:** the four consumers ask for `^1.4.0`. A breaking change published within series 1 can reach them on a later install, without anyone editing `package.json`. [[aurora-shell/dependency/@aurora/ui]] [[aurora-catalog/dependency/@aurora/ui]] [[aurora-cart/dependency/@aurora/ui]] [[aurora-account/dependency/@aurora/ui]]
 
-## Antes de mudar
+## Before you change it
 
-**Confira as telas de quem importa o que você mudou.** O `Button` é importado pela casca, pelo catálogo e pelo carrinho. [[aurora-shell/use/@aurora/ui/Button]] [[aurora-catalog/use/@aurora/ui/Button]] [[aurora-cart/use/@aurora/ui/Button]] O `Notice` é importado pela casca, pelo catálogo, pelo carrinho e pela conta. [[aurora-shell/use/@aurora/ui/Notice]] [[aurora-catalog/use/@aurora/ui/Notice]] [[aurora-cart/use/@aurora/ui/Notice]] [[aurora-account/use/@aurora/ui/Notice]]
+**Check the screens of whoever imports what you changed.** `Button` is imported by the shell, the catalog and the cart. [[aurora-shell/use/@aurora/ui/Button]] [[aurora-catalog/use/@aurora/ui/Button]] [[aurora-cart/use/@aurora/ui/Button]] `Notice` is imported by the shell, the catalog, the cart and the account. [[aurora-shell/use/@aurora/ui/Notice]] [[aurora-catalog/use/@aurora/ui/Notice]] [[aurora-cart/use/@aurora/ui/Notice]] [[aurora-account/use/@aurora/ui/Notice]]
 
-**Confira a identidade visual da loja.** Segundo o documento de identidade visual, de 02/03/2026, botão começa com verbo, como “Finalizar pedido” ou “Tentar de novo”. [[acervo/source/2026-03-02-identidade-visual.md#L13]] [[acervo/source/2026-03-02-identidade-visual.md#L27]] O documento manda mostrar o preço sempre em reais, com duas casas, como R$ 189,90, em negrito e nunca em vermelho. [[acervo/source/2026-03-02-identidade-visual.md#L36]]
+**Check the store's visual identity.** According to the visual identity document of March 2, 2026, buttons start with a verb, such as “Place order” or “Try again”. [[material/source/2026-03-02-visual-identity.md#L13]] [[material/source/2026-03-02-visual-identity.md#L27]] The document says prices are in US dollars with two decimal places, such as $189.90, in bold and never in red. [[material/source/2026-03-02-visual-identity.md#L36]]
 
-O mesmo documento reserva a cor #8a5a00 para aviso. [[acervo/source/2026-03-02-identidade-visual.md#L17-L23]] Ele pede que toda mensagem de erro diga, nesta ordem, o que aconteceu, o que continua salvo e o que a pessoa pode fazer agora. O documento também manda nunca culpar o cliente nem mostrar código técnico na mensagem de erro. [[acervo/source/2026-03-02-identidade-visual.md#L31-L32]]
+The same document lists #8a5a00 as the warning color. [[material/source/2026-03-02-visual-identity.md#L17-L23]] It asks that each error message say, in this order, what happened, what is still saved and what the person can do now. The document also says never to blame the customer or show technical codes in an error message. [[material/source/2026-03-02-visual-identity.md#L31-L32]]
 
-## Testes que já existem
+## Existing tests
 
 {{tests aurora-ui}}
 
-O caso listado protege a formatação do preço em reais. [[aurora-ui/test/src/Price.test.ts]]
+The listed case protects the price formatting in US dollars. [[aurora-ui/test/src/Price.test.ts]]
 
-## Como uma mudança é publicada
+## How a change ships
 
-Nenhuma esteira de publicação foi encontrada no repositório. Rode `npm test` antes de entregar. [[aurora-ui/command/test]]
+No pipeline was found in the repository, for tests or for releases. Run `npm test` before you deliver. [[aurora-ui/command/test]] [[aurora-ui/source/README.md#L13-L16]]
 
-## Quem responde por ele
+## Who owns it
 
-O `CODEOWNERS` indica duas pessoas por e-mail. Os endereços estão no arquivo do repositório. [[aurora-ui/owner/*]]
+`CODEOWNERS` names two people by email. The addresses are in the repository file. [[aurora-ui/owner/*]]
 
-## Documentos do próprio repositório
+## The repository's own documents
 
 {{documents aurora-ui}}
 
-O `README.md` diz para que o pacote serve. A análise não achou nele nenhuma referência quebrada. [[aurora-ui/doc/README.md]]
+The `README.md` says what the package is for. The analysis found no broken reference in it. [[aurora-ui/doc/README.md]]
 
-## Pontos de atenção
+## Things to watch
 
 {{findings aurora-ui}}
 
-## O que só uma pessoa pode responder
+## What only a person can answer
 
 {{questions aurora-ui}}

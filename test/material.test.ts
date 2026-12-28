@@ -13,26 +13,26 @@ import type { Workspace } from '../src/workspace.ts';
 import { workspaceOf } from './fixtures/repo.ts';
 
 const REPO = {
-  loja: {
-    'package.json': JSON.stringify({ name: 'loja', scripts: { start: 'vite --port 3100' } }),
-    'README.md': '# Loja\n\nVende luminárias.\n',
+  store: {
+    'package.json': JSON.stringify({ name: 'store', scripts: { start: 'vite --port 3100' } }),
+    'README.md': '# Store\n\nSells lamps.\n',
   },
 };
 const VTT = `WEBVTT
 
 00:00:01.000 --> 00:00:03.000
-<v Marina Souza>Vamos falar do frete. Rafael, dá para ser grátis acima de 200?</v>
+<v Marina Souza>Let's talk about shipping. Rafael, can it be free above 200?</v>
 
 00:00:04.000 --> 00:00:06.000
-<v Rafael Lima>Dá. Eu entrego na sexta.</v>
+<v Rafael Lima>It can. I will ship it on Friday.</v>
 
 00:00:07.000 --> 00:00:09.000
-<v Marina Souza>Fechado, frete grátis acima de 200.</v>
+<v Marina Souza>Agreed, free shipping above 200.</v>
 `;
 
 const run = async (own: Workspace, only: string[] = []) => {
   const atlas = await buildAtlas(own);
-  const work = workLeft(own, atlas, { only, runtime: 'teste' });
+  const work = workLeft(own, atlas, { only, runtime: 'test' });
   return { atlas, work, about: work.map(({ about }) => about) };
 };
 /** Plays every agent: the writer delivers `text`, and the reviewer agrees with everything. */
@@ -46,8 +46,8 @@ function finish(next: () => Step, text: string): Step {
       writeFileSync(
         step.answer,
         JSON.stringify({
-          draft: /Rascunho: `(\w+)`/.exec(order)![1],
-          claims: [...order.matchAll(/^(c\d+) \((sem prova)?/gm)].map(([, id, unproven]) => ({
+          draft: /Draft: `(\w+)`/.exec(order)![1],
+          claims: [...order.matchAll(/^(c\d+) \((no proof)?/gm)].map(([, id, unproven]) => ({
             id,
             verdict: unproven ? 'none' : 'supported',
           })),
@@ -60,88 +60,88 @@ function finish(next: () => Step, text: string): Step {
 
 test('a meeting becomes a page, and what it decided reaches the page it is about', async () => {
   const own = workspaceOf(REPO);
-  const file = own.path('..', 'Planning da sprint 3 - 2026-03-05.vtt');
+  const file = own.path('..', 'Sprint 3 planning - 2026-03-05.vtt');
   writeFileSync(file, VTT);
   const [added] = await addFiles(own, [file]);
-  assert.equal(added!.file, '2026-03-05-planning-da-sprint-3.md');
-  const saved = readFileSync(own.path('acervo', added!.file!), 'utf8');
+  assert.equal(added!.file, '2026-03-05-sprint-3-planning.md');
+  const saved = readFileSync(own.path('material', added!.file!), 'utf8');
   assert.doesNotMatch(saved, /Marina|Rafael/, 'who spoke is not saved');
   const [again] = await addFiles(own, [file]);
-  assert.match(again!.note, /Já estava aqui/);
+  assert.match(again!.note, /Already here/);
 
   const { atlas, work, about } = await run(own);
-  const id = 'reuniao-2026-03-05-planning-da-sprint-3';
+  const id = 'meeting-2026-03-05-sprint-3-planning';
   assert.deepEqual(about, [id], 'meetings go first, alone');
-  assert.match(checkHealth(atlas).report, /Reuniões ainda sem resumo[\s\S]*Planning da sprint 3/);
+  assert.match(checkHealth(atlas).report, /Meetings with no summary yet[\s\S]*Sprint 3 planning/);
   assert.doesNotMatch(
     JSON.stringify(atlas),
-    /Eu entrego na sexta/,
+    /I will ship it on Friday/,
     'the talk stays out of what is published',
   );
 
-  const line = saved.split('\n').findIndex((one) => one.includes('Fechado')) + 1;
-  const cited = `[[acervo/source/${added!.file}#L${line}]]`;
+  const line = saved.split('\n').findIndex((one) => one.includes('Agreed')) + 1;
+  const cited = `[[material/source/${added!.file}#L${line}]]`;
   const claims = claimsOf({
     title: 'Planning',
-    summary: 'O frete.',
-    body: 'Ficou grátis. Vale para o [Carrinho](page:a) e a [Loja](page:b).\n\nVale para o [Carrinho](page:a) de quem paga.',
+    summary: 'Shipping.',
+    body: 'It is free. Applies to [Cart](page:a) and the [Store](page:b).\n\nApplies to [Cart](page:a) for paying customers.',
   }).map(({ text }) => text);
-  assert.deepEqual(claims, ['Planning', 'O frete.', 'Ficou grátis.', 'Vale para o Carrinho de quem paga.']);
+  assert.deepEqual(claims, ['Planning', 'Shipping.', 'It is free.', 'Applies to Cart for paying customers.']);
   const page = finish(
     work[0]!.next,
-    `---\ntitle: "Planning da sprint 3"\nsummary: "O frete grátis."\n---\n\n## O que foi decidido\n\n- O time decidiu dar frete grátis acima de 200. ${cited} Vale para a [Loja](page:repo-loja).\n`,
+    `---\ntitle: "Sprint 3 planning"\nsummary: "Free shipping."\n---\n\n## What was decided\n\n- The team decided to offer free shipping above 200. ${cited} Applies to [Store](page:repo-store).\n`,
   );
   assert.equal(page.do, 'saved');
 
   const after = await run(own);
-  const target = after.atlas.pages.find((one) => one.id === 'repo-loja')!;
-  assert.ok(after.about.includes('repo-loja'));
+  const target = after.atlas.pages.find((one) => one.id === 'repo-store')!;
+  assert.ok(after.about.includes('repo-store'));
   assert.equal(target.waiting, undefined, 'a page nobody wrote waits for nothing in particular');
-  const planned = planPages(after.atlas).find((one) => one.page.id === 'repo-loja')!;
+  const planned = planPages(after.atlas).find((one) => one.page.id === 'repo-store')!;
   advance(own, after.atlas, planned, 'teste');
-  const order = readFileSync(own.cache('work', 'repo-loja', 'ordem.md'), 'utf8');
-  assert.match(order, /Resumo: O time decidiu dar frete grátis acima de 200/);
-  assert.match(order, /Fechado, frete grátis/);
-  assert.doesNotMatch(order, /Eu entrego na sexta/, 'only the lines the summary used');
+  const order = readFileSync(own.cache('work', 'repo-store', 'order.md'), 'utf8');
+  assert.match(order, /Summary: The team decided to offer free shipping above 200/);
+  assert.match(order, /Agreed, free shipping/);
+  assert.doesNotMatch(order, /I will ship it on Friday/, 'only the lines the summary used');
 
   const meeting = after.atlas.pages.find((one) => one.id === id)!;
-  assert.match(renderPage(after.atlas, meeting), /Planning da sprint 3, 05\/03\/2026, aos 0:07/);
+  assert.match(renderPage(after.atlas, meeting), /Sprint 3 planning, Mar 5, 2026, at 0:07/);
 });
 
 test('a document goes to the pages someone chose, and each written page tells what it has not read', async () => {
   const own = workspaceOf(REPO, {
-    'acervo/acesso.md': '# Guia de acesso\n\nPeça a VPN no canal #acessos.\n',
+    'material/access.md': '# Access guide\n\nAsk for the VPN in the #access channel.\n',
   });
   const first = await run(own);
-  assert.equal(first.about[0], 'destinos.yml');
-  assert.match(checkHealth(first.atlas).report, /sem destino[\s\S]*Guia de acesso/);
+  assert.equal(first.about[0], 'destinations.yml');
+  assert.match(checkHealth(first.atlas).report, /not assigned to a page yet[\s\S]*Access guide/);
   const answer = (pages: string[]) => {
     const step = first.work[0]!.next();
     assert.ok(isTask(step));
     writeFileSync(step.answer, JSON.stringify({ documents: [{ id: 'd1', pages }] }));
     return first.work[0]!.next();
   };
-  const refused = answer(['../../segredo']);
+  const refused = answer(['../../secret']);
   assert.ok(isTask(refused));
-  assert.match(refused.problems[0]!, /não existem/);
-  assert.equal(answer(['repo-loja']).do, 'sorted');
-  assert.match(readFileSync(own.path('destinos.yml'), 'utf8'), /acesso\.md: \[ ?repo-loja ?\]/);
+  assert.match(refused.problems[0]!, /do not exist/);
+  assert.equal(answer(['repo-store']).do, 'sorted');
+  assert.match(readFileSync(own.path('destinations.yml'), 'utf8'), /access\.md: \[ ?repo-store ?\]/);
 
   const write = async () => {
-    const { atlas, work } = await run(own, ['repo-loja']);
-    const planned = planPages(atlas).find((one) => one.page.id === 'repo-loja')!;
+    const { atlas, work } = await run(own, ['repo-store']);
+    const planned = planPages(atlas).find((one) => one.page.id === 'repo-store')!;
     const blocks = planned.page.body.split('\n').filter((line) => line.startsWith('{{'));
     return finish(
       work[0]!.next,
-      `---\ntitle: "Loja"\nsummary: "Vende luminárias."\n---\n\nPeça a VPN no canal \`#acessos\`. [[acervo/source/acesso.md#L3]]\n\n## Dados\n\n${blocks.join('\n\n')}\n`,
+      `---\ntitle: "Store"\nsummary: "Sells lamps."\n---\n\nAsk for the VPN in the \`#access\` channel. [[material/source/access.md#L3]]\n\n## Data\n\n${blocks.join('\n\n')}\n`,
     );
   };
   assert.equal((await write()).do, 'saved');
-  const pageNow = async () => (await run(own)).atlas.pages.find(({ id }) => id === 'repo-loja')!;
+  const pageNow = async () => (await run(own)).atlas.pages.find(({ id }) => id === 'repo-store')!;
   assert.equal((await pageNow()).waiting, undefined);
 
-  own.write(own.path('acervo', 'novo.md'), '# Horários\n\nA loja atualiza às 7h.\n');
-  own.addDestinations({ 'novo.md': ['repo-loja'] });
-  assert.deepEqual((await pageNow()).waiting, ['novo.md']);
-  assert.match(checkHealth((await run(own)).atlas).report, /ainda não considera[\s\S]*Horários/);
+  own.write(own.path('material', 'new.md'), '# Hours\n\nThe store updates at 7.\n');
+  own.addDestinations({ 'new.md': ['repo-store'] });
+  assert.deepEqual((await pageNow()).waiting, ['new.md']);
+  assert.match(checkHealth((await run(own)).atlas).report, /does not cover yet[\s\S]*Hours/);
 });

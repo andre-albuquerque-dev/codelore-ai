@@ -35,7 +35,7 @@ const NOTICE =
   /(started|stopped|iniciou|parou|interrompeu|encerrou|finalizou) (a |the )?(transcription|transcri[çc][ãa]o)/i;
 
 export const isMeeting = (title: string) =>
-  /(^|[^\p{L}])(ata|reuni[ãa]o|reuni[õo]es|meeting|planning|refinamento|refinement|grooming|retro|retrospectiva|daily|kick-?off|recap)(?!\p{L})/iu.test(
+  /(^|[^\p{L}])(ata|reuni[ãa]o|reuni[õo]es|meeting|planning|refinamento|refinement|sync|stand-?up|all-?hands|grooming|retro|retrospectiva|daily|kick-?off|recap)(?!\p{L})/iu.test(
     title,
   );
 
@@ -171,9 +171,9 @@ export function dateIn(text: string): string | undefined {
   const [, y, , m, d] =
     /(?<!\d)(20\d\d)([-_.]?)(0[1-9]|1[0-2])\2(0[1-9]|[12]\d|3[01])(?!\d)/.exec(text) ?? [];
   if (y) return dateOf(+y, +m!, +d!);
-  const [, a, b, year] = /(?<!\d)(\d{1,2})[/.-](\d{1,2})[/.-](20\d\d)(?!\d)/.exec(text) ?? [];
-  // Where the month comes first, only a day after the 12th tells.
-  if (a) return +b! > 12 ? dateOf(+year!, +a, +b!) : dateOf(+year!, +b!, +a);
+  const [, a, first, b, year] = /(?<!\d)(\d{1,2})([/.-])(\d{1,2})[/.-](20\d\d)(?!\d)/.exec(text) ?? [];
+  // The month comes first, as in the United States, unless that is impossible or the date has points.
+  if (a) return +a > 12 || (first === '.' && +b! <= 12) ? dateOf(+year!, +b!, +a) : dateOf(+year!, +a, +b!);
   const [, day, month, of] =
     new RegExp(
       `(?<!\\d)(\\d{1,2})º?\\s+(?:de\\s+)?((?:${MONTHS})\\p{L}*)\\.?,?\\s+(?:de\\s+)?(20\\d\\d)`,

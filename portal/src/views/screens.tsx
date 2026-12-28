@@ -13,10 +13,9 @@ export function Screens() {
   return (
     <div className="column column-wide">
       <header>
-        <h1>Telas</h1>
+        <h1>Screens</h1>
         <p className="lead">
-          Cada tela atravessa vários repositórios. Aqui está o caminho de cada uma, da esquerda para a
-          direita.
+          Each screen crosses several repositories. Here is the path of each one, from left to right.
         </p>
       </header>
       {atlas.journeys.length ? (
@@ -28,18 +27,16 @@ export function Screens() {
           ))}
         </ul>
       ) : (
-        <Empty>
-          Nenhuma tela foi encontrada no código. O CodeLore procura as rotas do React Router e do Next.js.
-        </Empty>
+        <Empty>No screens were found in the code. CodeLore looks for React Router and Next.js routes.</Empty>
       )}
     </div>
   );
 }
 
 const RESULTS: [Effect, string, string][] = [
-  ['broke', 'quebrou', 'quebraram'],
-  ['degraded', 'avisou', 'avisaram'],
-  ['survived', 'resistiu', 'resistiram'],
+  ['broke', 'broke', 'broke'],
+  ['degraded', 'warned', 'warned'],
+  ['survived', 'survived', 'survived'],
 ];
 
 function Screen({ journey }: { journey: Journey }) {
@@ -54,8 +51,8 @@ function Screen({ journey }: { journey: Journey }) {
         {!isAddress(journey.title, journey.route) && journey.route !== '*' && <code>{journey.route}</code>}
         {recipes.length > 0 && (
           <p className="screen-results">
-            <a href={formatRoute('laboratorio', '', { tela: journey.id })}>
-              {count(recipes.length, 'defeito para simular', 'defeitos para simular')}
+            <a href={formatRoute('lab', '', { screen: journey.id })}>
+              {count(recipes.length, 'defect to simulate', 'defects to simulate')}
             </a>
             {RESULTS.map(([effect, one, many]) => {
               const total = seen.filter((result) => result.effect === effect).length;

@@ -16,8 +16,8 @@ import { whereIs } from '../../../src/text.ts';
 import { LineMark } from './marks.tsx';
 
 /** What the drawer can show. Only one at a time, so opening one closes the other. */
-export type Detail = 'fato' | 'problema' | 'repo' | 'contrato';
-const CLOSED: Query = { fato: undefined, problema: undefined, repo: undefined, contrato: undefined };
+export type Detail = 'fact' | 'finding' | 'repo' | 'contract';
+const CLOSED: Query = { fact: undefined, finding: undefined, repo: undefined, contract: undefined };
 export const closeDetail = () => withQuery(CLOSED);
 
 export function DetailLink({
@@ -54,10 +54,10 @@ export function Cite({ id, number }: { id: string; number?: number }) {
   const [proof] = fact.evidence;
   return (
     <DetailLink
-      open="fato"
+      open="fact"
       id={id}
       className={number ? 'cite cite-number' : 'cite'}
-      label={`Ver a prova${number ? ` ${number}` : ''} em ${proof ? whereIs(proof) : fact.repo}`}
+      label={`See proof${number ? ` ${number}` : ''} in ${proof ? whereIs(proof) : fact.repo}`}
     >
       {number ?? (
         <svg viewBox="0 0 12 12" aria-hidden="true">
@@ -91,7 +91,7 @@ export function ContractLink({ id }: { id: string }) {
   const contract = contracts.get(id);
   if (!contract) return null;
   return (
-    <a className="contract-link" href={formatRoute('contratos', id)}>
+    <a className="contract-link" href={formatRoute('contracts', id)}>
       <LineMark kind={contract.kind} />
       <span>
         {CONTRACT_TEXT[contract.kind]} <code>{contract.name}</code>
@@ -100,7 +100,7 @@ export function ContractLink({ id }: { id: string }) {
   );
 }
 
-export function CopyButton({ text, label = 'Copiar' }: { text: string; label?: string }) {
+export function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
   useEffect(() => {
     if (state === 'idle') return;
@@ -113,7 +113,7 @@ export function CopyButton({ text, label = 'Copiar' }: { text: string; label?: s
       className="button button-small"
       onClick={async () => setState((await copy(text)) ? 'done' : 'failed')}
     >
-      <span aria-live="polite">{{ idle: label, done: 'Copiado', failed: 'Copie com Ctrl+C' }[state]}</span>
+      <span aria-live="polite">{{ idle: label, done: 'Copied', failed: 'Press Ctrl+C to copy' }[state]}</span>
     </button>
   );
 }
@@ -206,9 +206,9 @@ export function useChunks<T>(items: T[], size: number, step = size): [T[], React
     items.slice(0, shown),
     rest > 0 && (
       <p className="more">
-        Mostrando {shown} de {items.length}.{' '}
+        Showing {shown} of {items.length}.{' '}
         <button type="button" className="button" onClick={() => setShown(shown + step)}>
-          Mostrar mais {Math.min(step, rest)}
+          Show {Math.min(step, rest)} more{' '}
         </button>
       </p>
     ),

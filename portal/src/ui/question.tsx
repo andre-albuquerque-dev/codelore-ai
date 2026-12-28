@@ -15,7 +15,7 @@ export function QuestionList({ questions }: { questions: OpenQuestion[] }) {
   return (
     <ul className="question-list">
       {questions.map((question) => (
-        <li key={question.id} id={`pergunta-${question.id}`}>
+        <li key={question.id} id={`question-${question.id}`}>
           <Question question={question} />
         </li>
       ))}
@@ -37,8 +37,8 @@ function Question({ question }: { question: OpenQuestion }) {
         <p>
           {question.answer}{' '}
           <span className="quiet">
-            Resposta de {question.answeredBy ?? 'uma pessoa do time'}
-            {question.answeredAt && `, em ${day(question.answeredAt)}`}.
+            Answered by {question.answeredBy ?? 'someone on the team'}
+            {question.answeredAt && `, ${day(question.answeredAt)}`}.
           </span>
         </p>
       ) : (
@@ -50,7 +50,7 @@ function Question({ question }: { question: OpenQuestion }) {
             <AnswerForm question={question} />
           ) : (
             <button type="button" className="button button-small" onClick={() => setOpen(true)}>
-              Responder
+              Answer
               <span className="visually-hidden">: {question.question}</span>
             </button>
           )}
@@ -63,11 +63,11 @@ function Question({ question }: { question: OpenQuestion }) {
 function AnswerForm({ question }: { question: OpenQuestion }) {
   const id = useId();
   const [answer, setAnswer] = useState('');
-  const [by, setBy] = useState(() => load('quem') ?? '');
+  const [by, setBy] = useState(() => load('who') ?? '');
   const ready = answer.trim() && by.trim();
   return (
     <div className="answer-form">
-      <label htmlFor={`${id}-answer`}>Resposta</label>
+      <label htmlFor={`${id}-answer`}>Answer</label>
       <textarea
         id={`${id}-answer`}
         rows={3}
@@ -75,7 +75,7 @@ function AnswerForm({ question }: { question: OpenQuestion }) {
         value={answer}
         onChange={(e) => setAnswer(e.target.value)}
       />
-      <label htmlFor={`${id}-by`}>Quem responde</label>
+      <label htmlFor={`${id}-by`}>Your name</label>
       <input
         id={`${id}-by`}
         type="text"
@@ -83,19 +83,19 @@ function AnswerForm({ question }: { question: OpenQuestion }) {
         value={by}
         onChange={(event) => {
           setBy(event.target.value);
-          save('quem', event.target.value || undefined);
+          save('who', event.target.value || undefined);
         }}
       />
       {ready ? (
         <>
           <p>
-            Cole esta linha no arquivo <code>respostas.yml</code> da pasta da documentação. Na próxima
-            leitura, ela aparece aqui.
+            Paste this line into <code>answers.yml</code> in the documentation folder. It shows up here after
+            the next read.
           </p>
-          <Snippet title="respostas.yml" code={answerLine(question.id, answer, by, today())} wrap />
+          <Snippet title="answers.yml" code={answerLine(question.id, answer, by, today())} wrap />
         </>
       ) : (
-        <p className="quiet">Preencha os dois campos para gerar a linha que vai no arquivo de respostas.</p>
+        <p className="quiet">Fill in both fields to get the line for the answers file.</p>
       )}
     </div>
   );

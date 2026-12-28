@@ -1,6 +1,6 @@
 /** Word, PowerPoint and Excel files, read as text. */
 import { posix } from 'node:path';
-import { count } from '../text.ts';
+import { count, day } from '../text.ts';
 import { UserError } from '../user-error.ts';
 import type { Block, Reading } from './blocks.ts';
 import { all, contentOf, elements, find, parseXml, tags, type Element } from './tags.ts';
@@ -10,7 +10,7 @@ export function readOffice(bytes: Buffer): Reading {
   const parts = unzip(bytes);
   const main = [...relations(parts, '').values()].find(({ type }) => type === 'officeDocument')?.target;
   const read = main && { word: readWord, ppt: readSlides, xl: readSheets }[main.split('/')[0]!];
-  if (!read) throw new UserError('não é um arquivo do Word, do PowerPoint nem do Excel');
+  if (!read) throw new UserError('this is not a Word, PowerPoint or Excel file');
   const core = parseXml(parts('docProps/core.xml') ?? '');
   const date = contentOf(find(core, 'coreProperties', 'modified')).slice(0, 10);
   return { ...read(parts, main), date: /^\d{4}-\d\d-\d\d$/.test(date) ? date : undefined };
@@ -77,11 +77,11 @@ function textOf(element: Element, links?: ReturnType<typeof relations>): string 
 }
 
 const LEFT = {
-  image: (n: number) => count(n, 'imagem', 'imagens'),
-  chart: (n: number) => count(n, 'gráfico ou diagrama', 'gráficos ou diagramas'),
-  slide: (n: number) => count(n, 'slide oculto', 'slides ocultos'),
-  sheet: (n: number) => count(n, 'aba oculta', 'abas ocultas'),
-  row: (n: number) => count(n, 'linha além do limite', 'linhas além do limite'),
+  image: (n: number) => count(n, 'image', 'images'),
+  chart: (n: number) => count(n, 'chart or diagram', 'charts or diagrams'),
+  slide: (n: number) => count(n, 'hidden slide', 'hidden slides'),
+  sheet: (n: number) => count(n, 'hidden sheet', 'hidden sheets'),
+  row: (n: number) => count(n, 'row over the limit', 'rows over the limit'),
 };
 const leftOut = (found: Partial<Record<keyof typeof LEFT, number>>): string[] =>
   Object.entries(found).flatMap(([kind, n]) => (n ? [LEFT[kind as keyof typeof LEFT](n)] : []));
@@ -171,7 +171,7 @@ function readWord(parts: Parts, main: string): Omit<Reading, 'date'> {
   };
   const document = parseXml(parts(main) ?? '');
   walk(find(document, 'document', 'body') ?? document);
-  const comments = parts('word/comments.xml') ? ['os comentários'] : [];
+  const comments = parts('word/comments.xml') ? ['the comments'] : [];
   return { title, blocks, left: [...leftOut(pictures(document)), ...comments] };
 }
 
@@ -230,7 +230,7 @@ function readSlides(parts: Parts, main: string): Omit<Reading, 'date'> {
       .filter(({ role }) => role === 'body')
       .map(({ shape }) => textOf(shape).trim())
       .join('\n');
-    if (written) blocks.push({ text: `Notas de quem apresenta: ${written}` });
+    if (written) blocks.push({ text: `Speaker notes: ${written}` });
   }
   return { blocks: blocks.filter((block) => !('item' in block) || block.item.trim()), left: leftOut(left) };
 }
@@ -262,13 +262,13 @@ function readSheets(parts: Parts, main: string): Omit<Reading, 'date'> {
     : Date.UTC(1904, 0, 1);
   const shown = (type: string, style: string, value: string) => {
     if (type === 's') return shared[Number(value)] ?? '';
-    if (type === 'b') return value === '1' ? 'sim' : 'não';
+    if (type === 'b') return value === '1' ? 'yes' : 'no';
     if (type || !value) return value;
     const number = Number(value);
     if (!isDate.has(style) || !(number >= 0 && number < 2_958_466)) return String(+number.toPrecision(12));
     const moment = new Date(start + Math.round(number * 86_400) * 1_000).toISOString();
-    const [day, time] = [moment.slice(0, 10).split('-').reverse().join('/'), moment.slice(11, 16)];
-    return number < 1 ? time : time === '00:00' ? day : `${day} ${time}`;
+    const [date, time] = [day(moment), moment.slice(11, 16)];
+    return number < 1 ? time : time === '00:00' ? date : `${date} ${time}`;
   };
 
   const blocks: Block[] = [];
@@ -280,7 +280,7 @@ function readSheets(parts: Parts, main: string): Omit<Reading, 'date'> {
     }
     const { rows, more } = readCells(parts(links.get(attributes['r:id'] ?? '')?.target ?? '') ?? '', shown);
     left.row += more;
-    if (rows.length) blocks.push({ heading: 1, text: `Aba ${attributes['name'] ?? ''}` }, { rows });
+    if (rows.length) blocks.push({ heading: 1, text: `Sheet ${attributes['name'] ?? ''}` }, { rows });
   }
   return { blocks, left: leftOut(left) };
 }

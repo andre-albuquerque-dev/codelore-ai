@@ -18,13 +18,13 @@ import { concerns, CONTRACT_TEXT, ROLE_TEXT } from './blocks.ts';
 
 /** Which writing skill fits the page. The names are folders in `skills/`. */
 export type Skill =
-  | 'escrever-onboarding'
-  | 'escrever-funcionalidade'
-  | 'escrever-arquitetura'
-  | 'escrever-repositorio'
-  | 'escrever-testes'
-  | 'escrever-operacao'
-  | 'escrever-reuniao';
+  | 'write-onboarding'
+  | 'write-feature'
+  | 'write-architecture'
+  | 'write-repository'
+  | 'write-tests'
+  | 'write-operations'
+  | 'write-meeting';
 
 export interface PlannedPage {
   page: Page;
@@ -36,12 +36,11 @@ export interface PlannedPage {
 }
 
 /** True only until someone writes the page, so no text can rest on it. */
-export const UNDESCRIBED =
-  'Ninguém escreveu para que serve este repositório. O que está abaixo foi lido do código.';
+export const UNDESCRIBED = 'Nobody wrote what this repository is for. What follows was read from the code.';
 
 /** The same, for a meeting. */
 export const UNWRITTEN =
-  'Ninguém escreveu o resumo ainda. A conversa está na pasta `acervo/` e não aparece aqui. Para escrever, rode `codelore write`.';
+  'Nobody wrote the summary yet. The conversation is in the `material/` folder and is not shown here. To write it, run `codelore write`.';
 
 const cite = (...facts: (Fact | undefined)[]) =>
   facts.flatMap((fact) => (fact ? ` [[${fact.id}]]` : [])).join('');
@@ -103,29 +102,29 @@ export function planPages(atlas: Atlas): PlannedPage[] {
         repos.length,
         ROLE_TEXT[role].toLowerCase(),
         {
-          shell: 'aplicações principais',
+          shell: 'shell applications',
           microfrontend: 'microfrontends',
-          library: 'bibliotecas',
-          service: 'serviços',
-          other: 'outros',
+          library: 'libraries',
+          service: 'services',
+          other: 'others',
         }[role],
       ),
     );
     return plan(
-      'visao-geral',
+      'overview',
       'start',
-      'escrever-onboarding',
-      `${atlas.name} em uma página`,
-      'O que é o produto, como ele é dividido e por onde começar.',
+      'write-onboarding',
+      `${atlas.name} on one page`,
+      'What the product is, how it is split and where to start.',
       ['dev', 'qa', 'manager'],
       [
         atlas.summary,
-        `O produto está em ${count(atlas.repos.length, 'repositório', 'repositórios')}: ${listed(roles)}. Eles se falam por ${count(atlas.contracts.length, 'contrato', 'contratos')}, e cada um deles pode falhar sem que o outro lado perceba.`,
+        `The product lives in ${count(atlas.repos.length, 'repository', 'repositories')}: ${listed(roles)}. They talk through ${count(atlas.contracts.length, 'contract', 'contracts')}, and any of them can fail without the other side noticing.`,
         '{{map}}',
-        '## O que cada parte faz',
+        '## What each part does',
         '{{repos}}',
-        '## Por onde começar',
-        '- **Vai programar?** Comece por [Rodar na sua máquina](page:rodar-na-sua-maquina).\n- **Vai testar?** Veja [O que testar primeiro](page:o-que-testar) e escolha um defeito no [laboratório](view:lab).\n- **Precisa decidir algo?** O [painel](view:panel) mostra o que está documentado e onde estão os riscos.',
+        '## Where to start',
+        '- **Writing code?** Start with [Run it locally](page:run-locally).\n- **Testing?** See [What to test first](page:what-to-test) and pick a defect in the [lab](view:lab).\n- **Making a call?** The [dashboard](view:panel) shows what is documented and where the risks are.',
       ],
       { facts: ofKind('container', 'expose', 'route', 'mount') },
     );
@@ -139,23 +138,23 @@ export function planPages(atlas: Atlas): PlannedPage[] {
     );
     const libraries = atlas.repos.filter((repo) => repo.role === 'library');
     return plan(
-      'rodar-na-sua-maquina',
+      'run-locally',
       'start',
-      'escrever-onboarding',
-      'Rodar na sua máquina',
-      'Do repositório clonado até a tela aberta, na ordem que funciona.',
+      'write-onboarding',
+      'Run it locally',
+      'From a cloned repository to an open screen, in the order that works.',
       ['dev', 'qa'],
       [
-        'Você não precisa subir tudo. Escolha a tela em que vai trabalhar e rode só o que ela usa.',
+        'You do not need to start everything. Pick the screen you will work on and run only what it uses.',
         '{{screens}}',
-        '## O que instalar antes',
+        '## What to install first',
         '{{runtime}}',
-        '## Variáveis de ambiente',
+        '## Environment variables',
         '{{env}}',
-        '## Subir os projetos',
-        `Em cada pasta, instale as dependências uma vez e depois rode o comando da tabela. Os serviços vêm primeiro, para que as telas já encontrem os dados.${libraries.length ? ` ${listed(libraries.map((repo) => repo.id))} ${libraries.length === 1 ? 'é biblioteca e não precisa' : 'são bibliotecas e não precisam'} ser ${libraries.length === 1 ? 'iniciada' : 'iniciadas'}.` : ''}`,
+        '## Start the projects',
+        `In each folder, install the dependencies once and then run the command in the table. Services go first, so the screens find their data.${libraries.length ? ` ${listed(libraries.map((repo) => repo.id))} ${libraries.length === 1 ? 'is a library, so you do not start it' : 'are libraries, so you do not start them'}.` : ''}`,
         '{{setup}}',
-        traps.length ? '## Onde as pessoas travam' : '',
+        traps.length ? '## Where people get stuck' : '',
         traps.map((f) => `- **${f.title}.** ${f.fix}${cite(byId.get(f.facts[0] ?? ''))}`).join('\n'),
       ],
       { facts: ofKind('command', 'runtime', 'env', 'port', 'doc') },
@@ -164,11 +163,11 @@ export function planPages(atlas: Atlas): PlannedPage[] {
 
   function glossary() {
     return plan(
-      'glossario',
+      'glossary',
       'start',
-      'escrever-onboarding',
-      'Glossário',
-      'As palavras que o time usa e o que elas querem dizer.',
+      'write-onboarding',
+      'Glossary',
+      'The words the team uses and what they mean.',
       ['dev', 'qa', 'manager'],
       ['{{glossary}}'],
       { facts: [] },
@@ -192,29 +191,29 @@ export function planPages(atlas: Atlas): PlannedPage[] {
     const others = neededFor(atlas, journey).filter((repo) => !told.includes(repo));
     const owner =
       second && door
-        ? `Quem abre este endereço é o ${first.repo}${cite(door)}, e a tela vem do ${second.repo}${cite(inner)}.`
-        : `Quem monta esta tela é o ${first.repo}${cite(route)}.`;
+        ? `${first.repo} opens this address${cite(door)}, and the screen comes from ${second.repo}${cite(inner)}.`
+        : `${first.repo} builds this screen${cite(route)}.`;
     return plan(
       journey.page,
       'features',
-      'escrever-funcionalidade',
+      'write-feature',
       journey.title,
-      everywhere ? 'O que aparece em volta de todas as telas.' : `O que acontece ao abrir ${journey.route}.`,
+      everywhere ? 'What shows around every screen.' : `What happens when you open ${journey.route}.`,
       ['dev', 'qa'],
       [
         everywhere
-          ? `Este conteúdo fica em volta de todas as telas do ${first.repo}. Se ele quebrar, nenhuma tela escapa.`
-          : `${owner}${others.length ? ` Para ela funcionar por inteiro, ${others.length === 1 ? 'também precisa estar' : 'também precisam estar'} no ar: ${listed(others)}.` : ''}`,
-        '## O caminho por dentro',
+          ? `This content wraps every screen of ${first.repo}. If it breaks, no screen is spared.`
+          : `${owner}${others.length ? ` For the whole screen to work, ${listed(others)} also ${others.length === 1 ? 'has' : 'have'} to be running.` : ''}`,
+        '## The path inside',
         `{{journey ${journey.id}}}`,
-        journey.contracts.length ? '## Contratos no caminho' : '',
+        journey.contracts.length ? '## Contracts along the way' : '',
         journey.contracts.length ? `{{contracts journey:${journey.id}}}` : '',
-        '## Como localizar os elementos em um teste',
+        '## How to find the elements in a test',
         `{{testids journey:${journey.id}}}`,
-        'O que não está na lista não tem identificador próprio. Localize pelo texto ou pelo papel do elemento, como em `getByRole`.',
-        recipes.length ? '## Defeitos para simular' : '',
+        'Anything not in the list has no id of its own. Find it by its text or role, as with `getByRole`.',
+        recipes.length ? '## Defects to simulate' : '',
         recipes.length ? `{{recipes journey:${journey.id}}}` : '',
-        problems.length ? '## Pontos de atenção' : '',
+        problems.length ? '## Things to watch' : '',
         problems.length ? `{{findings journey:${journey.id}}}` : '',
       ],
       { facts: journey.steps.flatMap((step) => step.facts), repos: journey.repos, journeys: [journey.id] },
@@ -224,26 +223,27 @@ export function planPages(atlas: Atlas): PlannedPage[] {
   function architecture() {
     const explain: Record<Contract['kind'], string> = {
       module:
-        'Um repositório carrega o código de outro no navegador, com a página já aberta. Se o endereço não responder, a parte da tela que depende dele não existe.',
-      api: 'Uma tela pede ou envia dados a um serviço. Os dois lados combinam endereço e formato, mas nada no código obriga que continuem combinando.',
-      event: 'Um módulo avisa que algo aconteceu e outro reage. Quem avisa não sabe se alguém ouviu.',
+        'One repository loads code from another in the browser, with the page already open. If the address does not respond, the part of the screen that depends on it does not exist.',
+      api: 'A screen requests or sends data to a service. Both sides agree on the address and the format, but nothing in the code makes them keep agreeing.',
+      event:
+        'One module announces that something happened and another reacts. The sender does not know if anyone heard.',
       storage:
-        'Um módulo grava no navegador e outro lê. É a ligação mais escondida: não aparece em nenhuma configuração.',
+        'One module writes to the browser and another reads it. This is the most hidden link: no configuration shows it.',
       package:
-        'Código compartilhado como dependência. A versão é escolhida quando cada projeto é construído, não quando a página abre.',
+        'Code shared as a dependency. The version is picked when each project is built, not when the page opens.',
     };
     const kinds = (Object.keys(explain) as Contract['kind'][]).filter((kind) =>
       atlas.contracts.some((c) => c.kind === kind),
     );
     return plan(
-      'como-as-partes-conversam',
+      'how-parts-connect',
       'architecture',
-      'escrever-arquitetura',
-      'Como as partes conversam',
-      'Os tipos de ligação entre os repositórios e o que cada um exige.',
+      'write-architecture',
+      'How the parts connect',
+      'The kinds of links between the repositories and what each one needs.',
       ['dev', 'qa', 'manager'],
       [
-        `São ${count(kinds.length, 'tipo', 'tipos')} de ligação entre os repositórios. Cada tipo quebra de um jeito, por isso vale saber qual deles está em jogo antes de mudar algo.`,
+        `The repositories are linked in ${count(kinds.length, 'way', 'ways')}. Each kind breaks differently, so know which one is in play before you change something.`,
         '{{map}}',
         ...kinds.flatMap((kind) => [
           `## ${CONTRACT_TEXT[kind]}`,
@@ -251,12 +251,12 @@ export function planPages(atlas: Atlas): PlannedPage[] {
           `{{contracts kind:${kind}}}`,
           kind === 'package' && atlas.facts.some((fact) => fact.kind === 'use') ? '{{uses}}' : '',
         ]),
-        atlas.facts.some((fact) => fact.kind === 'shared') ? '## Bibliotecas que dividem a mesma página' : '',
+        atlas.facts.some((fact) => fact.kind === 'shared') ? '## Libraries that share the same page' : '',
         atlas.facts.some((fact) => fact.kind === 'shared')
-          ? 'Estas bibliotecas são carregadas uma vez e usadas por todos. A versão que roda pode não ser a que o repositório pediu.\n\n{{shared}}'
+          ? 'These libraries are loaded once and used by everyone. The version that runs may not be the one a repository asked for.\n\n{{shared}}'
           : '',
         atlas.facts.some((fact) => fact.kind === 'remote' || fact.kind === 'mount')
-          ? '## Incluir um microfrontend novo\n\nO caminho repete o que os repositórios de hoje já fazem. Use cada exemplo como modelo.\n\n{{newmodule}}'
+          ? '## Add a new microfrontend\n\nThe steps repeat what the current repositories already do. Use each example as a model.\n\n{{newmodule}}'
           : '',
       ],
       { facts: atlas.contracts.flatMap((c) => c.facts).concat(ofKind('shared', 'container', 'remote')) },
@@ -276,41 +276,41 @@ export function planPages(atlas: Atlas): PlannedPage[] {
     return plan(
       `repo-${repo.id}`,
       'repos',
-      'escrever-repositorio',
+      'write-repository',
       repo.title,
-      repo.summary || `${ROLE_TEXT[repo.role]} ainda sem descrição.`,
+      repo.summary || `${ROLE_TEXT[repo.role]} with no description yet.`,
       ['dev', 'qa'],
       [
         repo.summary || UNDESCRIBED,
-        `${gives.length ? `Quem depende dele: ${names(gives, 'from')}.` : 'Nenhum outro repositório analisado depende dele.'} ${uses.length ? `Do que ele depende: ${names(uses, 'to')}.` : 'Ele não depende de nenhum outro.'}`,
-        has('command') ? '## Comandos' : '',
+        `${gives.length ? `Who depends on it: ${names(gives, 'from')}.` : 'No other analyzed repository depends on it.'} ${uses.length ? `What it depends on: ${names(uses, 'to')}.` : 'It does not depend on any other.'}`,
+        has('command') ? '## Commands' : '',
         has('command') ? `{{commands ${repo.id}}}` : '',
-        '## O que configurar',
-        has('env') ? `{{env ${repo.id}}}` : 'O código não lê nenhuma variável de ambiente.',
-        '## Contratos com outros repositórios',
+        '## What to configure',
+        has('env') ? `{{env ${repo.id}}}` : 'The code reads no environment variables.',
+        '## Contracts with other repositories',
         `{{contracts ${repo.id}}}`,
-        given.length ? '## Quem usa cada parte' : '',
+        given.length ? '## Who uses each part' : '',
         given.length ? `{{uses ${repo.id}}}` : '',
-        '## Testes que já existem',
-        has('test') ? `{{tests ${repo.id}}}` : 'Nenhum teste automatizado foi encontrado.',
-        '## Como uma mudança é publicada',
+        '## Existing tests',
+        has('test') ? `{{tests ${repo.id}}}` : 'No automated tests were found.',
+        '## How a change ships',
         has('pipeline')
           ? `{{pipelines ${repo.id}}}`
-          : 'Nenhuma esteira foi encontrada no repositório, nem de teste nem de publicação.',
-        '## Quem responde por ele',
+          : 'No pipeline was found in the repository, for tests or for releases.',
+        '## Who owns it',
         repo.team
-          ? `Time ${repo.team}.`
+          ? `Team: ${repo.team}.`
           : owners.length
-            ? `O repositório define responsáveis no CODEOWNERS${cite(owners[0])}.`
-            : 'O repositório não informa um responsável.',
-        has('doc') ? '## Documentos do próprio repositório' : '',
+            ? `The repository names its owners in CODEOWNERS${cite(owners[0])}.`
+            : 'The repository does not name an owner.',
+        has('doc') ? "## The repository's own documents" : '',
         has('doc') ? `{{documents ${repo.id}}}` : '',
-        atlas.findings.some((f) => f.repos.includes(repo.id)) ? '## Pontos de atenção' : '',
+        atlas.findings.some((f) => f.repos.includes(repo.id)) ? '## Things to watch' : '',
         atlas.findings.some((f) => f.repos.includes(repo.id)) ? `{{findings ${repo.id}}}` : '',
-        atlas.questions.some((q) => q.repo === repo.id) ? '## O que só uma pessoa pode responder' : '',
+        atlas.questions.some((q) => q.repo === repo.id) ? '## What only a person can answer' : '',
         atlas.questions.some((q) => q.repo === repo.id) ? `{{questions ${repo.id}}}` : '',
         find('knowledge-lost') || find('knowledge-concentrated')
-          ? 'As respostas acima são prioridade: poucas pessoas conhecem este código.'
+          ? 'Answer the questions above first: few people know this code.'
           : '',
       ],
       {
@@ -332,33 +332,33 @@ export function planPages(atlas: Atlas): PlannedPage[] {
     );
     const outside = atlas.findings.filter((f) => f.rule === 'test-outside-pipeline');
     return plan(
-      'o-que-testar',
+      'what-to-test',
       'tests',
-      'escrever-testes',
-      'O que testar primeiro',
-      'O que já tem teste, o que não tem e quais defeitos valem ser simulados.',
+      'write-tests',
+      'What to test first',
+      'What is already tested, what is not and which defects are worth simulating.',
       ['qa', 'dev'],
       [
         untested.length
-          ? `${count(untested.length, 'contrato', 'contratos')} entre repositórios não ${untested.length === 1 ? 'aparece' : 'aparecem'} em nenhum teste. É ali que uma mudança de um time quebra a tela de outro sem aviso.`
-          : 'Todos os contratos entre repositórios aparecem em algum teste.',
-        weak.length ? '## Comece por aqui' : '',
+          ? `${count(untested.length, 'contract', 'contracts')} between repositories ${untested.length === 1 ? 'does' : 'do'} not appear in any test. That is where one team's change breaks another team's screen without warning.`
+          : 'Every contract between repositories appears in some test.',
+        weak.length ? '## Start here' : '',
         weak.length
-          ? `Nestes casos ${weak.some((r) => r.observed) ? 'o laboratório mostrou' : 'o código indica'} que a tela não se recupera.`
+          ? `In these cases ${weak.some((r) => r.observed) ? 'the lab showed' : 'the code suggests'} that the screen does not recover.`
           : '',
         weak
           .slice(0, 8)
           .map(
             (r) =>
-              `- **${r.title}.** ${r.observed ? `Em \`${r.observed.url}\`: ${r.observed.detail}` : r.prediction.reason} [Simular](recipe:${encodeURIComponent(r.id)})`,
+              `- **${r.title}.** ${r.observed ? `At \`${r.observed.url}\`: ${r.observed.detail}` : r.prediction.reason} [Simulate](recipe:${encodeURIComponent(r.id)})`,
           )
           .join('\n'),
-        '## Como simular um defeito',
-        'Nenhum servidor é alterado: o defeito acontece só no seu navegador.\n\n1. Escolha um defeito no [laboratório](view:lab).\n2. Siga os passos na mão, cole o trecho no console ou leve o teste em Playwright.\n3. Compare o que aparece com o que deveria acontecer.',
-        '## Testes que já existem',
+        '## How to simulate a defect',
+        'No server changes: the defect happens only in your browser.\n\n1. Pick a defect in the [lab](view:lab).\n2. Follow the steps by hand, paste the snippet in the console or take the Playwright test.\n3. Compare what you see with what should happen.',
+        '## Existing tests',
         '{{tests}}',
         outside.map((f) => `- **${f.title}.** ${f.why}${cite(byId.get(f.facts[0] ?? ''))}`).join('\n'),
-        '## Contratos e testes',
+        '## Contracts and tests',
         '{{contracts}}',
       ],
       {
@@ -380,24 +380,24 @@ export function planPages(atlas: Atlas): PlannedPage[] {
     const broken = atlas.recipes.filter((r) => r.observed?.verdict === 'broke');
     const suspects = atlas.recipes.filter((r) => !r.observed && r.prediction.survives === false);
     const cause = (r: (typeof broken)[number]) =>
-      `- **${r.title}.** ${r.prediction.survives === false ? r.prediction.reason : `Observado em \`${r.observed?.url ?? r.route}\`.`} [Simular para confirmar](recipe:${encodeURIComponent(r.id)})`;
+      `- **${r.title}.** ${r.prediction.survives === false ? r.prediction.reason : `Seen at \`${r.observed?.url ?? r.route}\`.`} [Simulate to confirm](recipe:${encodeURIComponent(r.id)})`;
     const bySymptom = Map.groupBy(broken, (r) => r.observed!.detail);
     return plan(
-      'quando-algo-falha',
+      'when-something-fails',
       'operation',
-      'escrever-operacao',
-      'Quando algo falha',
-      'Do sintoma na tela até o repositório que precisa mudar.',
+      'write-operations',
+      'When something fails',
+      'From the symptom on screen to the repository that has to change.',
       ['dev', 'qa'],
       [
-        'Comece pelo que você vê na tela. Cada sintoma lista as causas possíveis e um jeito de confirmar qual delas é.',
+        'Start with what you see on screen. Each symptom lists the possible causes and a way to confirm which one it is.',
         ...[...bySymptom].map(
           ([symptom, causes]) => `## ${symptom.replace(/\.$/, '')}\n\n${causes.map(cause).join('\n')}`,
         ),
         suspects.length
-          ? `## Falhas que o código não trata\n\nEstas ainda não foram simuladas. O código indica que a tela não se recupera delas.\n\n${suspects.map(cause).join('\n')}`
+          ? `## Failures the code does not handle\n\nThese have not been simulated yet. The code suggests the screen does not recover from them.\n\n${suspects.map(cause).join('\n')}`
           : '',
-        '## Quem chamar',
+        '## Who to call',
         '{{repos}}',
       ],
       { facts: [...broken, ...suspects].flatMap((r) => r.facts) },
@@ -408,11 +408,11 @@ export function planPages(atlas: Atlas): PlannedPage[] {
     return plan(
       page,
       'meetings',
-      'escrever-reuniao',
+      'write-meeting',
       title,
-      `Reunião${date ? ` de ${day(date)}` : ''}, ainda sem resumo.`,
+      `Meeting${date ? ` on ${day(date)}` : ''}, not summarized yet.`,
       ['dev', 'qa', 'manager'],
-      [date ? `A reunião foi em ${day(date)}.` : '', UNWRITTEN],
+      [date ? `The meeting was on ${day(date)}.` : '', UNWRITTEN],
       { facts: [], repos: [] },
     );
   }
@@ -423,26 +423,26 @@ export function planPages(atlas: Atlas): PlannedPage[] {
     );
     const remotes: Finding | undefined = atlas.findings.find((f) => f.rule === 'remote-unguarded');
     return plan(
-      'como-publicar',
+      'how-it-ships',
       'operation',
-      'escrever-operacao',
-      'Como uma mudança chega às pessoas',
-      'O que roda sozinho em cada repositório e o que ainda depende de alguém.',
+      'write-operations',
+      'How a change ships',
+      'What runs on its own in each repository and what still depends on someone.',
       ['dev', 'manager'],
       [
         atlas.contracts.some((c) => c.kind === 'module')
-          ? 'As partes se encontram no navegador, com a página aberta. Por isso, uma publicação pode quebrar a tela de outro time: antes de publicar, veja quem usa o que mudou.'
-          : 'Antes de publicar, veja quem usa o que mudou.',
+          ? "The parts meet in the browser, with the page open. So a release can break another team's screen: before you release, check who uses what changed."
+          : 'Before you release, check who uses what changed.',
         '{{pipelines}}',
         silent.length
-          ? `Não encontramos nenhuma esteira em ${listed(silent.map((repo) => repo.id))}, nem de teste nem de publicação.`
+          ? `We found no pipeline in ${listed(silent.map((repo) => repo.id))}, for tests or for releases.`
           : '',
-        '## Antes de publicar',
-        `- Confira no [mapa](view:map) quem usa o que você mudou.\n- Rode os testes do repositório e, se a mudança toca um contrato, simule a falha dele no [laboratório](view:lab).${remotes ? `\n- Cuidado especial: ${lower(remotes.title)}${cite(byId.get(remotes.facts[0] ?? ''))}.` : ''}`,
+        '## Before you release',
+        `- Check on the [map](view:map) who uses what you changed.\n- Run the repository's tests and, if the change touches a contract, simulate its failure in the [lab](view:lab).${remotes ? `\n- Take extra care: ${lower(remotes.title)}${cite(byId.get(remotes.facts[0] ?? ''))}.` : ''}`,
       ],
       { facts: ofKind('pipeline', 'owner', 'command') },
     );
   }
 }
 
-const lower = (text: string) => (/^[A-Z][a-zà-ú]/.test(text) ? text[0]!.toLowerCase() + text.slice(1) : text);
+const lower = (text: string) => (/^[A-Z][a-z]/.test(text) ? text[0]!.toLowerCase() + text.slice(1) : text);

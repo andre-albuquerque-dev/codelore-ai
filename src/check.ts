@@ -1,7 +1,7 @@
 import { inspectPage } from './agents/inspect.ts';
 import { isConclusion, type Atlas, type Page } from './model.ts';
 import { citationsIn } from './pages/cite.ts';
-import { count, listed, nameOf } from './text.ts';
+import { count, day, listed, nameOf } from './text.ts';
 
 export interface Health {
   /** Pages whose code changed after they were written. */
@@ -29,7 +29,7 @@ export function checkHealth(atlas: Atlas): Health {
       const loose = citationsIn(page.body).filter((id) => facts.has(id) && !(id in page.basis));
       if (loose.length)
         problems.push(
-          `Ninguém confirmou ${listed(loose.map((id) => `[[${id}]]`))}. Confira e rode: codelore approve ${page.id} --by "Nome"`,
+          `Nobody confirmed ${listed(loose.map((id) => `[[${id}]]`))}. Check it and run: codelore approve ${page.id} --by "Name"`,
         );
       return { page, problems };
     })
@@ -46,62 +46,62 @@ export function checkHealth(atlas: Atlas): Health {
     atlas.exam!.questions.filter((question) => question[when]).length;
   const list = (title: string, items: string[]) => (items.length ? [`## ${title}`, items.join('\n')] : []);
   const report = [
-    `# Saúde da documentação: ${atlas.name}`,
+    `# Documentation health: ${atlas.name}`,
     [
-      `- Perguntas básicas com resposta: ${answers.length - by('nobody')} de ${answers.length}. Em documentos: ${by('docs')}. Lidas do código: ${by('code')}. Dadas por pessoas: ${by('person')}.`,
+      `- Basic questions answered: ${answers.length - by('nobody')} of ${answers.length}. In documents: ${by('docs')}. Read from code: ${by('code')}. Given by people: ${by('person')}.`,
       ...(written.length
         ? [
-            `- Páginas escritas: ${written.length}, com ${count(claims, 'afirmação provada', 'afirmações provadas')}. Aprovadas por alguém do time: ${written.filter((page) => page.approval).length}.`,
-            `- Páginas em dia com o código: ${written.length - stale.length} de ${written.length}.`,
+            `- Written pages: ${written.length}, with ${count(claims, 'proven claim', 'proven claims')}. Approved by someone on the team: ${written.filter((page) => page.approval).length}.`,
+            `- Pages up to date with the code: ${written.length - stale.length} of ${written.length}.`,
           ]
         : [
-            '- Páginas escritas: nenhuma. O portal mostra as que são montadas do código. Para escrever: `codelore write`.',
+            '- Written pages: none. The portal shows the ones built from the code. To write: `codelore write`.',
           ]),
       ...(old
         ? [
-            `- Resultados do laboratório de antes da última mudança no código: ${old} de ${atlas.recipes.length}. Para atualizar: \`codelore lab\`.`,
+            `- Lab results from before the last code change: ${old} of ${atlas.recipes.length}. To update: \`codelore lab\`.`,
           ]
         : []),
       ...(atlas.exam
         ? [
-            `- Perguntas do time que a documentação responde: ${right('after')} de ${atlas.exam.questions.length}, em ${new Date(atlas.exam.ranAt).toLocaleDateString('pt-BR')}. Com os documentos de antes: ${right('before')}.`,
+            `- Team questions the documentation answers: ${right('after')} of ${atlas.exam.questions.length}, on ${day(atlas.exam.ranAt)}. With the earlier documents: ${right('before')}.`,
           ]
         : []),
     ].join('\n'),
     ...list(
-      'O código mudou e a página não',
+      'The code changed and the page did not',
       stale.map(
         (page) =>
           `- **${page.title}** (\`${page.id}\`): ${page
             .changed!.slice(0, 5)
             .map((id) => show(page, id))
-            .join(', ')}${page.changed!.length > 5 ? ` e mais ${page.changed!.length - 5}` : ''}`,
+            .join(', ')}${page.changed!.length > 5 ? ` and ${page.changed!.length - 5} more` : ''}`,
       ),
     ),
     ...list(
-      'Páginas com defeito',
+      'Pages with defects',
       broken.map(
         ({ page, problems }) =>
           `- **${page.title}** (\`${page.id}\`)\n${problems.map((p) => `  - ${p}`).join('\n')}`,
       ),
     ),
     ...list(
-      'Chegou material que a página ainda não considera',
+      'New material the page does not cover yet',
       waiting.map(
         (page) =>
           `- **${page.title}** (\`${page.id}\`): ${listed(page.waiting!.map((file) => titleOf.get(file)!))}`,
       ),
     ),
     ...list(
-      'Reuniões ainda sem resumo',
+      'Meetings with no summary yet',
       unwritten.map(({ id, title }) => `- **${title}** (\`${id}\`)`),
     ),
     ...list(
-      'Documentos ainda sem destino',
-      unsorted.map((one) => `- **${nameOf(one)}** (\`acervo/${one.file}\`)`),
+      'Documents not assigned to a page yet',
+      unsorted.map((one) => `- **${nameOf(one)}** (\`material/${one.file}\`)`),
     ),
     stale.length || waiting.length || unwritten.length || unsorted.length
-      ? 'Para atualizar: `codelore write`. Se a página ainda está certa: `codelore approve <página> --by "Nome"`.'
+      ? 'To update: `codelore write`. If the page is still right: `codelore approve <page> --by "Name"`.'
       : '',
   ];
   return { stale, broken, report: `${report.filter(Boolean).join('\n\n')}\n` };

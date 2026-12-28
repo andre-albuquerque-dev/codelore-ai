@@ -23,9 +23,9 @@ export default function Profile() {
       .catch(() => setFailed(true));
   }, [token]);
 
-  if (!token) return <Notice data-testid="account-anonymous">Entre para ver sua conta.</Notice>;
-  if (failed) return <Notice data-testid="account-error">Não foi possível carregar sua conta.</Notice>;
-  if (!account) return <p>Carregando conta…</p>;
+  if (!token) return <Notice data-testid="account-anonymous">Sign in to see your account.</Notice>;
+  if (failed) return <Notice data-testid="account-error">Could not load your account.</Notice>;
+  if (!account) return <p>Loading account…</p>;
 
   return (
     <section className="card" data-testid="account">
@@ -33,7 +33,7 @@ export default function Profile() {
         {initials(account.name)} · {account.name}
       </h1>
       <p>{account.email}</p>
-      <p>Pedidos realizados: {account.orders}</p>
+      <p>Orders placed: {account.orders}</p>
     </section>
   );
 }

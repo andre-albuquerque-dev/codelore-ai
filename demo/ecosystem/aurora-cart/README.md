@@ -1,1 +1,1 @@
-# Carrinho da Loja Aurora
+# Aurora Store cart

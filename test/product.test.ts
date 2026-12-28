@@ -30,104 +30,104 @@ export const { bootstrap, mount, unmount } = lifecycles;`,
 
 test('a product with single-spa and Vue is told in its own words', async () => {
   const atlas = await atlasOf({
-    casca: {
+    shell: {
       'package.json': pkg(['single-spa', 'single-spa-layout'], { scripts: { start: 'webpack --port 9000' } }),
-      'webpack.config.js': `module.exports = () => singleSpaDefaults({ orgName: 'loja', projectName: 'casca' });`,
+      'webpack.config.js': `module.exports = () => singleSpaDefaults({ orgName: 'store', projectName: 'shell' });`,
       'src/index.ejs': `<script type="systemjs-importmap">
-{ "imports": { "@loja/casca": "//localhost:9000/loja-casca.js" } }
+{ "imports": { "@store/shell": "//localhost:9000/store-shell.js" } }
 </script>`,
       'src/layout.html': `<single-spa-router>
-<!-- <application name="@loja/antigo"></application> -->
-<application name="@loja/menu"></application>
-<route path="pedidos"><application name="@loja/pedidos"></application></route>
+<!-- <application name="@store/legacy"></application> -->
+<application name="@store/menu"></application>
+<route path="orders"><application name="@store/orders"></application></route>
 </single-spa-router>`,
     },
-    menu: application('@loja/menu'),
-    pedidos: application('@loja/pedidos', {
-      'src/App.vue': `<template><p data-testid="lista">x</p></template>
-<script setup>fetch('https://api.publica.example/v1/dias'); fetch('/api/pedidos');</script>`,
+    menu: application('@store/menu'),
+    orders: application('@store/orders', {
+      'src/App.vue': `<template><p data-testid="list">x</p></template>
+<script setup>fetch('https://api.public.example/v1/days'); fetch('/api/orders');</script>`,
     }),
   });
 
   const steps = rows(atlas, 'newmodule').map((row) => row.join(' '));
   assert.ok(!steps.some((step) => step.includes('index.ejs')), 'the shell itself is no example');
-  assert.match(steps.join('\n'), /em que endereços ele aparece\. .*layout\.html:4/);
+  assert.match(steps.join('\n'), /which addresses it shows up on\. .*layout\.html:4/);
   assert.deepEqual(
     rows(atlas, 'setup').map((row) => row.at(-1)),
     [
-      'O código não informa a porta. Veja no terminal',
-      'O código não informa a porta. Veja no terminal',
+      'The code does not say which port. Check the terminal',
+      'The code does not say which port. Check the terminal',
       '`http://localhost:9000`',
     ],
   );
 
-  const screen = atlas.pages.find(({ title }) => title.toLowerCase().includes('pedidos'))!;
-  assert.match(screen.body, /Quem abre este endereço é o casca.*, e a tela vem do pedidos/);
-  assert.doesNotMatch(screen.body, /no ar:[^.]*pedidos/);
+  const screen = atlas.pages.find(({ title }) => title.toLowerCase().includes('orders'))!;
+  assert.match(screen.body, /shell opens this address.*, and the screen comes from orders/);
+  assert.doesNotMatch(screen.body, /For the whole screen to work,[^.]*orders[^.]*to be running/);
 
-  const down = recipe(atlas, 'down:module:@loja/pedidos')!;
+  const down = recipe(atlas, 'down:module:@store/orders')!;
   assert.equal(down.prediction.survives, null);
-  assert.match(down.prediction.reason, /single-spa mantém as outras/);
-  assert.ok(!recipe(atlas, 'down:module:@loja/antigo'));
+  assert.match(down.prediction.reason, /single-spa keeps the other applications/);
+  assert.ok(!recipe(atlas, 'down:module:@store/legacy'));
   assert.doesNotMatch(JSON.stringify([atlas.recipes, atlas.findings]), /error boundary|Suspense/);
 
   // Nobody signs in to a public service of somebody else.
   const kinds = (name: string) =>
     atlas.recipes.filter(({ id }) => id.endsWith(name)).map(({ failure }) => failure);
-  assert.ok(kinds('GET /api/pedidos').includes('expired'));
-  assert.ok(kinds('/v1/dias').includes('error') && !kinds('/v1/dias').includes('expired'));
+  assert.ok(kinds('GET /api/orders').includes('expired'));
+  assert.ok(kinds('/v1/days').includes('error') && !kinds('/v1/days').includes('expired'));
 });
 
 test('a module without protection in Vue does not ask for an error boundary', async () => {
   const atlas = await atlasOf({
-    casca: {
+    shell: {
       'package.json': pkg(['vue']),
-      'webpack.config.js': `module.exports = { name: 'casca', remotes: { carrinho: 'carrinho@http://x/e.js' } };`,
+      'webpack.config.js': `module.exports = { name: 'shell', remotes: { cart: 'cart@http://x/e.js' } };`,
       'src/main.js': `import App from './App.vue'; createApp(App).mount('#app');`,
-      'src/App.vue': `<template><Carrinho /></template>
-<script setup>import Carrinho from 'carrinho/Carrinho';</script>`,
+      'src/App.vue': `<template><Cart /></template>
+<script setup>import Cart from 'cart/Cart';</script>`,
     },
-    carrinho: {
+    cart: {
       'package.json': pkg(['vue']),
-      'webpack.config.js': `module.exports = { name: 'carrinho', exposes: { './Carrinho': './src/Carrinho.vue' } };`,
-      'src/Carrinho.vue': '<template><p>x</p></template>',
+      'webpack.config.js': `module.exports = { name: 'cart', exposes: { './Cart': './src/Cart.vue' } };`,
+      'src/Cart.vue': '<template><p>x</p></template>',
     },
   });
   const told = JSON.stringify([atlas.recipes, atlas.findings]);
-  assert.match(told, /tratamento de erro/);
+  assert.match(told, /error handling/);
   assert.doesNotMatch(told, /error boundary|Suspense/);
 });
 
 test('a value of the browser: who reads it depends on who writes it, and the test starts where it is written', async () => {
   const atlas = await atlasOf({
-    entrada: {
+    entry: {
       'package.json': pkg(['react', 'react-router-dom']),
-      'src/App.jsx': React({ '/entrar': 'Entrar' }),
-      'src/Entrar.jsx': `export default () => <button data-testid="entrar" onClick={() => localStorage.setItem('loja.sessao', '1')} />;`,
+      'src/App.jsx': React({ '/login': 'Login' }),
+      'src/Login.jsx': `export default () => <button data-testid="login" onClick={() => localStorage.setItem('store.session', '1')} />;`,
     },
-    conta: {
+    account: {
       'package.json': pkg(['react', 'react-router-dom']),
-      'src/App.jsx': React({ '/conta': 'Conta' }),
-      'src/Conta.jsx': `export default () => <p data-testid="nome">{localStorage.getItem('loja.sessao')}</p>;`,
-      'src/solto.js': `export const carregar = () => fetch('/api/solta');`,
+      'src/App.jsx': React({ '/account': 'Account' }),
+      'src/Account.jsx': `export default () => <p data-testid="name">{localStorage.getItem('store.session')}</p>;`,
+      'src/loose.js': `export const load = () => fetch('/api/loose');`,
     },
   });
-  const [lost, ...others] = impactOf(atlas, 'entrada').filter(({ journey }) => journey.route === '/conta');
+  const [lost, ...others] = impactOf(atlas, 'entry').filter(({ journey }) => journey.route === '/account');
   assert.match(
     lost!.because,
-    /^A tela lê loja\.sessao, que só existe no navegador depois que entrada grava\./,
+    /^The screen reads store\.session, which only exists in the browser after entry writes it\./,
   );
   assert.deepEqual(others, []);
   assert.deepEqual(
-    impactOf(atlas, 'conta').map(({ journey }) => journey.route),
-    ['/conta'],
+    impactOf(atlas, 'account').map(({ journey }) => journey.route),
+    ['/account'],
     'signing in does not depend on who reads the session',
   );
-  const [first] = recipe(atlas, 'missing:loja.sessao')!.steps;
-  assert.match(first!, /^Abra \/entrar, faça a ação que grava loja\.sessao .* e vá para \/conta\.$/);
+  const [first] = recipe(atlas, 'missing:store.session')!.steps;
+  assert.match(first!, /^Open \/login, do the action that saves store\.session .* and go to \/account\.$/);
   // Nobody is sent to an address that was never found.
-  const loose = atlas.recipes.find(({ id }) => id === 'error:GET /api/solta')!;
-  assert.match(loose.steps[0]!, /^Abra a tela que usa GET \/api\/solta\.$/);
+  const loose = atlas.recipes.find(({ id }) => id === 'error:GET /api/loose')!;
+  assert.match(loose.steps[0]!, /^Open the screen that uses GET \/api\/loose\.$/);
 });
 
 test('no screen changes: found but harmless, copied, or never found are three answers', async () => {
@@ -142,21 +142,22 @@ test('no screen changes: found but harmless, copied, or never found are three an
       },
       'b',
     );
-  assert.match(calm(), /^Nenhuma ligação foi encontrada no código, então não dá para dizer/);
-  assert.match(calm('package'), /copiado por quem usa/);
-  assert.match(calm('api'), /não passam por nenhuma das telas lidas/);
+  assert.match(calm(), /^No connection was found in the code, so there is no telling/);
+  assert.match(calm('package'), /Users copy the code/);
+  assert.match(calm('api'), /do not go through any of the screens that were read/);
 });
 
 test('commands, test names and documents show exactly as they were written', async () => {
   const atlas = await atlasOf({
-    loja: {
-      'package.json': pkg([], { scripts: { build: 'VERSAO=`git describe --tags` vite build' } }),
-      'README.md': '# Loja\n\n## Como rodar\n\nInstale o Node e rode o comando start na raiz do projeto.\n',
-      'src/a.test.js': "test('soma [1](page:repo-loja) e `x`', () => {});",
+    store: {
+      'package.json': pkg([], { scripts: { build: 'VERSION=`git describe --tags` vite build' } }),
+      'README.md':
+        '# Store\n\n## How to run\n\nInstall Node and run the start command at the root of the project.\n',
+      'src/a.test.js': "test('sum [1](page:repo-store) and `x`', () => {});",
     },
   });
-  assert.equal(rows(atlas, 'commands', 'loja')[0]!.at(-1), '`` VERSAO=`git describe --tags` vite build ``');
-  assert.ok(JSON.stringify(rows(atlas, 'tests', 'loja')).includes(String.raw`soma \\[1\\](page:repo-loja)`));
-  const [document] = rows(atlas, 'documents', 'loja');
-  assert.match(document!.join(' '), /Como rodar\? \(Como rodar\)/);
+  assert.equal(rows(atlas, 'commands', 'store')[0]!.at(-1), '`` VERSION=`git describe --tags` vite build ``');
+  assert.ok(JSON.stringify(rows(atlas, 'tests', 'store')).includes(String.raw`sum \\[1\\](page:repo-store)`));
+  const [document] = rows(atlas, 'documents', 'store');
+  assert.match(document!.join(' '), /How do I run it\? \(How to run\)/);
 });

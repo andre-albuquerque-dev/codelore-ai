@@ -79,7 +79,7 @@ async function openBrowser(headless = true): Promise<Browser> {
       continue;
     }
   }
-  throw new UserError('O laboratório precisa do Chrome ou do Edge instalado nesta máquina.');
+  throw new UserError('The lab needs Chrome or Edge installed on this machine.');
 }
 
 /** What the browser keeps of someone who signed in. It lives in memory and is gone when the lab ends. */
@@ -93,13 +93,13 @@ interface Session {
 async function signIn(url: string, signedIn: () => Promise<void>): Promise<Session> {
   const browser = await openBrowser(false);
   try {
-    const context = await browser.newContext({ locale: 'pt-BR', viewport: null });
+    const context = await browser.newContext({ locale: 'en-US', viewport: null });
     await (await context.newPage()).goto(url);
     await signedIn();
     const page = context.pages().find((one) => new URL(one.url()).origin === new URL(url).origin);
     if (!page)
       throw new UserError(
-        'O produto não estava aberto na janela do laboratório. Rode de novo, entre na sua conta e só tecle Enter quando a tela do produto aparecer.',
+        'The product was not open in the lab window. Run it again, sign in, and press Enter only when the product screen shows.',
       );
     const tab = await page.evaluate(() => ({ ...sessionStorage }) as Record<string, string>);
     return { state: await context.storageState({ indexedDB: true }), tab };
@@ -127,7 +127,7 @@ function pathTo(recipe: Recipe, atlas: Atlas, { paths, examples }: LabOptions): 
 /** The screen of the product that has the address where the defect happened. */
 function screenAt(atlas: Atlas, at: string): string | undefined {
   const found = atlas.journeys.map((j) => j.route).filter((route) => route !== '*' && isAt(route, at));
-  // `/produto/novo` is also `/produto/:id`, and the fixed address is the one that opens.
+  // `/product/new` is also `/product/:id`, and the fixed address is the one that opens.
   return found.find((route) => !/[:*]/.test(route)) ?? found[0];
 }
 
@@ -151,7 +151,8 @@ async function provoke(visit: Visitor, path: string[], group: Recipe[]): Promise
     detail,
     errors,
   });
-  const closed = ({ stuck }: Visit) => `Sem defeito nenhum, a tela já não abre. ${stuck ?? ''}`.trim();
+  const closed = ({ stuck }: Visit) =>
+    `The screen does not open even without a defect. ${stuck ?? ''}`.trim();
   const before = await visit(path);
   if (before.stuck || !before.screen.final.length) return group.map(() => missed(closed(before)));
 
@@ -163,7 +164,7 @@ async function provoke(visit: Visitor, path: string[], group: Recipe[]): Promise
   if (!alike(before.screen, after.screen))
     return group.map(() =>
       missed(
-        'Sem defeito nenhum, a tela mudou inteira de uma visita para a outra. A sessão pode ter expirado.',
+        'Without any defect, the whole screen changed from one visit to the next. The session may have expired.',
       ),
     );
   const usual = new Set([...before.errors, ...after.errors]);
@@ -176,7 +177,7 @@ async function provoke(visit: Visitor, path: string[], group: Recipe[]): Promise
       if (!found.at)
         return missed(
           found.stuck ??
-            'A tela não chegou a usar o que seria quebrado. Descreva o caminho em lab.paths, no codelore.yml, ou use --login se o produto pede para entrar.',
+            'The screen never used the thing we would break. Describe the path in lab.paths, in codelore.yml, or use --login if the product requires sign-in.',
           errors,
         );
       let healthy = [before, after] as [Visit, Visit];
@@ -195,7 +196,7 @@ async function provoke(visit: Visitor, path: string[], group: Recipe[]): Promise
 function whyNot({ calls }: Visit, inject: Injection): string | undefined {
   if (inject.type !== 'request') return undefined;
   if (inject.url === null)
-    return 'O endereço deste módulo não está no código. Informe em lab.remotes, no codelore.yml.';
+    return 'The code does not have the address of this module. Set it in lab.remotes, in codelore.yml.';
   const pattern = new RegExp(inject.url);
   const same = calls.filter(
     ({ url, method }) => pattern.test(url) && (!inject.method || method === inject.method),
@@ -205,9 +206,9 @@ function whyNot({ calls }: Visit, inject: Injection): string | undefined {
   const { status } = same[0]!;
   const fix =
     status === 401 || status === 403
-      ? 'Se o produto pede para entrar, use --login.'
-      : 'Coloque o que falta no ar e rode de novo.';
-  return `Sem defeito nenhum, isto já falha neste ambiente (${status ? `resposta ${status}` : 'sem resposta'}). ${fix}`;
+      ? 'If the product requires sign-in, use --login.'
+      : 'Start whatever is missing and run it again.';
+  return `This already fails in this environment without any defect (${status ? `status ${status}` : 'no response'}). ${fix}`;
 }
 
 async function visit(
@@ -219,12 +220,12 @@ async function visit(
 ): Promise<Visit> {
   const context = await browser.newContext({
     serviceWorkers: 'block',
-    locale: 'pt-BR',
+    locale: 'en-US',
     storageState: session?.state,
   });
   if (session) await context.addInitScript(fillTab, { origin: new URL(url).origin, tab: session.tab });
   const page = await context.newPage();
-  // The product may live in a folder (`https://host/loja`) or after a `#` (`https://host/#`).
+  // The product may live in a folder (`https://host/store`) or after a `#` (`https://host/#`).
   const base = url.replace(/\/+$/, '');
   const seen = new Set<string>();
   const errors = new Set<string>();
@@ -273,7 +274,7 @@ async function visit(
     }
   } catch (error) {
     // One visit that goes wrong cannot take the results of the others with it.
-    stuck = `O navegador não conseguiu seguir: ${mask((error as Error).message.split('\n')[0]!).slice(0, 200)}`;
+    stuck = `The browser could not continue: ${mask((error as Error).message.split('\n')[0]!).slice(0, 200)}`;
     at = undefined;
   } finally {
     await context.close();
@@ -311,7 +312,7 @@ async function take(page: Page, step: string, base: string): Promise<string | un
     else await element.fill(text, { timeout: LIMIT_MS });
     return undefined;
   } catch {
-    return `O caminho parou em "${action} ${target}": o elemento não apareceu na tela.`;
+    return `The path stopped at "${action} ${target}": the element did not appear on the screen.`;
   }
 }
 
@@ -324,7 +325,7 @@ async function spoil(page: Page, inject: Extract<Injection, { type: 'storage' }>
     return before !== null;
   }, inject);
   if (!stored && inject.value === null)
-    return `Nada tinha sido guardado em "${inject.key}", então não havia o que apagar. Descreva em lab.paths, no codelore.yml, um caminho que grave esse dado.`;
+    return `Nothing had been stored in "${inject.key}", so there was nothing to delete. In lab.paths, in codelore.yml, describe a path that saves this value.`;
   await page.addInitScript((key) => {
     const read = Storage.prototype.getItem;
     Storage.prototype.getItem = function (name) {
@@ -366,7 +367,7 @@ async function arrange(
   }
   await page.route(new RegExp(inject.url!), async (route) => {
     const request = route.request();
-    // The page itself may have the address that the defect breaks: the screen /pedidos that calls GET /pedidos.
+    // The page itself may have the address that the defect breaks: the screen /orders that calls GET /orders.
     const isPage = request.isNavigationRequest() && request.frame() === page.mainFrame();
     if (isPage || (inject.method && request.method() !== inject.method)) return route.fallback();
     reached();

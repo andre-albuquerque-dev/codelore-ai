@@ -18,18 +18,18 @@ export default function Cart() {
   }
 
   if (confirmation) {
-    return <Notice data-testid="order-confirmation">Pedido {confirmation} confirmado. Obrigado!</Notice>;
+    return <Notice data-testid="order-confirmation">Order {confirmation} confirmed. Thank you.</Notice>;
   }
 
-  if (items.length === 0) return <Notice data-testid="cart-empty">Seu carrinho está vazio.</Notice>;
+  if (items.length === 0) return <Notice data-testid="cart-empty">Your cart is empty.</Notice>;
 
   return (
     <section className="card" data-testid="cart">
-      <h1>Carrinho</h1>
+      <h1>Cart</h1>
       <ul>
         {items.map((item) => (
           <li key={item.id}>
-            {item.quantity} × {item.name} — <Price value={item.price * item.quantity} />
+            {item.quantity} × {item.name}: <Price value={item.price * item.quantity} />
           </li>
         ))}
       </ul>
@@ -37,10 +37,10 @@ export default function Cart() {
         Total: <Price value={totalPrice(items)} />
       </p>
       <Button data-testid="checkout" disabled={sending} onClick={checkout}>
-        {sending ? 'Enviando pedido…' : 'Finalizar pedido'}
+        {sending ? 'Sending order…' : 'Place order'}
       </Button>{' '}
       <Button data-testid="clear-cart" disabled={sending} onClick={clearCart}>
-        Esvaziar
+        Empty cart
       </Button>
     </section>
   );

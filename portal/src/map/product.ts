@@ -20,7 +20,7 @@ const stations: Station[] = atlas.repos.map((repo) => ({
   zone: repo.domain,
 }));
 if (links.some((link) => link.to === OUTSIDE))
-  stations.push({ id: OUTSIDE, title: 'Fora da análise', role: 'outside' });
+  stations.push({ id: OUTSIDE, title: 'Outside this analysis', role: 'outside' });
 
 /** The second line of a name is the folder, for who knows the code. Without room for it, the drawer shows it. */
 const explained = stations.map((station) => {

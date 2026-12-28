@@ -15,51 +15,51 @@ test('init accepts a folder full of repositories and never overwrites a file', (
   const root = folder({
     ...within('shell', { 'package.json': pkg() }),
     ...within('api', { '.git/HEAD': 'ref: refs/heads/main' }),
-    'notas/ideias.md': 'x',
+    'notes/ideas.md': 'x',
     'docs/package.json': pkg(),
   });
   const docs = join(root, 'docs');
-  writeFileSync(join(docs, '.gitignore'), 'meu\n');
-  const created = createWorkspace(docs, 'Loja', [root]);
+  writeFileSync(join(docs, '.gitignore'), 'mine\n');
+  const created = createWorkspace(docs, 'Store', [root]);
 
   const { config } = new Workspace(docs);
   assert.deepEqual(config.repos.map((repo) => repo.path).sort(), ['../api', '../shell']);
   assert.ok(!created.includes('.gitignore'));
-  assert.equal(readFileSync(join(docs, '.gitignore'), 'utf8'), 'meu\n');
+  assert.equal(readFileSync(join(docs, '.gitignore'), 'utf8'), 'mine\n');
   assert.ok(existsSync(join(docs, 'AGENTS.md')));
-  assert.deepEqual(createWorkspace(docs, 'Outra', [root]), []);
-  assert.throws(() => createWorkspace(docs, 'Loja', [join(root, 'nada')]), UserError);
+  assert.deepEqual(createWorkspace(docs, 'Other', [root]), []);
+  assert.throws(() => createWorkspace(docs, 'Store', [join(root, 'nothing')]), UserError);
 });
 
 test('documentation inside the repository it describes does not read itself nor enter git unfinished', async () => {
   const root = folder({
     'package.json': pkg(),
-    'README.md': '# Loja\n\nLoja.\n',
-    '.github/CODEOWNERS': '* maria.souza@loja.example @loja/compra\n',
-    'documentacao/.gitignore': 'node_modules/\n',
+    'README.md': '# Store\n\nStore.\n',
+    '.github/CODEOWNERS': '* maria.souza@store.example @store/checkout\n',
+    'documentation/.gitignore': 'node_modules/\n',
   });
-  const docs = join(root, 'documentacao');
-  createWorkspace(docs, 'Loja', [root]);
+  const docs = join(root, 'documentation');
+  createWorkspace(docs, 'Store', [root]);
   put(docs, {
-    'docs/rodar.md': '---\ntitle: Rodar\n---\n\n## Como instalar\n\nRode npm install e depois npm start.\n',
+    'docs/run.md': '---\ntitle: Run\n---\n\n## How to install\n\nRun npm install and then npm start.\n',
   });
   commit(root);
   const workspace = new Workspace(docs);
   const atlas = await buildAtlas(workspace);
   assert.deepEqual(
     atlas.pages.filter(({ section }) => section === 'library').map(({ title }) => title),
-    ['Loja'],
+    ['Store'],
   );
   assert.notEqual(Object.values(atlas.coverage)[0]!.setup.by, 'docs');
   assert.doesNotMatch(JSON.stringify(atlas), /maria\.souza/);
-  assert.match(JSON.stringify(atlas), /\*\*\*@loja\.example/);
+  assert.match(JSON.stringify(atlas), /\*\*\*@store\.example/);
 
   workspace.write(workspace.cache('atlas.json'), '{}');
   assert.equal(git(root, 'status', '--porcelain', '--untracked-files=all'), '');
 
-  assert.throws(() => createWorkspace(root, 'Loja', [root]), /raiz do repositório/);
-  put(root, { 'codelore.yml': 'name: Loja\nrepos:\n  - path: .\n' });
-  assert.throws(() => new Workspace(root), /raiz do repositório/);
+  assert.throws(() => createWorkspace(root, 'Store', [root]), /root of the repository/);
+  put(root, { 'codelore.yml': 'name: Store\nrepos:\n  - path: .\n' });
+  assert.throws(() => new Workspace(root), /root of the repository/);
 });
 
 test('a mistake in a file or in a command is told in one line that says where it is', () => {
@@ -72,19 +72,22 @@ test('a mistake in a file or in a command is told in one line that says where it
     }
     return '';
   };
-  assert.match(said('name: Loja\nrepos:\n\t- path: x\n'), /linha 3, .*tabulação[^]*- path: x/);
-  assert.match(said('name: Loja: a melhor\n'), /linha 1, há dois-pontos/);
-  assert.match(said('name: Loja\nrepos:\n  - path: ../a\n    title Menu\n'), /linha 4, falta o dois-pontos/);
+  assert.match(said('name: Store\nrepos:\n\t- path: x\n'), /line 3, .*tab\. Use spaces[^]*- path: x/);
+  assert.match(said('name: Store: the best\n'), /line 1, there is a colon/);
   assert.match(
-    said('name: Loja\nrepos:\n  - path: ../a\n     title: Menu\n'),
-    /linha 4, os espaços[^]*title: Menu/,
+    said('name: Store\nrepos:\n  - path: ../a\n    title Menu\n'),
+    /line 4, the colon after the field name is missing/,
   );
-  assert.match(said('name: "Loja\nrepos: []\n'), /falta fechar as aspas\.$/);
-  assert.match(said('name: Loja\nrepos: x\n'), /esperava[^]*→ em repos/);
+  assert.match(
+    said('name: Store\nrepos:\n  - path: ../a\n     title: Menu\n'),
+    /line 4, the indentation[^]*title: Menu/,
+  );
+  assert.match(said('name: "Store\nrepos: []\n'), /a closing quote is missing\.$/);
+  assert.match(said('name: Store\nrepos: x\n'), /expected[^]*→ at repos/);
 
   const cli = join(import.meta.dirname, '..', 'src', 'cli.ts');
   const { status, stderr } = spawnSync(process.execPath, [cli, 'scan', '--nmae', 'x'], { encoding: 'utf8' });
-  assert.deepEqual([status, stderr], [1, 'Não conheço a opção "--nmae". Veja: codelore --help\n']);
+  assert.deepEqual([status, stderr], [1, 'Unknown option "--nmae". See: codelore --help\n']);
 });
 
 test('each project starts with its own package manager, providers first', async () => {
@@ -101,10 +104,10 @@ test('each project starts with its own package manager, providers first', async 
       'yarn.lock': '',
       'webpack.config.js': `module.exports = { name: 'cart', exposes: { './Cart': './src/Cart' } };`,
     }),
-    'docs/leia.md': '',
+    'docs/readme.md': '',
   });
   const docs = join(root, 'docs');
-  createWorkspace(docs, 'Loja', [join(root, 'shell'), join(root, 'cart')]);
+  createWorkspace(docs, 'Store', [join(root, 'shell'), join(root, 'cart')]);
   const order = startOrder(await buildAtlas(new Workspace(docs)));
   assert.deepEqual(
     order.map(({ repo, install, command }) => [repo, install, command]),

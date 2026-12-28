@@ -65,56 +65,56 @@ const page = (id: string, section: Page['section'], rest: Partial<Page> = {}): P
   ...rest,
 });
 
-const cart = contract('module', 'casca', 'carrinho', 'cart/Cart');
-const orders = contract('api', 'carrinho', 'api', 'POST /orders');
+const cart = contract('module', 'shell', 'cart', 'cart/Cart');
+const orders = contract('api', 'cart', 'api', 'POST /orders');
 const recipe: Recipe = {
   id: 'error:POST /orders',
   failure: 'error',
-  title: 'POST /orders responde erro 500',
-  question: 'A pessoa sabe o que houve?',
-  repos: ['carrinho', 'api'],
+  title: 'POST /orders returns a 500 error',
+  question: 'Can the user tell what happened?',
+  repos: ['cart', 'api'],
   contract: orders.id,
-  journeys: ['casca:/carrinho'],
-  facts: ['carrinho/command/start'],
-  route: '/carrinho',
+  journeys: ['shell:/cart'],
+  facts: ['cart/command/start'],
+  route: '/cart',
   inject: { type: 'request', url: '/orders', reply: 'abort' },
-  steps: ['Abra a tela.', 'Envie o pedido.'],
-  console: 'window.fetch = quebra;',
+  steps: ['Open the screen.', 'Send the order.'],
+  console: 'window.fetch = broken;',
   playwright: '',
-  expected: ['Avisa a falha.', 'O botão volta.'],
+  expected: ['Warns about the failure.', 'The button works again.'],
   prediction: { survives: false, reason: '' },
-  mark: 'codigo-de-hoje',
+  mark: 'todays-code',
 };
 const HOSTILE = '</script><script>alert(1)</script><img src=x onerror=alert(1)><!--';
 const atlas: Atlas = {
   version: 1,
-  name: `Loja ${HOSTILE}`,
+  name: `Store ${HOSTILE}`,
   summary: HOSTILE,
   generatedAt: '2026-12-01T12:00:00Z',
   repos: [
-    repo('casca', 'shell'),
-    repo('catalogo', 'microfrontend'),
-    repo('carrinho', 'microfrontend', {
-      url: 'https://github.com/exemplo/loja',
+    repo('shell', 'shell'),
+    repo('catalog', 'microfrontend'),
+    repo('cart', 'microfrontend', {
+      url: 'https://github.com/example/store',
       commit: 'abc1234def',
-      folder: 'apps/carrinho/',
+      folder: 'apps/cart/',
     }),
     repo('api', 'service'),
   ],
   coverage: {},
-  facts: ['casca', 'catalogo', 'carrinho', 'api'].map(start),
-  contracts: [cart, orders, contract('module', 'casca', 'catalogo', 'catalog/List')],
+  facts: ['shell', 'catalog', 'cart', 'api'].map(start),
+  contracts: [cart, orders, contract('module', 'shell', 'catalog', 'catalog/List')],
   journeys: [
     {
-      id: 'casca:/carrinho',
-      page: 'tela-casca-carrinho',
-      title: 'Carrinho',
-      route: '/carrinho',
-      repos: ['casca', 'carrinho', 'api'],
+      id: 'shell:/cart',
+      page: 'screen-shell-cart',
+      title: 'Cart',
+      route: '/cart',
+      repos: ['shell', 'cart', 'api'],
       contracts: [cart.id, orders.id],
       steps: [
-        { repo: 'casca', file: 'a.ts', facts: [] },
-        { repo: 'carrinho', file: 'b.ts', via: cart.id, facts: [] },
+        { repo: 'shell', file: 'a.ts', facts: [] },
+        { repo: 'cart', file: 'b.ts', via: cart.id, facts: [] },
         { repo: 'api', file: 'c.ts', via: orders.id, facts: [] },
       ],
     },
@@ -134,36 +134,36 @@ const atlas: Atlas = {
   questions: [],
   material: [],
   glossary: [],
-  pages: [page('visao-geral', 'start', { body: HOSTILE, title: HOSTILE })],
+  pages: [page('overview', 'start', { body: HOSTILE, title: HOSTILE })],
 };
 
 test('every address survives the trip, and a broken one opens the map', () => {
-  for (const id of ['event:a>b:cart:add', 'error:POST /api/orders/:id?x=1#y', 'tela 100% çã'])
-    assert.deepEqual(parseRoute(formatRoute('contratos', id, { fato: id, vazio: undefined })), {
-      view: 'contratos',
+  for (const id of ['event:a>b:cart:add', 'error:POST /api/orders/:id?x=1#y', 'screen 100% çã'])
+    assert.deepEqual(parseRoute(formatRoute('contracts', id, { fact: id, empty: undefined })), {
+      view: 'contracts',
       id,
-      query: { fato: id },
+      query: { fact: id },
     });
-  assert.equal(parseRoute('#/nada/x').view, 'mapa');
-  assert.equal(parseRoute('').view, 'mapa');
-  assert.equal(parseRoute('#/pagina/%E0%A4%A').id, '%E0%A4%A');
+  assert.equal(parseRoute('#/nothing/x').view, 'map');
+  assert.equal(parseRoute('').view, 'map');
+  assert.equal(parseRoute('#/page/%E0%A4%A').id, '%E0%A4%A');
 });
 
 test('text of a page never becomes markup', () => {
   const pages = new Map([['repo-api', page('repo-api', 'repos')]]);
   const body = `<img src=x onerror="alert(1)"> <script>alert(1)</script>
 
-<iframe src="https://exemplo.com"></iframe>
+<iframe src="https://example.com"></iframe>
 
-[a](javascript:alert(1)) [b](JaVaScRiPt:alert(1)) [c](data:text/html,x) [d](&#106;avascript:alert(1)) [e](//exemplo.com) [f](vbscript:x)
+[a](javascript:alert(1)) [b](JaVaScRiPt:alert(1)) [c](data:text/html,x) [d](&#106;avascript:alert(1)) [e](//example.com) [f](vbscript:x)
 
-![retrato](https://exemplo.com/rastreio.png)
+![portrait](https://example.com/tracker.png)
 
 | <img src=x onerror=alert(1)> | [g](javascript:alert(1)) |
 | --- | --- |
 | <b>x</b> | \`<img>\` |
 
-[ok](https://exemplo.com/a) [página](page:repo-api) [mapa](view:map) [defeito](recipe:${encodeURIComponent(recipe.id)}) [falta](page:nada)`;
+[ok](https://example.com/a) [page](page:repo-api) [map](view:map) [defect](recipe:${encodeURIComponent(recipe.id)}) [missing](page:nothing)`;
   const { content } = renderMarkdown(body, {
     link: (href) => openable(href, pages),
     citation: () => null,
@@ -174,38 +174,38 @@ test('text of a page never becomes markup', () => {
   assert.doesNotMatch(html, /<(img|script|iframe|b)\b/i);
   assert.deepEqual(
     [...html.matchAll(/href="([^"]*)"/g)].map(([, href]) => href),
-    ['https://exemplo.com/a', '#/repositorios/repo-api', '#/mapa', '#/laboratorio/error:POST%20/orders'],
+    ['https://example.com/a', '#/repos/repo-api', '#/map', '#/lab/error:POST%20/orders'],
   );
-  assert.match(html, /retrato/);
+  assert.match(html, /portrait/);
 });
 
 test('every word a reader sees was in a sentence somebody checked', () => {
-  const body = `Abertura *forte* com [atalho](view:map).
-## Título colado
-Texto abaixo do título.
+  const body = `A *strong* opening with a [shortcut](view:map).
+## Heading stuck to the text
+Text below the heading.
 {{map}}
-Texto abaixo do bloco.
+Text below the block.
 
-Título antigo
+Old style heading
 ---
 
-> Citação de alguém,
-em duas linhas.
+> A quote from someone,
+in two lines.
 
 - Item
-  - Item de dentro
+  - Inside item
 
-    Parágrafo do item
+    Paragraph of the item
 
-1. Passo com \`codigo\`
+1. Step with \`code\`
 
-| Causa | Efeito |
+| Cause | Effect |
 | --- | --- |
-| Queda | Tela em branco |
+| Outage | Blank screen |
 
-![Retrato](https://exemplo.com/x.png "dica")
+![Portrait](https://example.com/x.png "tooltip")
 
-[Sumiu]: https://exemplo.com "Escondido"
+[Gone]: https://example.com "Hidden"
 `;
   const { content } = renderMarkdown(body, {
     link: () => undefined,
@@ -215,10 +215,10 @@ em duas linhas.
   });
   const words = (text: string) => new Set(text.match(/\p{L}+/gu));
   const seen = words(renderToStaticMarkup(createElement('div', null, content)).replace(/<[^>]*>/g, ' '));
-  const claims = claimsOf({ title: 'Página', summary: 'Resumo da página.', body });
-  assert.ok(seen.has('dentro') && seen.has('branco') && seen.has('Retrato'));
+  const claims = claimsOf({ title: 'Page', summary: 'Summary of the page.', body });
+  assert.ok(seen.has('Inside') && seen.has('Blank') && seen.has('Portrait'));
   assert.deepEqual([...seen.difference(words(claims.map(({ text }) => text).join(' ')))], []);
-  assert.ok(claims.some(({ text }) => text === 'Queda: Tela em branco'));
+  assert.ok(claims.some(({ text }) => text === 'Outage: Blank screen'));
 });
 
 test('a page opens only known addresses, whatever the Markdown library lets through', () => {
@@ -230,42 +230,42 @@ test('a page opens only known addresses, whatever the Markdown library lets thro
     'data:text/html,x',
     'vbscript:x',
     'file:///etc/passwd',
-    'blob:https://exemplo.com/x',
-    '//exemplo.com',
-    'view:nada',
+    'blob:https://example.com/x',
+    '//example.com',
+    'view:nothing',
     'https://',
   ])
     for (const from of [undefined, source]) assert.equal(openable(href, new Map(), from), undefined, href);
-  assert.deepEqual(openable('https://exemplo.com', new Map()), {
-    href: 'https://exemplo.com',
+  assert.deepEqual(openable('https://example.com', new Map()), {
+    href: 'https://example.com',
     external: true,
   });
 });
 
 test('documents of the library reach each other, and nothing outside', () => {
   const target = { source: { repo: 'api', file: 'docs/b.md' } };
-  const pages = new Map([['acervo-api-docs-b-md', page('acervo-api-docs-b-md', 'library', target)]]);
+  const pages = new Map([['material-api-docs-b-md', page('material-api-docs-b-md', 'library', target)]]);
   const source = { repo: 'api', file: 'docs/a.md' };
-  assert.equal(openable('b.md', pages, source)?.href, '#/pagina/acervo-api-docs-b-md');
-  assert.equal(openable('../segredo.md', pages, source), undefined);
+  assert.equal(openable('b.md', pages, source)?.href, '#/page/material-api-docs-b-md');
+  assert.equal(openable('../secret.md', pages, source), undefined);
   assert.equal(openable('b.md', pages), undefined);
 });
 
 test('citations and blocks reach their handlers, except inside code', () => {
   const seen: string[] = [];
   const { headings } = renderMarkdown(
-    'Usa a porta [[api/port/4000]].\n\n{{map}}\n\n{{journey casca:/carrinho}}\n\n```\n{{map}}\n```\n\n## Como rodar\n\n## Como rodar',
+    'Uses port [[api/port/4000]].\n\n{{map}}\n\n{{journey shell:/cart}}\n\n```\n{{map}}\n```\n\n## How to run\n\n## How to run',
     {
       link: () => undefined,
-      citation: (id) => void seen.push(`fato ${id}`),
-      block: (name, target) => void seen.push(`bloco ${name} ${target ?? ''}`.trim()),
+      citation: (id) => void seen.push(`fact ${id}`),
+      block: (name, target) => void seen.push(`block ${name} ${target ?? ''}`.trim()),
       wide: (_tag, _label, child) => child,
     },
   );
-  assert.deepEqual(seen, ['fato api/port/4000', 'bloco map', 'bloco journey casca:/carrinho']);
+  assert.deepEqual(seen, ['fact api/port/4000', 'block map', 'block journey shell:/cart']);
   assert.deepEqual(
     headings.map((heading) => heading.id),
-    ['como-rodar', 'como-rodar-2'],
+    ['how-to-run', 'how-to-run-2'],
   );
 });
 
@@ -289,31 +289,31 @@ test('the break-even needs every number and never guesses one', () => {
   assert.equal(minutesToPayOff({ ...full, people: undefined }), undefined);
   assert.equal(minutesToPayOff({ ...full, adoption: 0 }), undefined);
   assert.equal(minutesToPayOff({ ...full, adoption: 120 }), undefined);
-  assert.equal(duration(125), '2 horas e 5 minutos');
-  assert.equal(duration(0.5), '30 segundos');
+  assert.equal(duration(125), '2 hours and 5 minutes');
+  assert.equal(duration(0.5), '30 seconds');
 });
 
 test('an answer becomes one valid line of YAML', () => {
-  const text = 'Time "Pagamentos":\n canal #ajuda';
+  const text = 'Team "Payments":\n channel #help';
   assert.deepEqual(parse(answerLine('owner:api', text, "Ana d'Ávila", '2026-12-25')), {
-    'owner:api': { answer: 'Time "Pagamentos": canal #ajuda', by: "Ana d'Ávila", at: '2026-12-25' },
+    'owner:api': { answer: 'Team "Payments": channel #help', by: "Ana d'Ávila", at: '2026-12-25' },
   });
 });
 
 test('the defect report carries steps, what was confirmed and the lines at the exact commit', () => {
   const report = defectReport(atlas, recipe, {
     effect: 'broke',
-    note: 'Ficou parada.',
-    environment: 'homologação',
+    note: 'It froze.',
+    environment: 'staging',
     met: [1],
-    day: '25/12/2026',
+    day: 'Dec 25, 2026',
   });
-  assert.match(report, /^# POST \/orders responde erro 500: quebrou\n/);
-  assert.match(report, /1\. Abra a tela\.\n2\. Envie o pedido\./);
-  assert.match(report, /- \[ \] Avisa a falha\.\n- \[x\] O botão volta\./);
+  assert.match(report, /^# POST \/orders returns a 500 error: broke\n/);
+  assert.match(report, /1\. Open the screen\.\n2\. Send the order\./);
+  assert.match(report, /- \[ \] Warns about the failure\.\n- \[x\] The button works again\./);
   assert.match(
     report,
-    /\[`src\/a\.ts:10`\]\(https:\/\/github\.com\/exemplo\/loja\/blob\/abc1234def\/apps\/carrinho\/src\/a\.ts#L10-L12\)/,
+    /\[`src\/a\.ts:10`\]\(https:\/\/github\.com\/example\/store\/blob\/abc1234def\/apps\/cart\/src\/a\.ts#L10-L12\)/,
   );
 });
 
@@ -321,7 +321,7 @@ test('preparing a screen asks only for what it uses, in the order that works', (
   const { needs, traps } = prepare(atlas, atlas.journeys[0]!);
   assert.deepEqual(
     needs.map((need) => need.repo),
-    ['api', 'carrinho', 'casca'],
+    ['api', 'cart', 'shell'],
   );
   assert.deepEqual(
     traps.map((finding) => finding.rule),
@@ -330,23 +330,23 @@ test('preparing a screen asks only for what it uses, in the order that works', (
   // The product declares the address of the cart at another port, so nothing proves that it loads the local one.
   assert.deepEqual(
     needs.filter((need) => need.elsewhere).map((need) => need.repo),
-    ['carrinho'],
+    ['cart'],
   );
   assert.equal(
     commandsFor(atlas.repos[2]!, needs[1]!),
-    'git clone https://github.com/exemplo/loja\ncd loja/apps/carrinho\nnpm install\nnpm run start',
+    'git clone https://github.com/example/store\ncd store/apps/cart\nnpm install\nnpm run start',
   );
 });
 
 test('on the map whoever uses is on the left, cycles included, and names never cover each other', () => {
-  const stations: Station[] = ['casca', 'a', 'b', 'api', 'sozinho'].map((id) => ({
+  const stations: Station[] = ['shell', 'a', 'b', 'api', 'alone'].map((id) => ({
     id,
-    title: `Repositório ${id}`,
-    role: id === 'casca' ? 'shell' : 'other',
+    title: `Repository ${id}`,
+    role: id === 'shell' ? 'shell' : 'other',
   }));
   const links: Link[] = [
-    ['casca', 'a'],
-    ['casca', 'b'],
+    ['shell', 'a'],
+    ['shell', 'b'],
     ['a', 'b'],
     ['b', 'a'],
     ['a', 'api'],
@@ -355,7 +355,7 @@ test('on the map whoever uses is on the left, cycles included, and names never c
   const map = layoutMap(stations, links);
   const x = (id: string) => map.stations.find((station) => station.id === id)!.x;
   assert.equal(map.stations.length, stations.length);
-  assert.ok(x('casca') < x('a') && x('a') < x('api') && x('b') < x('api'));
+  assert.ok(x('shell') < x('a') && x('a') < x('api') && x('b') < x('api'));
   for (const link of links) assert.ok(map.routes.get(link.contract)!.length > 0, link.contract);
 
   const phone = { width: 340, height: 420 };

@@ -8,6 +8,7 @@ import type { Fact, Repo, RepoRole } from '../model.ts';
 import { calleeName, isScript, Project, property, walk, type Module } from './ast.ts';
 import { Collector } from './collector.ts';
 import { firstParagraph, scanDocs } from './docs.ts';
+import { scanLanguages } from './languages.ts';
 import { parseJson, scanManifest } from './manifest.ts';
 import { CONFIG_FILE, scanSource, scanTemplates, TEST_FILE, type SourceScan } from './source.ts';
 
@@ -65,6 +66,7 @@ export async function scanRepo(source: RepoSource): Promise<ScannedRepo> {
   const manifest = scanManifest(files, facts, source.root);
   const project = new Project(files, pathAliases(files));
   const found = scanSource(project, facts, manifest.dependencies, manifest.name ?? id);
+  const other = scanLanguages(files, facts, (path) => existsSync(join(source.root, path)));
   scanTemplates(files, facts);
   scanPorts(project, facts);
   await scanDocs(source.root, files, facts, history);
@@ -74,7 +76,7 @@ export async function scanRepo(source: RepoSource): Promise<ScannedRepo> {
       facts.add('secret', `${path}:${line}`, { level }, path, line);
 
   const sourceFiles = [...files.keys()].filter(
-    (path) => isScript(path) || /\.(css|scss|less|html|java|cs|py|go|rb|php|kt)$/.test(path),
+    (path) => isScript(path) || /\.(css|scss|less|html|erb|java|cs|py|go|rb|php|kt)$/.test(path),
   );
   project.release();
   const readme = [...files].find(([path]) => /^readme\.(md|mdx|markdown)$/i.test(path))?.[1] ?? '';
@@ -84,7 +86,7 @@ export async function scanRepo(source: RepoSource): Promise<ScannedRepo> {
       title: source.title ?? id,
       summary: source.summary ?? manifest.description ?? firstParagraph(readme),
       told: Boolean(source.summary),
-      role: source.role ?? guessRole(facts, manifest.isPackage),
+      role: source.role ?? guessRole(facts, manifest.isPackage || other.isPackage),
       domain: source.domain,
       team: source.team,
       ...head,
@@ -96,22 +98,22 @@ export async function scanRepo(source: RepoSource): Promise<ScannedRepo> {
           .concat(facts.all('dependency').map((fact) => `${fact.name}@${fact.data.version}`))
           .join('\n'),
       ),
-      stack: manifest.stack,
+      stack: [...manifest.stack, ...other.stack],
       files: files.size,
       lines: sourceFiles.reduce((sum, path) => sum + files.get(path)!.split('\n').length, 0),
     },
     note:
       [
         !underGit
-          ? 'sem git, então li todos os arquivos da pasta'
+          ? 'no git here, so every file in the folder was read'
           : (await isShallow(source.root)) &&
-            'clone raso, sem dados de quem conhece o código. Para ter, rode: git fetch --unshallow',
-        manifest.broken && 'o package.json não abre como JSON, então comandos e dependências ficaram de fora',
+            'shallow clone, so nothing about who knows the code. To get it, run: git fetch --unshallow',
+        manifest.broken && 'package.json is not valid JSON, so its commands and dependencies were left out',
       ]
         .filter(Boolean)
         .join('; ') || undefined,
     files,
-    packageName: manifest.name,
+    packageName: manifest.name ?? other.name,
     provides: [],
     facts: facts.facts,
     places: facts.places,
@@ -125,6 +127,9 @@ export async function scanRepo(source: RepoSource): Promise<ScannedRepo> {
       existsSync(join(source.root, '.envrc')) ||
       [...manifest.dependencies].some((name) => ENV_READER.test(name)) ||
       facts.all('runtime').some((fact) => fact.name === 'bun') ||
+      facts
+        .all('dependency')
+        .some((fact) => /dotenv|decouple|pydantic-settings|environ|laravel/i.test(fact.name)) ||
       [...files].some(
         ([path, text]) =>
           /(^|\/)(docker-)?compose[\w.-]*\.ya?ml$/.test(path) ||

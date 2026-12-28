@@ -9,7 +9,7 @@ import { claimsOf, type Draft } from './draft.ts';
 const VIEWS = ['map', 'lab', 'panel', 'start', 'screens', 'contracts', 'repos', 'documents'];
 const INLINE_CODE = /`([^`\n]+)`/g;
 const EMPTY_WORDS =
-  /\b(simplesmente|facilmente|obviamente|robust[oa]s?|poderos[oa]s?|vale (?:ressaltar|destacar|lembrar|notar)|é importante (?:notar|ressaltar|destacar|lembrar)|em resumo|neste documento|nesta página)\b/i;
+  /\b(simply|easily|obviously|seamless(?:ly)?|robust|powerful|worth noting|it is important to (?:note|remember)|in summary|in this document|on this page)\b/i;
 
 /** Problems of any page, whoever wrote it. Code finds them without understanding the text. */
 export function inspectPage(body: string, atlas: Atlas, isFact: (id: string) => boolean): string[] {
@@ -21,12 +21,14 @@ export function inspectPage(body: string, atlas: Atlas, isFact: (id: string) => 
   for (const id of citationsIn(body))
     if (!isFact(id))
       problems.push(
-        `A citação [[${id}]] não leva a nenhuma prova. Use um identificador da ordem ou linhas que existam.`,
+        `The citation [[${id}]] leads to no proof. Use an identifier from the order, or lines that exist.`,
       );
   for (const line of body.split('\n').filter((text) => text.includes('{{'))) {
     const [, name, target] = BLOCK_LINE.exec(line.trim()) ?? [];
     if (!name || !resolveBlock(atlas, name, target))
-      problems.push(`O bloco "${line.trim()}" não existe. Copie os blocos da versão atual, um por linha.`);
+      problems.push(
+        `The block "${line.trim()}" does not exist. Copy the blocks of the current version, one per line.`,
+      );
   }
 
   const leads = (href: string) => {
@@ -36,20 +38,20 @@ export function inspectPage(body: string, atlas: Atlas, isFact: (id: string) => 
     return scheme === 'view' ? VIEWS.includes(id) : /^https?$/.test(scheme ?? '');
   };
   const nowhere = (link: string) =>
-    `O link "${link}" não leva a lugar nenhum. Use page:, view: ou recipe: com um destino que exista.`;
+    `The link "${link}" leads nowhere. Use page:, view: or recipe: with a target that exists.`;
   for (const { kind, text, links } of pieces) {
     if (kind === 'code' || kind === 'block') continue;
     for (const { label, href, image } of links)
-      if (image) problems.push(`Remova a imagem "${label || href}". As páginas não carregam imagens.`);
+      if (image) problems.push(`Remove the image "${label || href}". Pages do not load images.`);
       else if (!leads(href)) problems.push(nowhere(`[${label}](${href})`));
     const loose = text.replace(INLINE_CODE, '');
     // What Markdown refuses to turn into a link stays on the page as text.
     const broken = /\[[^\]]*\]\([^)]*\)?/.exec(loose);
     if (broken) problems.push(nowhere(broken[0]));
-    if (/<\/?[a-z!][^>]*>/i.test(loose)) problems.push('Remova o HTML. Use só Markdown.');
+    if (/<\/?[a-z!][^>]*>/i.test(loose)) problems.push('Remove the HTML. Use only Markdown.');
   }
   if (redact(body).secrets.length)
-    problems.push('O texto contém algo que parece uma senha ou chave. Remova.');
+    problems.push('The text has something that looks like a password or a key. Remove it.');
   return [...new Set(problems)];
 }
 
@@ -74,20 +76,20 @@ export function inspectDraft(draft: Draft, { order, template, conclusions, says 
     new Set(piecesOf(markdown).flatMap(({ kind, text }) => (kind === 'block' ? text : [])));
 
   for (const block of blocks(template).difference(blocks(draft.body)))
-    problems.push(`Falta o bloco ${block}. Ele traz os dados que o texto comenta.`);
+    problems.push(`The block ${block} is missing. It brings the data that the text comments on.`);
   if (pieces.some(({ kind }) => kind === 'code'))
     problems.push(
-      'Remova os blocos de código. Comandos vêm dos blocos {{...}} e o código aparece pelas citações.',
+      'Remove the code blocks. Commands come from the {{...}} blocks, and code shows through the citations.',
     );
   for (const { text } of claims)
     for (const [, name] of text.matchAll(INLINE_CODE))
       if (!shown.includes(flat(name!)))
-        problems.push(`\`${name}\` não aparece na ordem. Só cite nomes que você viu.`);
+        problems.push(`\`${name}\` is not in the order. Only use names you have seen.`);
   const outside = pieces.flatMap(({ links }) => links).find(({ href }) => /^https?:/.test(href))?.href;
   const address = outside ?? claims.find(({ text }) => ADDRESS.test(text.replace(INLINE_CODE, '')))?.text;
   if (address)
     problems.push(
-      `Remova o endereço externo em "${start(address)}". O texto só leva a page:, view: e recipe:.`,
+      `Remove the external address in "${start(address)}". The text only links to page:, view: and recipe:.`,
     );
 
   const general = amounts(conclusions.join('\n'));
@@ -99,31 +101,31 @@ export function inspectDraft(draft: Draft, { order, template, conclusions, says 
         ![general, ...proof.map((id) => told.get(id)!)].some((set) => has(set, number))
       )
         problems.push(
-          `O número ${number} em "${start(text)}" não aparece na prova citada ali nem nas conclusões. Cite a prova certa ou corte. Não estime.`,
+          `The number ${number} in "${start(text)}" is not in the proof cited there, nor in the conclusions. Cite the right proof or cut it. Do not estimate.`,
         );
 
   const headings = pieces.filter(({ kind }) => kind === 'heading');
   if (headings.some(({ level }) => level === 1 || level > 3))
-    problems.push('Use só títulos de nível 2 e 3. O título da página já aparece sozinho.');
+    problems.push('Use only level 2 and 3 headings. The page title already shows on its own.');
   for (const [i, { kind, level, text }] of pieces.entries()) {
     const next = pieces[i + 1];
     if (kind === 'heading' && (!next || (next.kind === 'heading' && next.level <= level)))
-      problems.push(`A seção "${text}" está vazia.`);
+      problems.push(`The section "${text}" is empty.`);
     if (kind === 'text' && text.search(INLINE_CODE) >= 0 && !pieces[i]!.proof.length)
       problems.push(
-        `Falta a prova em: "${start(text)}". Cite o fato ou as linhas que sustentam a frase. Para o que o laboratório viu, use o link recipe: do defeito.`,
+        `Proof is missing in: "${start(text)}". Cite the fact or the lines that support the sentence. For what the lab saw, use the recipe: link of the defect.`,
       );
   }
 
   for (const { text } of claims)
-    if (text.split(/\s+/).length > 35) problems.push(`Frase longa demais, divida: "${start(text)}".`);
+    if (text.split(/\s+/).length > 35) problems.push(`Sentence too long, split it: "${start(text)}".`);
   const prose = claims.map(({ text }) => text).join('\n');
-  if (/[—–]/.test(prose)) problems.push('Troque o travessão por vírgula, dois pontos ou ponto.');
+  if (/[—–]/.test(prose)) problems.push('Replace the dash with a comma, a colon or a period.');
   const empty = EMPTY_WORDS.exec(prose);
-  if (empty) problems.push(`Corte "${empty[0]}": não acrescenta nada.`);
+  if (empty) problems.push(`Cut "${empty[0]}": it adds nothing.`);
   const words = prose.split(/\s+/).length;
   if (words > 900)
-    problems.push(`O texto tem ${words} palavras. Fique abaixo de 900: corte o que os blocos já mostram.`);
+    problems.push(`The text has ${words} words. Stay under 900: cut what the blocks already show.`);
   return [...new Set(problems)];
 }
 

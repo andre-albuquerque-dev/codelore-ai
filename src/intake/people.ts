@@ -15,7 +15,7 @@ function isCpf(digits: string): boolean {
   return !/^(\d)\1+$/.test(digits) && check(9) && check(10);
 }
 
-/** E-mails, phones and CPF numbers. An address keeps its domain, which says the company and not the person. */
+/** E-mails, phones, Social Security and CPF numbers. An address keeps its domain, which says the company and not the person. */
 export const withoutContacts = (text: string): string =>
   text
     .replace(
@@ -23,6 +23,10 @@ export const withoutContacts = (text: string): string =>
       '***@',
     )
     .replace(/(?<![\w.-])\d{3}\.\d{3}\.\d{3}-\d{2}(?![\w-])/g, '***')
+    .replace(/(?<![\w.])\+1[ .-]?\(?[2-9]\d{2}\)?[ .-]?\d{3}[ .-]?\d{4}(?!\d)/g, '***')
+    // `555-867-5309` and `123-45-6789`.
+    .replace(/(?<![\w.,-])(?:1[ .-])?[2-9]\d{2}([ .-])\d{3}\1\d{4}(?![\w-])/g, '***')
+    .replace(/(?<![\w.,-])(?!000|666|9)\d{3}-(?!00)\d{2}-(?!0000)\d{4}(?![\w-])/g, '***')
     .replace(/(?<![\w.,-])\d{11}(?![\w-])/g, (digits) =>
       isCpf(digits) || /^[1-9]{2}9/.test(digits) ? '***' : digits,
     )
@@ -35,9 +39,9 @@ const NOT_A_PERSON =
   /\d|^(sala|room|speaker|palestrante|locutor|participante|usu[áa]rio|convidad[oa]|guest|unknown|desconhecid[oa]|meeting|reuni[ãa]o)(?!\p{L})/iu;
 const fold = (word: string) => word.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-/** `Pessoa 1`, `Pessoa 2`, in the order they speak, and the same names taken out of what is said. */
+/** `Person 1`, `Person 2`, in the order they speak, and the same names taken out of what is said. */
 export function anonymous(speakers: string[]) {
-  const labels = new Map(speakers.map((name, i) => [name, `Pessoa ${i + 1}`]));
+  const labels = new Map(speakers.map((name, i) => [name, `Person ${i + 1}`]));
   /** Which speakers have this word in the name, and whether it is what people call them. */
   const words = new Map<string, { who: number[]; first: boolean }>();
   for (const [i, name] of speakers.entries()) {
@@ -66,7 +70,7 @@ export function anonymous(speakers: string[]) {
       .replace(/\uE000[\d,]+\uE001(?:\s+(?:d[aeo]s?\s+)?\uE000[\d,]+\uE001)*/g, (run) => {
         const each = [...run.matchAll(/\uE000([\d,]+)\uE001/g)].map(([, who]) => who!.split(','));
         const same = each.reduce((a, b) => a.filter((who) => b.includes(who)));
-        return (same.length ? [same] : each).map((who) => `Pessoa ${who.join(' ou ')}`).join(' ');
+        return (same.length ? [same] : each).map((who) => `Person ${who.join(' or ')}`).join(' ');
       });
   return { labels, hide };
 }

@@ -200,7 +200,7 @@
     {
       "rule": "contract-untested",
       "repos": ["aurora-account", "aurora-cart", "aurora-catalog", "aurora-shell"],
-      "about": "contratos"
+      "about": "contracts"
     },
     {
       "rule": "repo-without-owner",
@@ -234,140 +234,140 @@
       "target": "module:cart",
       "url": "/",
       "verdict": "broke",
-      "seen": "A página inteira fica em branco, sem cabeçalho nem mensagem."
+      "seen": "The whole page goes blank, with no header and no message."
     },
     {
       "failure": "down",
       "target": "module:cart",
-      "url": "/carrinho",
+      "url": "/cart",
       "verdict": "broke",
-      "seen": "A página inteira fica em branco, sem cabeçalho nem mensagem."
+      "seen": "The whole page goes blank, with no header and no message."
     },
     {
       "failure": "down",
       "target": "module:catalog",
       "url": "/",
       "verdict": "degraded",
-      "seen": "O cabeçalho continua e aparece \"O catálogo está indisponível no momento.\""
+      "seen": "The header stays and shows \"The catalog is unavailable right now.\""
     },
     {
       "failure": "down",
       "target": "module:catalog",
-      "url": "/produto/p1",
+      "url": "/product/p1",
       "verdict": "degraded",
-      "seen": "O cabeçalho continua e aparece \"Não foi possível abrir este produto agora.\""
+      "seen": "The header stays and shows \"Could not open this product right now.\""
     },
     {
       "failure": "down",
       "target": "module:account",
-      "url": "/conta",
+      "url": "/account",
       "verdict": "degraded",
-      "seen": "O cabeçalho continua e aparece \"A área da conta está indisponível no momento.\""
+      "seen": "The header stays and shows \"The account area is unavailable right now.\""
     },
     {
       "failure": "error",
       "target": "POST /api/orders",
-      "url": "/carrinho",
+      "url": "/cart",
       "verdict": "broke",
-      "seen": "O botão fica em \"Enviando pedido…\" e desabilitado, sem nenhuma mensagem de erro."
+      "seen": "The button stays on \"Sending order…\" and disabled, with no error message."
     },
     {
       "failure": "down",
       "target": "POST /api/orders",
-      "url": "/carrinho",
+      "url": "/cart",
       "verdict": "broke",
-      "seen": "O botão fica em \"Enviando pedido…\" e desabilitado, sem nenhuma mensagem de erro."
+      "seen": "The button stays on \"Sending order…\" and disabled, with no error message."
     },
     {
       "failure": "invalid",
       "target": "POST /api/orders",
-      "url": "/carrinho",
+      "url": "/cart",
       "verdict": "broke",
-      "seen": "O botão fica em \"Enviando pedido…\" e desabilitado, sem nenhuma mensagem de erro."
+      "seen": "The button stays on \"Sending order…\" and disabled, with no error message."
     },
     {
       "failure": "error",
       "target": "GET /api/products",
       "url": "/",
       "verdict": "degraded",
-      "seen": "Aparece \"Não foi possível carregar os produtos.\" com o botão \"Tentar de novo\"."
+      "seen": "Shows \"Could not load the products.\" with a \"Try again\" button."
     },
     {
       "failure": "down",
       "target": "GET /api/products",
       "url": "/",
       "verdict": "degraded",
-      "seen": "Aparece \"Não foi possível carregar os produtos.\" com o botão \"Tentar de novo\"."
+      "seen": "Shows \"Could not load the products.\" with a \"Try again\" button."
     },
     {
       "failure": "empty",
       "target": "GET /api/products",
       "url": "/",
       "verdict": "degraded",
-      "seen": "Aparece \"Nenhum produto disponível por enquanto.\""
+      "seen": "Shows \"No products available right now.\""
     },
     {
       "failure": "invalid",
       "target": "GET /api/products",
       "url": "/",
       "verdict": "degraded",
-      "seen": "Aparece \"Não foi possível carregar os produtos.\" com o botão \"Tentar de novo\"."
+      "seen": "Shows \"Could not load the products.\" with a \"Try again\" button."
     },
     {
       "failure": "error",
       "target": "GET /api/products/:id",
-      "url": "/produto/p1",
+      "url": "/product/p1",
       "verdict": "degraded",
-      "seen": "Aparece \"Não foi possível carregar este produto.\" com o botão \"Tentar de novo\"."
+      "seen": "Shows \"Could not load this product.\" with a \"Try again\" button."
     },
     {
       "failure": "invalid",
       "target": "GET /api/products/:id",
-      "url": "/produto/p1",
+      "url": "/product/p1",
       "verdict": "degraded",
-      "seen": "Aparece \"Não foi possível carregar este produto.\" com o botão \"Tentar de novo\"."
+      "seen": "Shows \"Could not load this product.\" with a \"Try again\" button."
     },
     {
       "failure": "error",
       "target": "GET /api/account",
-      "url": "/conta",
+      "url": "/account",
       "verdict": "degraded",
-      "seen": "Aparece \"Não foi possível carregar sua conta.\" e o resto da loja continua funcionando."
+      "seen": "Shows \"Could not load your account.\" and the rest of the store keeps working."
     },
     {
       "failure": "down",
       "target": "GET /api/account",
-      "url": "/conta",
+      "url": "/account",
       "verdict": "degraded",
-      "seen": "Aparece \"Não foi possível carregar sua conta.\" e o resto da loja continua funcionando."
+      "seen": "Shows \"Could not load your account.\" and the rest of the store keeps working."
     },
     {
       "failure": "invalid",
       "target": "GET /api/account",
-      "url": "/conta",
+      "url": "/account",
       "verdict": "degraded",
-      "seen": "Aparece \"Não foi possível carregar sua conta.\" e o resto da loja continua funcionando."
+      "seen": "Shows \"Could not load your account.\" and the rest of the store keeps working."
     },
     {
       "failure": "invalid",
       "target": "aurora.session",
-      "url": "/conta",
+      "url": "/account",
       "verdict": "survived",
-      "seen": "A tela trata como visitante e mostra \"Entre para ver sua conta.\""
+      "seen": "The screen treats the person as a visitor and shows \"Sign in to see your account.\""
     },
     {
       "failure": "invalid",
       "target": "aurora.cart",
       "url": "/",
       "verdict": "broke",
-      "seen": "A página inteira fica em branco, sem cabeçalho nem mensagem."
+      "seen": "The whole page goes blank, with no header and no message."
     },
     {
       "failure": "invalid",
       "target": "aurora.cart",
-      "url": "/carrinho",
+      "url": "/cart",
       "verdict": "broke",
-      "seen": "A página inteira fica em branco, sem cabeçalho nem mensagem."
+      "seen": "The whole page goes blank, with no header and no message."
     }
   ]
 }

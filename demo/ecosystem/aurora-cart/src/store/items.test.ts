@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addItem, countItems, totalPrice } from './items';
 
-const lamp = { id: 'p1', name: 'Luminária', price: 10 };
+const lamp = { id: 'p1', name: 'Lamp', price: 10 };
 
 describe('items', () => {
   it('increments the quantity of a repeated product', () => {

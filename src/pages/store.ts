@@ -64,8 +64,8 @@ export function parsePage(file: string, content: string): Page {
   const text = content.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
   const [, head, body = ''] = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text) ?? [];
   if (head === undefined)
-    throw new UserError(`docs/${file} precisa começar com um cabeçalho entre linhas "---", com title.`);
-  const header = `O cabeçalho de docs/${file}`;
+    throw new UserError(`docs/${file} must start with a header between "---" lines, with a title.`);
+  const header = `The header of docs/${file}`;
   const name = file.replace(/\.md$/, '');
   const {
     written,
@@ -76,9 +76,7 @@ export function parsePage(file: string, content: string): Page {
   } = validated(header, FrontMatter, parseYaml(header, head, 1));
   // Links, exports and commands find a page by its id, so one file cannot answer for another.
   if (id !== name)
-    throw new UserError(
-      `docs/${file} diz "id: ${id}". Use o nome do arquivo como id, ou renomeie o arquivo.`,
-    );
+    throw new UserError(`docs/${file} says "id: ${id}". Use the file name as the id, or rename the file.`);
   const hash = textHash({ ...page, body });
   const edited = page.author === 'agent' && written !== hash;
   const approved = approval?.text === hash;

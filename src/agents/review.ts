@@ -35,19 +35,20 @@ export function reviewOrder(
     [...new Set(claims.flatMap((claim) => claim.proof))].map((id, i) => [id, `P${i + 1}`]),
   );
   return [
-    '# Ordem de conferência',
-    `- Página: \`${page}\`\n- Rascunho: \`${hash}\``,
-    '## Conclusões da análise\n\nTiradas por código. Valem como prova para qualquer frase, desde que você diga em `by` quais usou.',
-    fenced('conclusoes', withinRoom(conclusions.map((line, i) => `C${i + 1} ${line}`))),
-    '## Provas',
-    fenced('provas', [...labels].map(([id, label]) => `${label} ${find(id)?.shown ?? ''}`).join('\n')),
-    '## Frases para conferir\n\nEntre parênteses, as provas que o autor indicou.',
+    '# Review order',
+    `- Page: \`${page}\`\n- Draft: \`${hash}\``,
+    'Write every `why` in US English.',
+    '## Conclusions of the analysis\n\nReached by code. They prove any sentence, as long as you list in `by` the ones you used.',
+    fenced('conclusions', withinRoom(conclusions.map((line, i) => `C${i + 1} ${line}`))),
+    '## Proofs',
+    fenced('proofs', [...labels].map(([id, label]) => `${label} ${find(id)?.shown ?? ''}`).join('\n')),
+    '## Sentences to check\n\nIn parentheses, the proofs the author pointed to.',
     fenced(
-      'frases',
+      'sentences',
       claims
         .map(
           ({ id, text, proof }) =>
-            `${id} (${proof.map((p) => labels.get(p)).join(', ') || 'sem prova'}): ${text}`,
+            `${id} (${proof.map((p) => labels.get(p)).join(', ') || 'no proof'}): ${text}`,
         )
         .join('\n'),
     ),
@@ -63,11 +64,11 @@ export function readVerdict(
 ): Verdict['claims'] | string {
   const verdict = readAnswer(Verdict, text);
   if (typeof verdict === 'string') return verdict;
-  if (verdict.draft !== hash) return `Esta conferência é de outro rascunho. O atual é ${hash}.`;
+  if (verdict.draft !== hash) return `This review is about another draft. The current one is ${hash}.`;
   const given = new Map(verdict.claims.map((claim) => [claim.id, claim]));
   const lines = new Map(conclusions.map((line, i) => [`C${i + 1}`, line]));
   const missing = claims.filter(({ id }) => !given.has(id)).map(({ id }) => id);
-  if (missing.length) return `Faltou conferir: ${missing.join(', ')}.`;
+  if (missing.length) return `Not reviewed yet: ${missing.join(', ')}.`;
   const unproven: string[] = [];
   const read = claims.map((claim) => {
     const one = given.get(claim.id)!;
@@ -78,6 +79,6 @@ export function readVerdict(
     return { ...one, by: one.by.map((name) => lines.get(name)!) };
   });
   if (unproven.length)
-    return `Diga em "by" as conclusões que sustentam: ${unproven.join(', ')}. Use só números da ordem, como C3. Se nenhuma sustenta, a frase é "unsupported".`;
+    return `List in "by" the conclusions that support: ${unproven.join(', ')}. Use only numbers from the order, such as C3. If none supports it, the sentence is "unsupported".`;
   return read;
 }

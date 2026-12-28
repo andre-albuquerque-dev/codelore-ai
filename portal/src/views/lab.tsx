@@ -37,20 +37,20 @@ const FAILURES = (Object.keys(FAILURE_TEXT) as Failure[]).filter((failure) =>
 const covered = new Set(sorted.flatMap((recipe) => [...recipe.journeys, ...recipe.repos]));
 
 export function Lab({ route }: { route: Route }) {
-  const { tela = '', com = '', falha = '', resultado = '' } = route.query;
+  const { screen = '', with: partner = '', failure = '', result = '' } = route.query;
   const [typed, setTyped] = useTypedQuery('q');
   const text = useDeferredValue(typed.trim().toLowerCase());
   const list = useMemo(
     () =>
       sorted.filter(
         (recipe) =>
-          (!tela || recipe.journeys.includes(tela)) &&
-          (!com || recipe.repos.includes(com)) &&
-          (!falha || recipe.failure === falha) &&
-          (!resultado || resultKey(recipe) === resultado) &&
+          (!screen || recipe.journeys.includes(screen)) &&
+          (!partner || recipe.repos.includes(partner)) &&
+          (!failure || recipe.failure === failure) &&
+          (!result || resultKey(recipe) === result) &&
           (!text || `${recipe.title} ${recipe.route} ${recipe.repos.join(' ')}`.toLowerCase().includes(text)),
       ),
-    [tela, com, falha, resultado, text],
+    [screen, partner, failure, result, text],
   );
   const [shown, more] = useChunks(list, 60);
   const recipe = recipes.get(route.id);
@@ -74,56 +74,54 @@ export function Lab({ route }: { route: Route }) {
   if (!atlas.recipes.length)
     return (
       <div className="column">
-        <h1>Laboratório</h1>
-        <Empty>
-          Nenhum defeito para simular. Eles aparecem quando a leitura encontra contratos entre repositórios.
-        </Empty>
+        <h1>Lab</h1>
+        <Empty>No defects to simulate. They appear when the read finds contracts between repositories.</Empty>
       </div>
     );
   return (
     <div className="lab" data-open={recipe ? '' : undefined}>
-      <section className="lab-list" aria-label="Defeitos">
+      <section className="lab-list" aria-label="Defects">
         <header>
-          <h1>Laboratório</h1>
-          <p>Provoque um defeito de propósito e veja como a tela reage. Nenhum servidor é alterado.</p>
+          <h1>Lab</h1>
+          <p>Trigger a defect on purpose and watch how the screen reacts. No server is changed.</p>
         </header>
         <div className="filters">
           <label className="field field-wide">
-            Nome do defeito
+            Defect name
             <input type="search" value={typed} onChange={(event) => setTyped(event.target.value)} />
           </label>
           {pick(
-            'Tela',
-            tela,
-            'Todas',
+            'Screen',
+            screen,
+            'All',
             atlas.journeys
-              .filter(({ id }) => covered.has(id) || id === tela)
+              .filter(({ id }) => covered.has(id) || id === screen)
               .map((journey) => [journey.id, journey.title]),
           )}
           {pick(
-            'Repositório',
-            com,
-            'Todos',
+            'Repository',
+            partner,
+            'All',
             atlas.repos
-              .filter(({ id }) => covered.has(id) || id === com)
+              .filter(({ id }) => covered.has(id) || id === partner)
               .map((repo) => [repo.id, repo.title]),
           )}
           {pick(
-            'Falha',
-            falha,
-            'Todas',
-            FAILURES.map((failure) => [failure, FAILURE_TEXT[failure]]),
+            'Failure',
+            failure,
+            'All',
+            FAILURES.map((kind) => [kind, FAILURE_TEXT[kind]]),
           )}
-          {pick('Resultado', resultado, 'Todos', RESULTS)}
+          {pick('Result', result, 'All', RESULTS)}
         </div>
         <p className="count" aria-live="polite">
-          {count(list.length, 'defeito', 'defeitos')}
+          {count(list.length, 'defect', 'defects')}
         </p>
         <ul>
           {shown.map((item) => (
             <li key={item.id}>
               <a
-                href={formatRoute('laboratorio', item.id, route.query)}
+                href={formatRoute('lab', item.id, route.query)}
                 aria-current={item.id === recipe?.id || undefined}
               >
                 <strong>{item.title}</strong>
@@ -137,12 +135,12 @@ export function Lab({ route }: { route: Route }) {
         </ul>
         {!list.length && (
           <Empty>
-            Nenhum defeito com esses filtros. <a href={formatRoute('laboratorio')}>Limpar filtros</a>
+            No defects match these filters. <a href={formatRoute('lab')}>Clear filters</a>
           </Empty>
         )}
         {more}
       </section>
-      <section className="lab-detail" aria-label="Defeito escolhido">
+      <section className="lab-detail" aria-label="Selected defect">
         {recipe ? (
           <Detail key={recipe.id} recipe={recipe} route={route} />
         ) : (
@@ -154,22 +152,23 @@ export function Lab({ route }: { route: Route }) {
 }
 
 const KEYS: Record<string, string> = {
-  Tela: 'tela',
-  Repositório: 'com',
-  Falha: 'falha',
-  Resultado: 'resultado',
+  Screen: 'screen',
+  Repository: 'with',
+  Failure: 'failure',
+  Result: 'result',
 };
 
 function Introduction({ missing }: { missing: string }) {
   const guides = [...pages.values()].filter(
-    (page) => page.section === 'tests' || page.id === 'quando-algo-falha',
+    (page) => page.section === 'tests' || page.id === 'when-something-fails',
   );
   return (
     <div className="lab-intro">
-      {missing && <Empty>Este defeito não existe mais nesta leitura. Escolha outro na lista.</Empty>}
-      <h2>Escolha um defeito na lista</h2>
+      {missing && <Empty>This defect no longer exists in this read. Pick another one from the list.</Empty>}
+      <h2>Pick a defect from the list</h2>
       <p>
-        Os piores vêm primeiro. Cada um traz os passos para provocar na mão, o trecho pronto e o que comparar.
+        The worst ones come first. Each has the steps to trigger it by hand, a ready snippet and what to
+        compare.
       </p>
       <dl className="result-key">
         {(['broke', 'degraded', 'survived', 'unknown'] as Effect[]).map((effect) => (
@@ -182,8 +181,7 @@ function Introduction({ missing }: { missing: string }) {
         ))}
       </dl>
       <p>
-        Um sinal preenchido foi visto em um navegador de verdade. Só o contorno é o que o código indica, sem
-        ninguém ter rodado.
+        A filled sign was seen in a real browser. An outline is what the code suggests, and nobody has run it.
       </p>
       <ul className="reading-list">
         {guides.map((page) => (
@@ -199,7 +197,7 @@ function Introduction({ missing }: { missing: string }) {
 
 function Detail({ recipe, route }: { recipe: Recipe; route: Route }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const [met, toggle] = useTicks(`esperado ${recipe.id}`);
+  const [met, toggle] = useTicks(`expected ${recipe.id}`);
   useEffect(() => {
     // Reached by a click in the list, not by a shared address.
     if (document.activeElement?.closest('.lab-list')) heading.current?.focus();
@@ -209,8 +207,8 @@ function Detail({ recipe, route }: { recipe: Recipe; route: Route }) {
   const proofs = recipe.facts.flatMap((id) => facts.get(id) ?? []);
   return (
     <article>
-      <a className="back" href={formatRoute('laboratorio', '', route.query)}>
-        Voltar para a lista
+      <a className="back" href={formatRoute('lab', '', route.query)}>
+        Back to the list
       </a>
       <header>
         <h2 ref={heading} tabIndex={-1}>
@@ -232,11 +230,11 @@ function Detail({ recipe, route }: { recipe: Recipe; route: Route }) {
         )}
         <dl className="facts-list">
           <div>
-            <dt>Falha</dt>
+            <dt>Failure</dt>
             <dd>{FAILURE_TEXT[recipe.failure]}</dd>
           </div>
           <div>
-            <dt>Tela</dt>
+            <dt>Screen</dt>
             <dd>
               {recipe.journeys
                 .flatMap((id) => journeys.get(id) ?? [])
@@ -257,7 +255,7 @@ function Detail({ recipe, route }: { recipe: Recipe; route: Route }) {
             </dd>
           </div>
           <div>
-            <dt>Repositórios</dt>
+            <dt>Repositories</dt>
             <dd>
               {recipe.repos.map((id, i) => (
                 <span key={id}>
@@ -269,7 +267,7 @@ function Detail({ recipe, route }: { recipe: Recipe; route: Route }) {
           </div>
           {recipe.contract && (
             <div>
-              <dt>Contrato</dt>
+              <dt>Contract</dt>
               <dd>
                 <ContractLink id={recipe.contract} />
               </dd>
@@ -278,21 +276,21 @@ function Detail({ recipe, route }: { recipe: Recipe; route: Route }) {
         </dl>
       </header>
       <section>
-        <h3>Como provocar na mão</h3>
+        <h3>How to trigger it by hand</h3>
         <ol className="numbered">
           {recipe.steps.map((step, i) => (
             <li key={i}>{step}</li>
           ))}
         </ol>
-        {recipe.console && <Snippet title="Trecho para o console do navegador" code={recipe.console} />}
+        {recipe.console && <Snippet title="Browser console snippet" code={recipe.console} />}
       </section>
       <section>
-        <h3>Como provocar com Playwright</h3>
-        <Snippet title="Dentro de um teste" code={recipe.playwright} />
+        <h3>How to trigger it with Playwright</h3>
+        <Snippet title="Inside a test" code={recipe.playwright} />
       </section>
       <section>
-        <h3>O que deveria acontecer</h3>
-        <p className="quiet">Marque o que você confirmou. As marcas entram no relato.</p>
+        <h3>What should happen</h3>
+        <p className="quiet">Check what you confirmed. The checks go into the report.</p>
         <ul className="ticks">
           {recipe.expected.map((item, i) => (
             <li key={i}>
@@ -305,17 +303,17 @@ function Detail({ recipe, route }: { recipe: Recipe; route: Route }) {
         </ul>
       </section>
       <section>
-        <h3>Previsto e visto</h3>
+        <h3>Expected and seen</h3>
         <div className="versus">
           <div>
-            <h4>O que o código indica</h4>
+            <h4>What the code suggests</h4>
             <p>
               <Result effect={told} observed={false} />
             </p>
             <p>{prediction.reason}</p>
           </div>
           <div>
-            <h4>O que aconteceu no laboratório</h4>
+            <h4>What happened in the lab</h4>
             {observed ? (
               <>
                 <p>
@@ -324,7 +322,7 @@ function Detail({ recipe, route }: { recipe: Recipe; route: Route }) {
                 <p>{observed.detail}</p>
                 {observed.errors.length > 0 && (
                   <details>
-                    <summary>{count(observed.errors.length, 'erro no console', 'erros no console')}</summary>
+                    <summary>{count(observed.errors.length, 'console error', 'console errors')}</summary>
                     <ul>
                       {observed.errors.map((error, i) => (
                         <li key={i}>
@@ -335,18 +333,18 @@ function Detail({ recipe, route }: { recipe: Recipe; route: Route }) {
                   </details>
                 )}
                 <p className="quiet">
-                  Rodado em {day(observed.ranAt)}, em <code>{observed.url}</code>.
+                  Run on {day(observed.ranAt)}, at <code>{observed.url}</code>.
                 </p>
               </>
             ) : (
               <>
                 <p>
                   {recipe.missed
-                    ? `O laboratório tentou e não conseguiu provocar. ${recipe.missed}`
+                    ? `The lab tried and could not trigger it. ${recipe.missed}`
                     : recipe.outdated
-                      ? `O código mudou depois do teste de ${day(recipe.outdated.ranAt)}, e aquele resultado não vale mais.`
-                      : 'Ninguém rodou ainda.'}{' '}
-                  Com o produto no ar, rode na pasta da documentação:
+                      ? `The code changed after the ${day(recipe.outdated.ranAt)} run, so that result no longer counts.`
+                      : 'Nobody has run it yet.'}{' '}
+                  With the product running, run this in the documentation folder:
                 </p>
                 <Command>{runOnly(recipe)}</Command>
               </>
@@ -357,7 +355,7 @@ function Detail({ recipe, route }: { recipe: Recipe; route: Route }) {
       <Record recipe={recipe} met={[...met].map(Number)} />
       {proofs.length > 0 && (
         <section>
-          <h3>Onde está no código</h3>
+          <h3>Where it is in the code</h3>
           {proofs.map((fact) => (
             <Proof key={fact.id} fact={fact} limit={1} />
           ))}
@@ -377,16 +375,16 @@ const CHOICES: Effect[] = ['broke', 'degraded', 'survived'];
 
 function Record({ recipe, met }: { recipe: Recipe; met: number[] }) {
   const id = useId();
-  const draft = `registro ${recipe.id}`;
+  const draft = `record ${recipe.id}`;
   const [effect, setEffect] = useState(() => CHOICES.find((choice) => choice === load(draft)));
-  const [note, setNote] = useState(() => load(`${draft} nota`) ?? '');
-  const [environment, setEnvironment] = useState(() => load('ambiente') ?? '');
+  const [note, setNote] = useState(() => load(`${draft} note`) ?? '');
+  const [environment, setEnvironment] = useState(() => load('environment') ?? '');
   const seen = useDeferredValue({ note, environment });
   return (
     <section className="record">
-      <h3>Registrar o que aconteceu</h3>
+      <h3>Record what happened</h3>
       <fieldset>
-        <legend>Como a tela reagiu?</legend>
+        <legend>How did the screen react?</legend>
         {CHOICES.map((choice) => (
           <label key={choice} className="option">
             <input
@@ -406,38 +404,38 @@ function Record({ recipe, met }: { recipe: Recipe; met: number[] }) {
         ))}
       </fieldset>
       <label className="field">
-        Ambiente
+        Environment
         <input
           type="text"
           value={environment}
           onChange={(event) => {
             setEnvironment(event.target.value);
-            save('ambiente', event.target.value || undefined);
+            save('environment', event.target.value || undefined);
           }}
         />
-        <span className="quiet">Endereço, versão e navegador.</span>
+        <span className="quiet">Address, version and browser.</span>
       </label>
       <label className="field">
-        Anotação
+        Notes
         <textarea
           rows={4}
           value={note}
           onChange={(event) => {
             setNote(event.target.value);
-            save(`${draft} nota`, event.target.value || undefined);
+            save(`${draft} note`, event.target.value || undefined);
           }}
         />
-        <span className="quiet">O que apareceu, em suas palavras.</span>
+        <span className="quiet">What showed up, in your own words.</span>
       </label>
       {effect ? (
         <Snippet
-          title="Relato pronto para colar"
+          title="Report ready to paste"
           code={defectReport(atlas, recipe, { effect, ...seen, met, day: day(today()) })}
           wrap
         />
       ) : (
         <p className="quiet">
-          Escolha como a tela reagiu para montar o relato de {titleOf(recipe.repos[0] ?? '')}.
+          Choose how the screen reacted to build the report for {titleOf(recipe.repos[0] ?? '')}.
         </p>
       )}
     </section>

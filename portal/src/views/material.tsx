@@ -18,14 +18,14 @@ export function MaterialView() {
   return (
     <div className="column">
       <header>
-        <h1>Reuniões e documentos</h1>
+        <h1>Meetings and documents</h1>
         <p className="lead">
-          O que o time combinou e escreveu, cada coisa com a sua data. O que o produto faz hoje está nas
-          outras páginas, com prova no código.
+          What the team agreed on and wrote down, each with its date. What the product does today is on the
+          other pages, with proof in the code.
         </p>
       </header>
       <section>
-        <h2>Reuniões</h2>
+        <h2>Meetings</h2>
         {meetings.length ? (
           <ul className="reading-list">
             {meetings.map((one) => (
@@ -34,12 +34,12 @@ export function MaterialView() {
           </ul>
         ) : (
           <Empty>
-            Nenhuma reunião ainda. Baixe a transcrição no Teams e rode o comando do fim desta página.
+            No meetings yet. Download the transcript from Teams and run the command at the end of this page.
           </Empty>
         )}
       </section>
       <section>
-        <h2>Documentos soltos</h2>
+        <h2>Standalone documents</h2>
         {documents.length ? (
           <ul className="reading-list">
             {documents.map((one) => (
@@ -47,11 +47,11 @@ export function MaterialView() {
             ))}
           </ul>
         ) : (
-          <Empty>Nenhum ainda. Podem ser Word, PDF, PowerPoint, Excel, texto ou páginas do Confluence.</Empty>
+          <Empty>None yet. They can be Word, PDF, PowerPoint, Excel, text files or Confluence pages.</Empty>
         )}
       </section>
       <section>
-        <h2>Documentos dos repositórios</h2>
+        <h2>Documents from the repositories</h2>
         {own.length ? (
           <ul className="reading-list">
             {own.map((page) => (
@@ -67,14 +67,14 @@ export function MaterialView() {
             ))}
           </ul>
         ) : (
-          <Empty>Nenhum documento foi encontrado nos repositórios.</Empty>
+          <Empty>No documents were found in the repositories.</Empty>
         )}
       </section>
       <section>
-        <h2>Trazer mais um</h2>
+        <h2>Add another</h2>
         <p>
-          Rode na pasta da documentação, com o caminho do arquivo ou de uma pasta. A senha e o nome de quem
-          falou na reunião saem do texto.
+          Run this in the documentation folder, with the path of a file or a folder. Passwords and the names
+          of people who spoke in a meeting are removed from the text.
         </p>
         <Command>{'codelore add "Planning.docx"'}</Command>
       </section>
@@ -91,7 +91,7 @@ function Item({ material: { file, title, date, kind, page: id } }: { material: M
       {written && <p>{renderText(page!.summary)}</p>}
       <p>
         {date ? `${day(date)}. ` : ''}
-        {kind === 'meeting' && !written && 'Ainda sem resumo. '}
+        {kind === 'meeting' && !written && 'No summary yet. '}
         <UsedIn file={file} />
       </p>
     </li>
@@ -101,10 +101,10 @@ function Item({ material: { file, title, date, kind, page: id } }: { material: M
 /** The pages that tell something from it, so nobody has to believe it was used. */
 export function UsedIn({ file }: { file: string }) {
   const used = usedIn(file);
-  if (!used.length) return <>Nenhuma página usa ainda.</>;
+  if (!used.length) return <>No page uses it yet.</>;
   return (
     <>
-      Usado em {count(used.length, 'página', 'páginas')}:{' '}
+      Used in {count(used.length, 'page', 'pages')}:{' '}
       {used.map((page, i) => (
         <span key={page.id}>
           {i > 0 && ', '}

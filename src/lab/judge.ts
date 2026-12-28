@@ -14,7 +14,9 @@ export interface Screen {
 
 export type Verdict = Pick<Observation, 'verdict' | 'detail'>;
 
-const WAITING = /…|\.\.\.|carregando|enviando|aguarde|loading/i;
+/** The product under test may speak English or Portuguese. */
+const WAITING =
+  /…|\.\.\.|loading|sending|saving|processing|submitting|please wait|carregando|enviando|aguarde/i;
 /** What a program writes when nobody thought of the person who reads. */
 const RAW =
   /\b(undefined|NaN)\b|\[object \w+\]|Invalid Date|Application [Ee]rror|\w(Error|Exception):|\bis not (a function|defined|iterable|valid JSON)\b|\b(Cannot read propert|Failed to fetch|Load failed|NetworkError|net::ERR_)|\bUnexpected (token|end of)\b|^at \S.*:\d+:\d+|\b[45]\d\d (Bad Request|Unauthorized|Forbidden|Not Found|Internal Server Error|Bad Gateway|Service Unavailable|Gateway Time-?out)\b|^[{[]\s*(["{\d].*)?[\]}]$/;
@@ -35,7 +37,7 @@ export function judge(
   /** Errors of the page that a healthy visit does not have. */
   errors: string[] = [],
 ): Verdict {
-  if (!broken.final.length) return { verdict: 'broke', detail: 'A página inteira fica em branco.' };
+  if (!broken.final.length) return { verdict: 'broke', detail: 'The whole page goes blank.' };
   // Clocks and order numbers change by themselves. What differs between two healthy visits says nothing of the defect.
   const [again, now] = [new Set(second.final), new Set(broken.final)];
   const steady = new Set(first.final.filter((line) => again.has(line)));
@@ -54,9 +56,9 @@ export function judge(
     return raw.length || errors.length
       ? {
           verdict: 'broke',
-          detail: `Sem o dado guardado, a página dá erro: ${quote(raw.length ? raw : errors)}.`,
+          detail: `Without the stored value, the page shows an error: ${quote(raw.length ? raw : errors)}.`,
         }
-      : { verdict: 'survived', detail: 'A tela abre sem o dado guardado e sem nenhum erro.' };
+      : { verdict: 'survived', detail: 'The screen opens without the stored value and without any error.' };
   }
   if (!lost.length && !changed.length) return kept(broken, steady, inject);
   // The same sentence with another number: a balance that turns into zero, a counter that did not move.
@@ -68,8 +70,8 @@ export function judge(
     return {
       verdict: 'broke',
       detail: wrong.length
-        ? `A repetição mudou o resultado: um número foi de ${wrong[0]![0]} para ${wrong[0]![1]}.`
-        : `A repetição mudou ${lines(Math.max(lost.length, changed.length))} da tela.`,
+        ? `The repeat changed the result: a number went from ${wrong[0]![0]} to ${wrong[0]![1]}.`
+        : `The repeat changed ${lines(Math.max(lost.length, changed.length))} on the screen.`,
     };
   const fresh = changed.filter((line) => !everSeen.has(shape(line)));
   const said = fresh.filter((line) => !RAW.test(line));
@@ -80,47 +82,47 @@ export function judge(
     const signedOut =
       inject.type === 'request' && typeof inject.reply === 'object' && inject.reply.status === 401;
     return signedOut && said.length === fresh.length
-      ? { verdict: 'degraded', detail: `A página dá lugar a ${instead}.` }
-      : { verdict: 'broke', detail: `A página inteira some e no lugar fica ${instead}.` };
+      ? { verdict: 'degraded', detail: `The page gives way to ${instead}.` }
+      : { verdict: 'broke', detail: `The whole page disappears and ${instead} takes its place.` };
   }
   if (said.length)
     return lost.length
-      ? { verdict: 'degraded', detail: `Perde uma parte e avisa: ${quote(said)}.` }
-      : { verdict: 'survived', detail: `Mantém o conteúdo e avisa: ${quote(said)}.` };
+      ? { verdict: 'degraded', detail: `Part of the screen is lost, and it says so: ${quote(said)}.` }
+      : { verdict: 'survived', detail: `The content stays, and the screen warns: ${quote(said)}.` };
   if (fresh.length)
-    return { verdict: 'broke', detail: `No lugar de um aviso aparece um erro técnico: ${quote(fresh)}.` };
+    return { verdict: 'broke', detail: `A technical error shows up instead of a warning: ${quote(fresh)}.` };
   // What is left was already on a healthy screen: a loading message that never went away, or an older state.
   if (waiting.length)
     return {
       verdict: 'broke',
-      detail: `A tela para em ${quote(waiting)}, sem nenhuma mensagem de erro.`,
+      detail: `The screen stops at ${quote(waiting)}, with no error message.`,
     };
   if (wrong.length)
     return {
       verdict: 'broke',
-      detail: `Um número fica errado, sem nenhum aviso: mostra ${wrong[0]![1]} em vez de ${wrong[0]![0]}.`,
+      detail: `A number ends up wrong, with no warning: it shows ${wrong[0]![1]} instead of ${wrong[0]![0]}.`,
     };
   return {
     verdict: 'broke',
     detail: lost.length
-      ? `Some da tela, sem aviso: ${lines(lost.length)}.`
-      : 'A tela para em um estado anterior, sem nenhuma mensagem de erro.',
+      ? `Gone from the screen with no warning: ${lines(lost.length)}.`
+      : 'The screen stays in an earlier state, with no error message.',
   };
 }
 
 function kept({ whileWaiting }: Screen, steady: Set<string>, inject: Injection): Verdict {
   if (whileWaiting && !whileWaiting.length)
-    return { verdict: 'degraded', detail: 'Chega ao fim, mas a página fica em branco durante a espera.' };
+    return { verdict: 'degraded', detail: 'It finishes, but the page stays blank during the wait.' };
   const sign = whileWaiting?.filter((line) => WAITING.test(line) && !steady.has(line));
   return {
     verdict: 'survived',
     detail: sign
       ? sign.length
-        ? `Chega ao fim. Durante a espera aparece ${quote(sign)}.`
-        : 'Chega ao fim, mas nenhum texto avisa da espera.'
+        ? `It finishes. While waiting, the screen shows ${quote(sign)}.`
+        : 'It finishes, but no text says it is waiting.'
       : inject.type === 'storage'
-        ? 'A tela abre como se o dado não existisse.'
-        : 'A tela mostra o mesmo conteúdo de um dia normal.',
+        ? 'The screen opens as if the value did not exist.'
+        : 'The screen shows the same content as on a normal day.',
   };
 }
 
@@ -139,14 +141,14 @@ function difference(right: string, wrong: string): [string, string] {
   return [mask(a[at] ?? ''), mask(b[at] ?? '')];
 }
 
-const lines = (n: number) => count(n, 'linha de texto', 'linhas de texto');
+const lines = (n: number) => count(n, 'line of text', 'lines of text');
 
 const quote = (texts: string[]) =>
   texts
     .slice(0, 2)
     .map(mask)
     .map((line) => `"${(line.length > 90 ? `${line.slice(0, 90)}…` : line).replace(/\.$/, '')}"`)
-    .join(' e ');
+    .join(' and ');
 
 /**
  * Test environments hold data of real people, and what the lab writes goes to a repository. Warnings and errors are
@@ -157,5 +159,5 @@ export const mask = (text: string) =>
   redact(text)
     .text.replace(/(https?:\/\/[^\s?#"')]{1,300})[?#][^\s"')]*/g, '$1')
     .replace(/(?:file:\/{2,3})?(?:\b[a-z]:[\\/]|\/(?:home|Users)\/)[^"'\n:]{0,300}[\\/]/gi, '')
-    .replace(/[\w.+-]{1,64}@[\w-]{1,64}(?:\.[\w-]{1,30}){1,5}/g, '<e-mail>')
-    .replace(/\+?\d[\d .()/-]{5,30}\d/g, '<número>');
+    .replace(/[\w.+-]{1,64}@[\w-]{1,64}(?:\.[\w-]{1,30}){1,5}/g, '<email>')
+    .replace(/\+?\d[\d .()/-]{5,30}\d/g, '<number>');

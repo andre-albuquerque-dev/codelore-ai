@@ -1,15 +1,15 @@
 # aurora-catalog
 
-Vitrine e página de produto da Loja Aurora, publicadas como o remote `catalog`.
+Storefront and product page of Aurora Store, published as the `catalog` remote.
 
-## Para que serve
+## What is it for
 
-- `./Showcase`: lista de produtos da página inicial.
-- `./Product`: detalhe de um produto.
+- `./Showcase`: list of products on the home page.
+- `./Product`: details of one product.
 
-Ao adicionar um item, o catálogo publica o evento `cart:add` no `window`, com `{ id, name, price }`. Quem mantém o carrinho é o repositório `aurora-cart`.
+When someone adds an item, the catalog publishes the `cart:add` event on `window`, with `{ id, name, price }`. The `aurora-cart` repository keeps the cart.
 
-## Como rodar
+## Run it locally
 
 ```bash
 npm install
@@ -17,20 +17,20 @@ cp .env.example .env
 npm start
 ```
 
-O remote fica em http://localhost:3001/remoteEntry.js. A API (`aurora-api`) precisa estar no ar.
+The remote is served at http://localhost:3001/remoteEntry.js. The API (`aurora-api`) must be running.
 
-## Testes
+## Tests
 
 ```bash
 npm test
 ```
 
-## Variáveis de ambiente
+## Environment variables
 
-| Variável  | Para que serve          | Padrão                  |
-| --------- | ----------------------- | ----------------------- |
-| `API_URL` | Endereço da API da loja | `http://localhost:4000` |
+| Variable  | What is it for           | Default                 |
+| --------- | ------------------------ | ----------------------- |
+| `API_URL` | Address of the store API | `http://localhost:4000` |
 
-## Publicação
+## Deployment
 
-`npm run build` gera a pasta `dist/`. Publique o conteúdo dela em um servidor estático com CORS liberado para o shell. O `remoteEntry.js` não deve ficar em cache.
+`npm run build` creates the `dist/` folder. Publish its contents to a static server that allows CORS from the shell. Do not cache `remoteEntry.js`.

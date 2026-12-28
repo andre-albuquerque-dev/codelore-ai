@@ -35,16 +35,16 @@ export function defectReport(atlas: Atlas, recipe: Recipe, seen: Occurrence): st
   return [
     `# ${recipe.title}: ${SEEN[seen.effect].toLowerCase()}`,
     [
-      `- Ambiente: ${seen.environment.trim() || 'não informado'}`,
-      `- Tela: ${recipe.route}`,
-      `- Repositórios: ${recipe.repos.join(', ')}`,
-      `- Data: ${seen.day}`,
+      `- Environment: ${seen.environment.trim() || 'not given'}`,
+      `- Screen: ${recipe.route}`,
+      `- Repositories: ${recipe.repos.join(', ')}`,
+      `- Date: ${seen.day}`,
     ].join('\n'),
-    `## Passos\n\n${recipe.steps.map((step, i) => `${i + 1}. ${step}`).join('\n')}`,
-    recipe.console ? `Trecho para o console:\n\n\`\`\`js\n${recipe.console}\n\`\`\`` : '',
-    `## O que deveria acontecer\n\n${recipe.expected.map((item, i) => `- [${seen.met.includes(i) ? 'x' : ' '}] ${item}`).join('\n')}`,
-    `## O que aconteceu\n\n**${SEEN[seen.effect]}.** ${seen.note.trim() || 'Sem anotação.'}`,
-    evidence.length ? `## Onde está no código\n\n${evidence.join('\n')}` : '',
+    `## Steps\n\n${recipe.steps.map((step, i) => `${i + 1}. ${step}`).join('\n')}`,
+    recipe.console ? `Console snippet:\n\n\`\`\`js\n${recipe.console}\n\`\`\`` : '',
+    `## What should happen\n\n${recipe.expected.map((item, i) => `- [${seen.met.includes(i) ? 'x' : ' '}] ${item}`).join('\n')}`,
+    `## What happened\n\n**${SEEN[seen.effect]}.** ${seen.note.trim() || 'No notes.'}`,
+    evidence.length ? `## Where it is in the code\n\n${evidence.join('\n')}` : '',
   ]
     .filter(Boolean)
     .join('\n\n')

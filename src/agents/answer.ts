@@ -7,8 +7,10 @@ export function readAnswer<S extends z.ZodType>(schema: S, text: string): z.infe
     const { data, error } = schema.safeParse(
       JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)),
     );
-    return error ? `O JSON não segue o formato pedido: ${z.prettifyError(error)}` : (data as z.infer<S>);
+    return error
+      ? `The JSON does not match the requested format: ${z.prettifyError(error)}`
+      : (data as z.infer<S>);
   } catch {
-    return 'A resposta não é um JSON válido.';
+    return 'The answer is not valid JSON.';
   }
 }

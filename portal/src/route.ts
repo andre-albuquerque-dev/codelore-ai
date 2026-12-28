@@ -3,15 +3,15 @@ import { decoded } from '../../src/text.ts';
 /** Every view and selection has an address: `#/view/id?key=value`. Pure functions, so they can be tested without a browser. */
 
 export const VIEWS = [
-  'mapa',
-  'comece',
-  'telas',
-  'contratos',
-  'repositorios',
-  'acervo',
-  'laboratorio',
-  'painel',
-  'pagina',
+  'map',
+  'start',
+  'screens',
+  'contracts',
+  'repos',
+  'material',
+  'lab',
+  'dashboard',
+  'page',
 ] as const;
 export type View = (typeof VIEWS)[number];
 export type Query = Record<string, string | undefined>;
@@ -27,7 +27,7 @@ export function parseRoute(hash: string): Route {
   const slash = path.indexOf('/');
   const name = slash < 0 ? path : path.slice(0, slash);
   const view = VIEWS.find((known) => known === name);
-  if (!view) return { view: 'mapa', id: '', query: {} };
+  if (!view) return { view: 'map', id: '', query: {} };
   return {
     view,
     id: slash < 0 ? '' : decoded(path.slice(slash + 1)),

@@ -16,28 +16,24 @@ import { VERB } from '../words.ts';
 const FEW = 8;
 
 export function Start({ route }: { route: Route }) {
-  const journey = screens.find((screen) => screen.id === route.query.tela);
+  const journey = screens.find((screen) => screen.id === route.query.screen);
   const running = atlas.repos.filter((repo) => repo.role !== 'library').length;
   return (
     <div className="column">
       <header>
-        <h1>Comece aqui</h1>
+        <h1>Start here</h1>
         <p className="lead">
-          Você não precisa rodar {running > 1 ? `os ${running} projetos` : 'tudo'}. Escolha uma tela e prepare
-          só o que ela usa.
+          You do not need to run {running > 1 ? `all ${running} projects` : 'everything'}. Pick a screen and
+          set up only what it uses.
         </p>
       </header>
       <section>
-        <h2 id="escolha">Em que tela você vai trabalhar?</h2>
-        {screens.length ? (
-          <Choice journey={journey} />
-        ) : (
-          <Empty>Nenhuma tela foi encontrada no código.</Empty>
-        )}
+        <h2 id="choice">Which screen will you work on?</h2>
+        {screens.length ? <Choice journey={journey} /> : <Empty>No screens were found in the code.</Empty>}
       </section>
       {journey && <Plan key={journey.id} journey={journey} />}
-      <Reading title="Para entender o produto" section="start" />
-      <Reading title="Para o dia a dia" section="operation" />
+      <Reading title="To understand the product" section="start" />
+      <Reading title="For daily work" section="operation" />
     </div>
   );
 }
@@ -46,11 +42,11 @@ function Choice({ journey }: { journey?: Journey }) {
   if (screens.length > FEW)
     return (
       <select
-        aria-labelledby="escolha"
+        aria-labelledby="choice"
         value={journey?.id ?? ''}
-        onChange={(event) => go(formatRoute('comece', '', { tela: event.target.value }))}
+        onChange={(event) => go(formatRoute('start', '', { screen: event.target.value }))}
       >
-        <option value="">Escolha uma tela</option>
+        <option value="">Choose a screen</option>
         {screens.map((screen) => (
           <option key={screen.id} value={screen.id}>
             {screen.title}
@@ -63,7 +59,7 @@ function Choice({ journey }: { journey?: Journey }) {
       {screens.map((screen) => (
         <li key={screen.id}>
           <a
-            href={formatRoute('comece', '', { tela: screen.id })}
+            href={formatRoute('start', '', { screen: screen.id })}
             aria-current={screen.id === journey?.id || undefined}
           >
             {screen.title}
@@ -76,17 +72,17 @@ function Choice({ journey }: { journey?: Journey }) {
 
 function Plan({ journey }: { journey: Journey }) {
   const { needs, between, tools, variables, traps } = prepare(atlas, journey);
-  const [done, toggle] = useTicks(`preparo ${journey.id}`);
+  const [done, toggle] = useTicks(`setup ${journey.id}`);
   const host = journey.steps[0]?.repo;
   const port = needs.find((need) => need.repo === host)?.port;
   const byTool = [...Map.groupBy(tools, (tool) => tool.name)];
-  const steps = [...byTool.map(([name]) => name), ...needs.map((need) => need.repo), 'abrir'];
+  const steps = [...byTool.map(([name]) => name), ...needs.map((need) => need.repo), 'open'];
   const step = (id: string, title: ReactNode, body: ReactNode) => (
     <li key={id} data-done={done.has(id) || undefined}>
       <label>
         <input type="checkbox" checked={done.has(id)} onChange={() => toggle(id)} />
         <span>
-          <span className="visually-hidden">Feito: </span>
+          <span className="visually-hidden">Done: </span>
           {title}
         </span>
       </label>
@@ -96,35 +92,33 @@ function Plan({ journey }: { journey: Journey }) {
   return (
     <>
       <section>
-        <h2>Passos para abrir “{journey.title}”</h2>
+        <h2>Steps to open “{journey.title}”</h2>
         {needs.length > 1 && (
           <Strip journey={{ ...journey, repos: needs.map((need) => need.repo), contracts: between }} />
         )}
         <p aria-live="polite">
-          {steps.filter((id) => done.has(id)).length} de {count(steps.length, 'passo feito', 'passos feitos')}
-          . O que você marca fica guardado neste navegador.
+          {steps.filter((id) => done.has(id)).length} of {count(steps.length, 'step done', 'steps done')}.
+          What you check off is saved in this browser.
         </p>
         <ol className="steps">
           {byTool.map(([name, versions]) =>
             step(
               name,
               <>
-                Instale {name} {versions.length === 1 && <code>{versions[0]!.version}</code>}
+                Install {name} {versions.length === 1 && <code>{versions[0]!.version}</code>}
               </>,
               versions.length === 1 ? (
-                <p className="quiet">Pedido por {listed(versions[0]!.repos.map(titleOf))}.</p>
+                <p className="quiet">Required by {listed(versions[0]!.repos.map(titleOf))}.</p>
               ) : (
                 <>
                   <ul className="plain-list">
                     {versions.map(({ version, repos: askers }) => (
                       <li key={version}>
-                        <code>{version}</code> para {listed(askers.map(titleOf))}
+                        <code>{version}</code> for {listed(askers.map(titleOf))}
                       </li>
                     ))}
                   </ul>
-                  <p className="quiet">
-                    As versões são diferentes. Use um gerenciador de versões para alternar.
-                  </p>
+                  <p className="quiet">The versions differ. Use a version manager to switch between them.</p>
                 </>
               ),
             ),
@@ -133,7 +127,7 @@ function Plan({ journey }: { journey: Journey }) {
             step(
               need.repo,
               <>
-                Rode {titleOf(need.repo)} {named(repos.get(need.repo)!) && <code>{need.repo}</code>}
+                Run {titleOf(need.repo)} {named(repos.get(need.repo)!) && <code>{need.repo}</code>}
               </>,
               <NeedStep
                 need={need}
@@ -143,35 +137,33 @@ function Plan({ journey }: { journey: Journey }) {
             ),
           )}
           {step(
-            'abrir',
-            `Abra “${journey.title}”`,
+            'open',
+            `Open “${journey.title}”`,
             port ? (
               <>
                 <Command>{`http://localhost:${port}${journey.route}`}</Command>
                 {journey.route.includes(':') && (
-                  <p className="quiet">
-                    Troque as partes que começam com dois pontos por um valor que exista.
-                  </p>
+                  <p className="quiet">Replace the parts that start with a colon with a value that exists.</p>
                 )}
               </>
             ) : (
               <p className="quiet">
-                O código não informa o endereço de {titleOf(host ?? '')}. Veja no terminal.
+                The code does not give the address of {titleOf(host ?? '')}. Check the terminal.
               </p>
             ),
           )}
         </ol>
       </section>
       <section>
-        <h2>Onde as pessoas travam</h2>
+        <h2>Where people get stuck</h2>
         {traps.length ? (
           <FindingList findings={traps} />
         ) : (
-          <Empty>Nada conhecido atrapalha o preparo desta tela.</Empty>
+          <Empty>Nothing known gets in the way of setting up this screen.</Empty>
         )}
         <p className="quiet">
-          Os problemas do produto em si estão no{' '}
-          <a href={formatRoute('painel', '', { secao: 'problemas' })}>Painel</a>.
+          Findings about the product itself are on the{' '}
+          <a href={formatRoute('dashboard', '', { section: 'findings' })}>Dashboard</a>.
         </p>
       </section>
     </>
@@ -195,10 +187,10 @@ function NeedStep({
     <>
       <p>
         {host
-          ? 'É quem monta a tela.'
+          ? 'This one builds the screen.'
           : because.map((contract, i) => (
               <span key={contract.id}>
-                {i > 0 && (i === because.length - 1 ? ' e ' : ', ')}
+                {i > 0 && (i === because.length - 1 ? ' and ' : ', ')}
                 <RepoLink id={contract.from} /> {VERB[contract.kind].toLowerCase()}{' '}
                 <code>{contract.name}</code>
               </span>
@@ -206,25 +198,25 @@ function NeedStep({
         {!host && because.length > 0 && '.'}
       </p>
       {commands ? (
-        <Snippet title="No terminal" code={commands} />
+        <Snippet title="In the terminal" code={commands} />
       ) : (
-        <p>Nenhum comando para iniciar foi encontrado no código. Pergunte a quem cuida dele.</p>
+        <p>No start command was found in the code. Ask whoever looks after it.</p>
       )}
       <p className="quiet">
         {need.port ? (
           <>
-            Fica em <code>http://localhost:{need.port}</code>.
+            Runs at <code>http://localhost:{need.port}</code>.
           </>
         ) : (
-          'O código não informa o endereço.'
+          'The code does not give the address.'
         )}
         {need.elsewhere &&
-          ' Nada no código mostra a tela buscando este módulo na sua máquina. Confira se ela usa a sua versão ou a publicada.'}
+          ' Nothing in the code shows the screen loading this module from your machine. Check whether it uses your version or the published one.'}
         {document && (
           <>
             {' '}
-            O time explica em{' '}
-            <a href={pageLink(document.id, { secao: slug(written.data.sections!.setup!.title) })}>
+            The team explains it in{' '}
+            <a href={pageLink(document.id, { section: slug(written.data.sections!.setup!.title) })}>
               {written.name}
             </a>
             .
@@ -235,12 +227,10 @@ function NeedStep({
         <ul className="plain-list">
           {names.map((fact) => (
             <li key={fact.id}>
-              Variável <code>{fact.name}</code>
+              Variable <code>{fact.name}</code>
               <Cite id={fact.id} />{' '}
               <span className="quiet">
-                {fact.data.documented
-                  ? 'explicada nos arquivos do projeto'
-                  : 'sem explicação em nenhum arquivo'}
+                {fact.data.documented ? 'explained in the project files' : 'not explained in any file'}
               </span>
             </li>
           ))}

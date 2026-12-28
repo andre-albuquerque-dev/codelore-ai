@@ -18,44 +18,44 @@ import { QuestionList } from '../ui/question.tsx';
 import { day, percent, SEEN } from '../words.ts';
 
 const SECTIONS: [string, string, () => ReactNode][] = [
-  ['respostas', 'O que está documentado', Answers],
+  ['answers', 'What is documented', Answers],
   ...(atlas.exam
-    ? [['prova', 'A documentação responde?', ExamResult] as [string, string, () => ReactNode]]
+    ? [['exam', 'Does the documentation answer?', ExamResult] as [string, string, () => ReactNode]]
     : []),
-  ['impacto', 'Se este repositório cair', Impact],
-  ['conhecimento', 'Quanto depende de poucas pessoas', Knowledge],
-  ['testes', 'Testes e defeitos simulados', Tests],
-  ['problemas', 'Problemas encontrados', Problems],
-  ['perguntas', 'O que só uma pessoa pode responder', People],
-  ['conta', 'Quando a ferramenta se paga', BreakEven],
+  ['impact', 'If this repository goes down', Impact],
+  ['knowledge', 'How much depends on a few people', Knowledge],
+  ['tests', 'Tests and simulated defects', Tests],
+  ['findings', 'Findings', Problems],
+  ['questions', 'What only a person can answer', People],
+  ['payoff', 'When the tool pays for itself', BreakEven],
 ];
 
 export function Panel() {
-  const { secao, pergunta } = useRoute().query;
+  const { section, question } = useRoute().query;
   useEffect(() => {
-    const target = pergunta ? `pergunta-${pergunta}` : secao;
+    const target = question ? `question-${question}` : section;
     if (target) document.getElementById(target)?.scrollIntoView();
-  }, [secao, pergunta]);
+  }, [section, question]);
   return (
     <div className="reading panel" data-outline="">
       <header>
-        <h1>Painel</h1>
-        <p className="lead">O que está documentado, onde está o risco e o que falta decidir.</p>
+        <h1>Dashboard</h1>
+        <p className="lead">What is documented, where the risk is and what is still to be decided.</p>
       </header>
       <nav className="outline" aria-labelledby="outline-title">
-        <h2 id="outline-title">Nesta página</h2>
+        <h2 id="outline-title">On this page</h2>
         <ul>
           {SECTIONS.map(([id, title]) => (
             <li key={id}>
-              <a href={withQuery({ secao: id, pergunta: undefined })}>{title}</a>
+              <a href={withQuery({ section: id, question: undefined })}>{title}</a>
             </li>
           ))}
         </ul>
       </nav>
       <div className="panel-body">
         {SECTIONS.map(([id, title, Body]) => (
-          <section key={id} id={id} aria-labelledby={`${id}-titulo`}>
-            <h2 id={`${id}-titulo`}>{title}</h2>
+          <section key={id} id={id} aria-labelledby={`${id}-title`}>
+            <h2 id={`${id}-title`}>{title}</h2>
             <Body />
           </section>
         ))}
@@ -69,15 +69,14 @@ function Answers() {
   return (
     <>
       <p className="statement">
-        Das {total} perguntas básicas sobre{' '}
-        {count(atlas.repos.length, 'repositório', 'os repositórios').replace(/^\d+ os/, 'os')},{' '}
-        <strong>{written}</strong> tinham resposta escrita. Agora <strong>{answered}</strong> têm resposta,
-        escrita ou lida no código.
+        Of the {total} basic questions about{' '}
+        {atlas.repos.length === 1 ? 'the repository' : 'the repositories'}, <strong>{written}</strong> had a
+        written answer. Now <strong>{answered}</strong> have one, written or read from the code.
       </p>
       <p>
         {open
-          ? `${open === 1 ? 'Falta 1, que depende' : `Faltam ${open}, que dependem`} de uma pessoa do time.`
-          : 'Nenhuma ficou sem resposta.'}
+          ? `${open === 1 ? '1 is left, and it needs' : `${open} are left, and they need`} someone on the team.`
+          : 'Every one has an answer.'}
       </p>
       <Freshness />
       <CoverageMatrix repos={atlas.repos} />
@@ -93,20 +92,20 @@ function Freshness() {
   const stale = written.filter((page) => page.status === 'stale');
   if (!written.length) return null;
   if (!stale.length)
-    return <p>{count(written.length, 'página escrita', 'páginas escritas')}, em dia com o código.</p>;
+    return <p>{count(written.length, 'written page', 'written pages')}, up to date with the code.</p>;
   return (
     <div className="page-state">
       <p className="with-mark">
         <ResultMark effect="degraded" />
-        Páginas para revisar, porque o código mudou: {stale.length} de {written.length}.
+        Pages to review because the code changed: {stale.length} of {written.length}.
       </p>
       <ul>
         {stale.slice(0, SHOWN).map((page) => (
           <li key={page.id}>
-            <a href={addressOf(page)}>{page.title}</a>, em {nameOf(homeOf(page))}
+            <a href={addressOf(page)}>{page.title}</a>, in {nameOf(homeOf(page))}
           </li>
         ))}
-        {stale.length > SHOWN && <li>E mais {stale.length - SHOWN}.</li>}
+        {stale.length > SHOWN && <li>Plus {stale.length - SHOWN} more.</li>}
       </ul>
     </div>
   );
@@ -120,28 +119,28 @@ function ExamResult() {
   const mark = (ok: boolean) => (
     <span className="with-mark">
       <span className="yes-no" data-yes={ok || undefined} aria-hidden="true" />
-      {ok ? 'Respondeu' : 'Não respondeu'}
+      {ok ? 'Answered' : 'Not answered'}
     </span>
   );
   return (
     <>
       <p className="statement">
-        Um leitor que só viu documentos respondeu <strong>{right('before')}</strong> de {questions.length}{' '}
-        perguntas do time com os que já existiam e <strong>{right('after')}</strong> com esta documentação.
+        A reader who saw only documents answered <strong>{right('before')}</strong> of {questions.length} team
+        questions with the existing ones and <strong>{right('after')}</strong> with this documentation.
       </p>
       <p>
         {missing
-          ? `${missing === 1 ? 'Uma continua' : `${missing} continuam`} sem resposta. Elas vêm primeiro na lista.`
-          : 'Nenhuma ficou sem resposta.'}{' '}
-        Medido em {day(exam.ranAt)}. As páginas podem ter mudado depois.
+          ? `${missing === 1 ? '1 is still unanswered. It comes' : `${missing} are still unanswered. They come`} first in the list.`
+          : 'Every one has an answer.'}{' '}
+        Measured on {day(exam.ranAt)}. Pages may have changed since.
       </p>
-      <Scroll label="Perguntas do time e resultado">
+      <Scroll label="Team questions and results">
         <table>
           <thead>
             <tr>
-              <th scope="col">Pergunta do time</th>
-              <th scope="col">Documentos que já existiam</th>
-              <th scope="col">Esta documentação</th>
+              <th scope="col">Team question</th>
+              <th scope="col">Existing documents</th>
+              <th scope="col">This documentation</th>
             </tr>
           </thead>
           <tbody>
@@ -177,38 +176,41 @@ function Impact() {
   );
   const total = (row: (typeof rows)[number], effect: Effect) =>
     [...row.impact.values()].filter((item) => item.effect === effect).length;
-  if (!reached.length) return <Empty>Nenhuma tela lida depende de outro repositório para abrir.</Empty>;
+  if (!reached.length) return <Empty>No screen that was read depends on another repository to open.</Empty>;
   return (
     <>
       <p>
-        O que acontece com cada tela quando um repositório sai do ar. Sinal preenchido foi visto no
-        laboratório. Só o contorno é o que o código indica.
+        What happens to each screen when a repository goes down. A filled sign was seen in the lab. An outline
+        is what the code suggests.
       </p>
-      <Scroll label="Efeito em cada tela quando um repositório cai">
+      <Scroll label="Effect on each screen when a repository goes down">
         <table>
           <thead>
             <tr>
-              <th scope="col">Se cair</th>
+              <th scope="col">If this goes down</th>
               {screens.length <= WIDE
                 ? screens.map((screen) => (
                     <th key={screen.id} scope="col">
                       {screen.title}
                     </th>
                   ))
-                : ['Telas que quebram', 'Telas que avisam', 'Telas que resistem', 'Telas sem simulação'].map(
-                    (title) => (
-                      <th key={title} scope="col">
-                        {title}
-                      </th>
-                    ),
-                  )}
+                : [
+                    'Screens that break',
+                    'Screens that warn',
+                    'Screens that survive',
+                    'Screens not simulated',
+                  ].map((title) => (
+                    <th key={title} scope="col">
+                      {title}
+                    </th>
+                  ))}
             </tr>
           </thead>
           <tbody>
             {reached.map((row) => (
               <tr key={row.repo.id}>
                 <th scope="row">
-                  <a href={formatRoute('mapa', '', { fora: row.repo.id })}>
+                  <a href={formatRoute('map', '', { down: row.repo.id })}>
                     <RepoName id={row.repo.id} />
                   </a>
                 </th>
@@ -217,7 +219,7 @@ function Impact() {
                       const item = row.impact.get(screen.id);
                       return (
                         <td key={screen.id}>
-                          {item ? <Result {...item} /> : <span className="quiet">Não muda</span>}
+                          {item ? <Result {...item} /> : <span className="quiet">No change</span>}
                         </td>
                       );
                     })
@@ -232,9 +234,9 @@ function Impact() {
       {[...calm].map(([why, same]) => (
         <p key={why} className="quiet">
           {same.length > 8
-            ? `Outros ${same.length} repositórios`
+            ? `${same.length} other repositories`
             : listed(same.map((row) => titleOf(row.repo.id)))}{' '}
-          não {same.length === 1 ? 'muda' : 'mudam'} nenhuma tela. {why}
+          {same.length === 1 ? 'changes' : 'change'} no screen. {why}
         </p>
       ))}
     </>
@@ -253,26 +255,24 @@ const known = atlas.repos
 function Knowledge() {
   const [shown, more] = useChunks(known, 20);
   if (!known.length)
-    return (
-      <Empty>O histórico de mudanças não estava disponível na leitura, então não há como calcular.</Empty>
-    );
+    return <Empty>The change history was not available during the read, so this cannot be calculated.</Empty>;
   const fragile = known.filter((repo) => repo.knowledge!.truckFactor <= 1).length;
   return (
     <>
       <p className="statement">
-        Em <strong>{fragile}</strong> de {count(known.length, 'repositório', 'repositórios')}, basta uma
-        pessoa sair para a maior parte do código ficar sem quem o conheça.
+        In <strong>{fragile}</strong> of {count(known.length, 'repository', 'repositories')}, one person
+        leaving is enough to leave most of the code with nobody who knows it.
       </p>
-      <p>Os números vêm do histórico de mudanças, somados por repositório. O CodeLore não guarda nomes.</p>
-      <Scroll label="Concentração de conhecimento por repositório">
+      <p>The numbers come from the change history, added up per repository. CodeLore keeps no names.</p>
+      <Scroll label="Knowledge concentration by repository">
         <table>
           <thead>
             <tr>
-              <th scope="col">Repositório</th>
-              <th scope="col">Pessoas ativas no último ano</th>
-              <th scope="col">Mudanças do último ano feitas por uma só pessoa</th>
-              <th scope="col">Saídas que deixam a maior parte sem autor</th>
-              <th scope="col">Código cujos autores pararam há um ano</th>
+              <th scope="col">Repository</th>
+              <th scope="col">People active in the last year</th>
+              <th scope="col">Changes in the last year made by one person</th>
+              <th scope="col">Departures that leave most code without an author</th>
+              <th scope="col">Code whose authors stopped a year ago</th>
             </tr>
           </thead>
           <tbody>
@@ -285,13 +285,9 @@ function Knowledge() {
                       <RepoName id={repo.id} />
                     </RepoLink>
                   </th>
-                  <td>{people || 'Ninguém'}</td>
+                  <td>{people || 'Nobody'}</td>
                   <td>
-                    {commitsLastYear ? (
-                      <Share value={topShare} />
-                    ) : (
-                      <span className="quiet">Sem mudanças</span>
-                    )}
+                    {commitsLastYear ? <Share value={topShare} /> : <span className="quiet">No changes</span>}
                   </td>
                   <td>{truckFactor}</td>
                   <td>
@@ -331,20 +327,20 @@ function Tests() {
       {testable.length ? (
         <>
           <p className="statement">
-            <strong>{untested.length}</strong> de {count(testable.length, 'contrato', 'contratos')} entre
-            repositórios não {untested.length === 1 ? 'aparece' : 'aparecem'} em nenhum teste.
+            <strong>{untested.length}</strong> of {count(testable.length, 'contract', 'contracts')} between
+            repositories {untested.length === 1 ? 'does' : 'do'} not appear in any test.
           </p>
           <p>
-            É onde a mudança de um time pode quebrar a tela de outro sem aviso.{' '}
-            <a href={formatRoute('contratos', '', { teste: 'sem' })}>Ver os contratos sem teste</a>
+            This is where one team's change can break another team's screen without warning.{' '}
+            <a href={formatRoute('contracts', '', { test: 'without' })}>See the untested contracts</a>
           </p>
-          <Scroll label="Contratos com e sem teste, por tipo">
+          <Scroll label="Tested and untested contracts, by type">
             <table className="narrow">
               <thead>
                 <tr>
-                  <th scope="col">Tipo</th>
-                  <th scope="col">Com teste</th>
-                  <th scope="col">Sem teste</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Tested</th>
+                  <th scope="col">Untested</th>
                 </tr>
               </thead>
               <tbody>
@@ -366,14 +362,14 @@ function Tests() {
           </Scroll>
         </>
       ) : (
-        <Empty>Nenhum contrato entre os repositórios lidos precisa de teste próprio.</Empty>
+        <Empty>No contract between the repositories that were read needs its own test.</Empty>
       )}
-      <h3 className="next-part">Defeitos simulados</h3>
+      <h3 className="next-part">Simulated defects</h3>
       {ran.length ? (
         <>
           <p>
-            {ran.length === atlas.recipes.length ? 'Todos os' : `${ran.length} dos`} {atlas.recipes.length}{' '}
-            defeitos já foram provocados em um navegador de verdade.
+            {ran.length === atlas.recipes.length ? 'All' : `${ran.length} of`}{' '}
+            {count(atlas.recipes.length, 'defect has', 'defects have')} been triggered in a real browser.
           </p>
           <div className="tally">
             <div aria-hidden="true">
@@ -384,7 +380,7 @@ function Tests() {
             <ul>
               {seen.map(({ effect, total }) => (
                 <li key={effect}>
-                  <a className="with-mark" href={formatRoute('laboratorio', '', { resultado: effect })}>
+                  <a className="with-mark" href={formatRoute('lab', '', { result: effect })}>
                     <ResultMark effect={effect} />
                     {SEEN[effect]}: {total}
                   </a>
@@ -397,16 +393,16 @@ function Tests() {
         <>
           <p>
             {atlas.recipes.length
-              ? `Há ${count(atlas.recipes.length, 'defeito pronto', 'defeitos prontos')} para simular, mas nenhum foi provocado ainda. Com o produto no ar, rode:`
-              : 'Ainda não há defeitos para simular.'}
+              ? `${count(atlas.recipes.length, 'defect is', 'defects are')} ready to simulate, but none has been triggered yet. With the product running, run:`
+              : 'There are no defects to simulate yet.'}
           </p>
           {atlas.recipes.length > 0 && <Command>codelore lab</Command>}
         </>
       )}
       {missed > 0 && (
         <p className="quiet">
-          Em {count(missed, 'defeito', 'defeitos')} o laboratório tentou e não chegou ao ponto que falha. O
-          motivo está na página de cada um.
+          For {count(missed, 'defect', 'defects')}, the lab tried and did not reach the point that fails. The
+          reason is on each defect's page.
         </p>
       )}
     </>
@@ -416,15 +412,15 @@ function Tests() {
 const GROUPS: [Severity, string, string][] = [
   [
     'high',
-    'Graves',
-    'Derrubam uma tela, perdem dados ou deixam o repositório sem ninguém que saiba cuidar dele.',
+    'High',
+    'They take a screen down, lose data or leave a repository with nobody who knows how to look after it.',
   ],
-  ['medium', 'Médios', 'Atrasam o time ou escondem uma falha até alguém tropeçar nela.'],
-  ['low', 'Leves', 'Sobras que podem ser limpas com calma.'],
+  ['medium', 'Medium', 'They slow the team down or hide a failure until someone runs into it.'],
+  ['low', 'Low', 'Leftovers you can clean up when there is time.'],
 ];
 
 function Problems() {
-  if (!atlas.findings.length) return <Empty>Nenhum problema foi encontrado.</Empty>;
+  if (!atlas.findings.length) return <Empty>No findings.</Empty>;
   return GROUPS.map(([severity, title, meaning]) => (
     <ProblemGroup key={severity} severity={severity} title={title} meaning={meaning} />
   ));
@@ -451,17 +447,17 @@ function People() {
     () => atlas.questions.toSorted((a, b) => Number(Boolean(a.answer)) - Number(Boolean(b.answer))),
     [],
   );
-  const asked = useRoute().query.pergunta;
+  const asked = useRoute().query.question;
   // A question reached from the search must be on screen, however far down it is.
   const [shown, more] = useChunks(list, asked ? list.length : 10);
   const open = list.filter((question) => !question.answer).length;
-  if (!list.length) return <Empty>Nenhuma pergunta em aberto.</Empty>;
+  if (!list.length) return <Empty>No open questions.</Empty>;
   return (
     <>
       <p>
         {open
-          ? `${count(open, 'pergunta espera', 'perguntas esperam')} uma resposta que o código não tem. Quem souber responde uma vez, e a resposta vira documentação.`
-          : 'Todas as perguntas foram respondidas.'}
+          ? `${count(open, 'question is', 'questions are')} waiting for an answer the code does not have. Whoever knows answers once, and the answer becomes documentation.`
+          : 'Every question has been answered.'}
       </p>
       <QuestionList questions={shown} />
       {more}
@@ -470,18 +466,18 @@ function People() {
 }
 
 const FIELDS: [keyof Investment, string, string][] = [
-  ['people', 'Pessoas que podem usar', 'pessoas'],
-  ['adoption', 'Parte delas que vai usar de verdade', '%'],
-  ['weeks', 'Semanas de trabalho por ano', 'semanas'],
-  ['setupHours', 'Horas para implantar', 'horas'],
-  ['weeklyHours', 'Horas por semana para manter', 'horas'],
+  ['people', 'People who could use it', 'people'],
+  ['adoption', 'Share of them who will really use it', '%'],
+  ['weeks', 'Working weeks per year', 'weeks'],
+  ['setupHours', 'Hours to set it up', 'hours'],
+  ['weeklyHours', 'Hours per week to maintain it', 'hours'],
 ];
 
 function BreakEven() {
   const [typed, setTyped] = useState<Partial<Record<keyof Investment, string>>>({});
   const input = Object.fromEntries(
     FIELDS.map(([key]) => {
-      const text = (typed[key] ?? '').trim().replace(',', '.');
+      const text = (typed[key] ?? '').trim().replaceAll(',', '');
       return [key, text === '' ? undefined : Number(text)];
     }),
   ) as Partial<Investment>;
@@ -490,8 +486,8 @@ function BreakEven() {
   return (
     <>
       <p>
-        Preencha com os números do seu time. A conta mostra quanto tempo cada pessoa precisa poupar para o
-        esforço valer a pena.
+        Enter your team's numbers. The result shows how much time each person needs to save for the effort to
+        be worth it.
       </p>
       <div className="break-even">
         <div>
@@ -515,17 +511,17 @@ function BreakEven() {
           {minutes === undefined ? (
             <p className="quiet">
               {complete
-                ? 'Confira os números: pessoas, parte que usa (até 100) e semanas (até 53) precisam ser maiores que zero.'
-                : 'O resultado aparece quando os cinco campos estiverem preenchidos.'}
+                ? 'Check the numbers: people, share who use it (up to 100) and weeks (up to 53) must be greater than zero.'
+                : 'The result shows up once all five fields are filled in.'}
             </p>
           ) : (
             <>
               <p className="statement">
-                Cada pessoa precisa poupar <strong>{duration(minutes)}</strong> por semana.
+                Each person needs to save <strong>{duration(minutes)}</strong> per week.
               </p>
               <p>
-                Abaixo disso, a ferramenta custa mais do que devolve no primeiro ano. Só medindo com o time dá
-                para saber se esse tempo é alcançado.
+                Below that, the tool costs more than it returns in the first year. Only measuring with the
+                team can tell whether that time is reached.
               </p>
             </>
           )}

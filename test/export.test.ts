@@ -18,28 +18,28 @@ after(() => rmSync(temp, { recursive: true, force: true }));
 const recipe = (id: string, inject: Recipe['inject']): Recipe => ({
   id,
   failure: 'down',
-  title: `Defeito ${NASTY}`,
-  question: `Aguenta?\n${NASTY}`,
-  repos: ['loja'],
+  title: `Defect ${NASTY}`,
+  question: `Does it hold?\n${NASTY}`,
+  repos: ['store'],
   journeys: [],
-  facts: ['loja/call/GET_/a'],
+  facts: ['store/call/GET_/a'],
   route: "/p/:id/o'brien",
   inject,
-  steps: [`Abra ${NASTY}`],
+  steps: [`Open ${NASTY}`],
   console: consoleSnippet(inject),
   playwright: playwrightSnippet(inject, "/p/:id/o'brien", 'brand'),
-  expected: [`Nada ${NASTY}\nquebra`],
+  expected: [`Nothing ${NASTY}\nbreaks`],
   prediction: { survives: null, reason: NASTY },
-  mark: 'codigo-de-hoje',
+  mark: 'todays-code',
 });
 
 const page: Page = {
-  id: 'visao-geral',
+  id: 'overview',
   section: 'start',
-  title: 'Visão <geral> & "tudo"',
-  summary: 'Resumo',
+  title: 'Over<view> & "all"',
+  summary: 'Summary',
   audience: ['dev'],
-  body: `Texto com <script>alert(1)</script> e ${NASTY} [[loja/call/GET_/a]].\n\n> citação\n\n{{map}}\n\n{{repos}}\n\n[Simular](recipe:${encodeURIComponent('down:/a b')})`,
+  body: `Text with <script>alert(1)</script> and ${NASTY} [[store/call/GET_/a]].\n\n> quote\n\n{{map}}\n\n{{repos}}\n\n[Simulate](recipe:${encodeURIComponent('down:/a b')})`,
   author: 'template',
   status: 'draft',
   basis: {},
@@ -47,16 +47,16 @@ const page: Page = {
 
 const atlas: Atlas = {
   version: 1,
-  name: 'Loja Teste',
-  summary: 'Produto <de> teste',
+  name: 'Test Store',
+  summary: 'Product <for> testing',
   generatedAt: '2026-12-01T00:00:00Z',
   repos: [
     {
-      id: 'loja',
-      title: 'Loja',
+      id: 'store',
+      title: 'Store',
       summary: NASTY,
       role: 'shell',
-      url: 'https://github.com/exemplo/loja',
+      url: 'https://github.com/example/store',
       commit: 'abc123',
       folder: 'apps/web/',
       code: '',
@@ -66,7 +66,7 @@ const atlas: Atlas = {
     },
   ],
   coverage: {
-    loja: Object.fromEntries(
+    store: Object.fromEntries(
       ['purpose', 'setup', 'test', 'architecture', 'config', 'deploy', 'owner', 'troubleshooting'].map(
         (q) => [q, { by: 'nobody', facts: [] }],
       ),
@@ -74,9 +74,9 @@ const atlas: Atlas = {
   },
   facts: [
     {
-      id: 'loja/call/GET_/a',
+      id: 'store/call/GET_/a',
       kind: 'call',
-      repo: 'loja',
+      repo: 'store',
       name: 'GET /a',
       data: { method: 'GET', path: '/a', client: 'fetch', handled: false },
       evidence: [{ file: 'src/(a) b.ts', line: 10, endLine: 14, quote: 'fetch("/a")' }],
@@ -100,42 +100,42 @@ test('markdown: links, proof at the exact commit, no HTML from repositories', ()
   const folder = join(temp, 'md');
   const files = exportMarkdown(atlas, folder);
   assert.ok(files.every((file) => existsSync(file)));
-  const text = readFileSync(join(folder, 'visao-geral.md'), 'utf8');
-  assert.match(text, /Ainda não aprovado por ninguém/);
+  const text = readFileSync(join(folder, 'overview.md'), 'utf8');
+  assert.match(text, /Nobody has approved it yet/);
   assert.match(
     text,
-    /\[\^1\]: \[loja src\/\(a\) b\.ts:10\]\(https:\/\/github\.com\/exemplo\/loja\/blob\/abc123\/apps\/web\/src\/%28a%29%20b\.ts#L10-L14\)/,
+    /\[\^1\]: \[store src\/\(a\) b\.ts:10\]\(https:\/\/github\.com\/example\/store\/blob\/abc123\/apps\/web\/src\/%28a%29%20b\.ts#L10-L14\)/,
   );
   assert.doesNotMatch(text, /<script>|\{\{map\}\}|\[\[/);
-  assert.match(text, /^> citação$/m);
-  assert.match(text, /\[Simular\]\(laboratorio\.md#defeito-down-a-b-\w+\)/);
-  assert.match(text, /```mermaid\nflowchart LR\n  n0\["loja"\]/);
+  assert.match(text, /^> quote$/m);
+  assert.match(text, /\[Simulate\]\(lab\.md#defect-down-a-b-\w+\)/);
+  assert.match(text, /```mermaid\nflowchart LR\n  n0\["store"\]/);
   assert.equal(renderPage(atlas, page), text);
   // A second export rewrites its own files. A file of someone else, or one that someone edited, stops it.
-  writeFileSync(join(folder, 'visao-geral.md'), text.replaceAll('\n', '\r\n'));
+  writeFileSync(join(folder, 'overview.md'), text.replaceAll('\n', '\r\n'));
   exportMarkdown(atlas, folder);
   const other = join(temp, 'other');
   exportMarkdown({ ...atlas, pages: [] }, other);
-  for (const name of ['visao-geral.md', 'README.md']) {
-    writeFileSync(join(other, name), 'meu');
+  for (const name of ['overview.md', 'README.md']) {
+    writeFileSync(join(other, name), 'mine');
     assert.throws(() => exportMarkdown(atlas, other), new RegExp(name));
-    assert.equal(readFileSync(join(other, name), 'utf8'), 'meu');
+    assert.equal(readFileSync(join(other, name), 'utf8'), 'mine');
     rmSync(join(other, name));
   }
 });
 
 test('a page that no longer exists leaves the folder, unless someone edited it', () => {
   const folder = join(temp, 'gone');
-  const file = join(folder, 'visao-geral.md');
+  const file = join(folder, 'overview.md');
   const without = { ...atlas, pages: [] };
   exportMarkdown(atlas, folder);
-  writeFileSync(join(folder, 'notas.md'), 'minhas');
-  writeFileSync(file, 'editada');
-  assert.throws(() => exportMarkdown(without, folder), /visao-geral\.md/);
+  writeFileSync(join(folder, 'notes.md'), 'mine');
+  writeFileSync(file, 'edited');
+  assert.throws(() => exportMarkdown(without, folder), /overview\.md/);
   rmSync(file);
   exportMarkdown(atlas, folder);
   exportMarkdown(without, folder);
-  assert.deepEqual([existsSync(file), readFileSync(join(folder, 'notas.md'), 'utf8')], [false, 'minhas']);
+  assert.deepEqual([existsSync(file), readFileSync(join(folder, 'notes.md'), 'utf8')], [false, 'mine']);
 });
 
 test('a generated test without the address of the module never passes in silence', () => {
@@ -151,25 +151,25 @@ test('a generated test without the address of the module never passes in silence
 test('a document that already existed keeps its words and its code, never its HTML', () => {
   const readme = `<p align="center"><img src="logo.png"></p>
 
-# Loja
+# Store
 
-<b>Vende</b> luminárias em <sua-cidade>.<script>alert(1)</script><!-- nota --> Use \`<b>\`.
+<b>Sells</b> lamps in <your-city>.<script>alert(1)</script><!-- note --> Use \`<b>\`.
 
 \`\`\`html
-<b>exemplo</b> [guia](docs/a.md)
+<b>example</b> [guide](docs/a.md)
 \`\`\`
 
-Veja o [guia](docs/a.md). &#xE000;999&#xE001;
+See the [guide](docs/a.md). &#xE000;999&#xE001;
 `;
-  const document = libraryPage('README.md', readme, { repo: 'loja' });
-  assert.equal(document.title, 'Loja');
-  assert.equal(document.summary.slice(0, 32), 'Vende luminárias em <sua-cidade>');
+  const document = libraryPage('README.md', readme, { repo: 'store' });
+  assert.equal(document.title, 'Store');
+  assert.equal(document.summary.slice(0, 26), 'Sells lamps in <your-city>');
   const text = renderPage(atlas, document);
-  assert.match(text, /Vende luminárias em &lt;sua-cidade>\.&lt;script>alert\(1\)&lt;\/script> Use `<b>`\./);
-  assert.match(text, /^<b>exemplo<\/b> \[guia\]\(docs\/a\.md\)$/m);
+  assert.match(text, /Sells lamps in &lt;your-city>\.&lt;script>alert\(1\)&lt;\/script> Use `<b>`\./);
+  assert.match(text, /^<b>example<\/b> \[guide\]\(docs\/a\.md\)$/m);
   assert.match(
     text,
-    /Veja o \[guia\]\(https:\/\/github\.com\/exemplo\/loja\/blob\/abc123\/apps\/web\/docs\/a\.md\)/,
+    /See the \[guide\]\(https:\/\/github\.com\/example\/store\/blob\/abc123\/apps\/web\/docs\/a\.md\)/,
   );
   for (const { body } of planConfluence({ ...atlas, pages: [document] }).pages) wellFormed(body);
 });
@@ -191,7 +191,7 @@ function wellFormed(xhtml: string) {
 test('confluence: every page is well-formed with hostile text', () => {
   const plan = planConfluence(atlas);
   for (const { body } of plan.pages) wellFormed(body);
-  const lab = plan.pages.find((p) => p.key === 'laboratorio')!.body;
+  const lab = plan.pages.find((p) => p.key === 'lab')!.body;
   assert.match(lab, /ac:name="expand"/);
   assert.equal(new Set(plan.pages.map((p) => p.title.toLowerCase())).size, plan.pages.length);
 });
@@ -202,14 +202,14 @@ test('playwright: valid TypeScript strings with awkward names', () => {
   const script = spec
     .replace(/^import .*$/m, '')
     .replace(/: Record<string, string>/, '')
-    .replace(/ as (Event & \{ repetido\?: boolean \}|CustomEvent)/g, '')
+    .replace(/ as (Event & \{ repeated\?: boolean \}|CustomEvent)/g, '')
     .replace(/(\]|target)!/g, '$1');
   assert.doesNotThrow(() => new Function(script));
   assert.match(spec, /serviceWorkers: 'block'/);
   assert.match(spec, /'id': '',/);
   assert.match(spec, /page\.goto\(BASE_URL \+ '\/p\/' \+ PARAMS\['id'\]! \+ '\/o\\'brien'\);/);
-  const real = exportPlaywright(atlas, { url: 'https://teste.exemplo.com/loja', examples: { id: 'p1' } });
-  assert.match(real, /\?\? 'https:\/\/teste\.exemplo\.com\/loja'\)/);
+  const real = exportPlaywright(atlas, { url: 'https://test.example.com/store', examples: { id: 'p1' } });
+  assert.match(real, /\?\? 'https:\/\/test\.example\.com\/store'\)/);
   assert.match(real, /'id': 'p1',/);
   assert.match(spec, /\(2\)'/);
 });
@@ -277,13 +277,13 @@ async function fakeConfluence() {
 
 const plan = (text: string): ConfluencePlan => ({
   pages: [
-    { key: 'inicio', title: 'Produto', body: '<p>índice</p>' },
-    { key: 'a', parent: 'inicio', title: 'A', body: `<p>${text}</p>` },
+    { key: 'home', title: 'Product', body: '<p>index</p>' },
+    { key: 'a', parent: 'home', title: 'A', body: `<p>${text}</p>` },
   ],
 });
 
 for (const [kind, user] of [
-  ['Cloud', 'qa@exemplo.test'],
+  ['Cloud', 'qa@example.test'],
   ['Data Center', undefined],
 ] as const) {
   test(`confluence ${kind}: create, skip, update, conflict, human edit, limits and access`, async () => {
@@ -291,7 +291,7 @@ for (const [kind, user] of [
     const env = {
       CONFLUENCE_URL: fake.address,
       CONFLUENCE_SPACE: 'DOC',
-      CONFLUENCE_TOKEN: 'segredo-123',
+      CONFLUENCE_TOKEN: 'secret-123',
       CONFLUENCE_USER: user,
     };
     const folder = join(temp, kind);
@@ -299,31 +299,33 @@ for (const [kind, user] of [
       (await publishConfluence(plan(text), { folder, publish, env })).map((r) => r.action);
     const writes = () => fake.log.filter((line) => !line.startsWith('GET')).length;
 
-    assert.deepEqual(await run('um', false), ['create', 'create']);
+    assert.deepEqual(await run('one', false), ['create', 'create']);
     assert.equal(writes(), 0);
     fake.state.limited = 2;
-    assert.deepEqual(await run('um'), ['create', 'create']);
+    assert.deepEqual(await run('one'), ['create', 'create']);
     assert.ok(fake.log.every((line) => line.endsWith(user ? 'Basic' : 'Bearer')));
     assert.ok(fake.log.some((line) => line.includes(user ? '/api/v2/pages' : '/rest/api/content')));
 
     const before = writes();
-    assert.deepEqual(await run('um'), ['skip', 'skip']);
+    assert.deepEqual(await run('one'), ['skip', 'skip']);
     assert.equal(writes(), before);
-    assert.deepEqual(await run('dois', false), ['skip', 'update']);
+    assert.deepEqual(await run('two', false), ['skip', 'update']);
     fake.state.conflicts = 1;
-    assert.deepEqual(await run('dois'), ['skip', 'update']);
+    assert.deepEqual(await run('two'), ['skip', 'update']);
     assert.equal(fake.pages[1]!.version.number, 2);
 
     // Renamed by a person: still found by label, and left alone, whatever they wrote about the change.
-    const message = 'codelore estava errado, corrigi';
-    Object.assign(fake.pages[1]!, { title: 'A renomeada', version: { number: 3, message } });
-    const [, edited] = await publishConfluence(plan('três'), { folder, publish: true, env });
+    const message = 'codelore was wrong, I fixed it';
+    Object.assign(fake.pages[1]!, { title: 'A renamed', version: { number: 3, message } });
+    const [, edited] = await publishConfluence(plan('three'), { folder, publish: true, env });
     assert.equal(edited!.action, 'blocked');
-    assert.match(edited!.reason!, /Alguém editou/);
+    assert.match(edited!.reason!, /Someone edited/);
     assert.equal(fake.pages.length, 2);
     assert.equal(fake.pages[1]!.version.number, 3);
     fake.pages[1]!.version = { number: 4, message: 'Codelore pode atualizar' };
-    assert.deepEqual(await run('três'), ['skip', 'update']);
+    assert.deepEqual(await run('three'), ['skip', 'update']);
+    fake.pages[1]!.version = { number: fake.pages[1]!.version.number + 1, message: 'Codelore can update' };
+    assert.deepEqual(await run('four'), ['skip', 'update']);
 
     // A page someone else made with our title is never touched.
     fake.pages.push({ id: '3', title: 'B', version: { number: 1 }, labels: [] });
@@ -332,9 +334,9 @@ for (const [kind, user] of [
     assert.equal(theirs!.action, 'blocked');
 
     fake.state.denied = true;
-    await assert.rejects(run('um'), (error: Error) => {
+    await assert.rejects(run('one'), (error: Error) => {
       assert.match(error.message, /401/);
-      assert.doesNotMatch(error.message, /segredo-123/);
+      assert.doesNotMatch(error.message, /secret-123/);
       return true;
     });
   });
@@ -347,14 +349,14 @@ test('confluence: needs https and credentials to publish; dry run writes the fil
   assert.ok(existsSync(join(folder, 'a.xhtml')));
   await assert.rejects(publishConfluence(plan('x'), { folder, publish: true, env: {} }), /CONFLUENCE_URL/);
   const env = {
-    CONFLUENCE_URL: 'http://intranet.exemplo.test',
+    CONFLUENCE_URL: 'http://intranet.example.test',
     CONFLUENCE_SPACE: 'D',
     CONFLUENCE_TOKEN: 't',
   };
   await assert.rejects(publishConfluence(plan('x'), { folder, env }), /https/);
-  env.CONFLUENCE_URL = 'https://ana:senha-da-ana@confluence.invalid';
+  env.CONFLUENCE_URL = 'https://@ana:ana-password@@confluence.invalid';
   await assert.rejects(publishConfluence(plan('x'), { folder, env }), (error: Error) => {
-    assert.match(error.message, /Tire o usuário e a senha/);
-    return !error.message.includes('senha-da-ana');
+    assert.match(error.message, /Remove the user name and password/);
+    return !error.message.includes('ana-password');
   });
 });

@@ -14,11 +14,11 @@ export interface Evidence {
   quote: string;
   /** Of all the lines, when the quote shows only the first ones. */
   hash?: string;
-  /** In a document or a meeting, where the text is as people say it: `Planning, 12/12/2026, aos 0:52`. */
+  /** In a document or a meeting, where the text is as people say it: `Planning, Dec 12, 2026, at 0:52`. */
   place?: string;
 }
 
-/** A document or a meeting that someone sent, kept as text in `acervo/`. */
+/** A document or a meeting that someone sent, kept as text in `material/`. */
 export interface Material {
   file: string;
   kind: 'document' | 'meeting';
@@ -36,8 +36,8 @@ export type Certainty = boolean | null;
 
 /** What each kind of fact knows. The key is also the middle part of the fact id. */
 export interface FactData {
-  /** A package.json script. */
-  command: { run: string; purpose: 'dev' | 'build' | 'test' | 'lint' | 'other' };
+  /** A package.json script, or a command of another tool. `type`: what to type, when the name alone is not enough. */
+  command: { run: string; purpose: 'install' | 'dev' | 'build' | 'test' | 'lint' | 'other'; type?: string };
   /** Required tool version: Node, npm, pnpm, yarn. */
   runtime: { version: string };
   dependency: { version: string; dev: boolean };
@@ -246,7 +246,7 @@ export interface Recipe {
   contract?: string;
   journeys: string[];
   facts: string[];
-  /** Screen where the defect shows, with parameters still open: `/produto/:id`. */
+  /** Screen where the defect shows, with parameters still open: `/product/:id`. */
   route: string;
   inject: Injection;
   /** By hand, in the browser. */
@@ -281,7 +281,7 @@ export interface Observation {
   errors: string[];
   /** The address where the defect happened. */
   url: string;
-  /** The screen that has this address, as it is written in the code: `/produto/:id`. */
+  /** The screen that has this address, as it is written in the code: `/product/:id`. */
   screen: string;
   ranAt: string;
   /** The one of the recipe that ran. */
@@ -290,7 +290,7 @@ export interface Observation {
   code: Record<string, string>;
 }
 
-/** One line of `laboratorio.json`. `not-reached`: the screen never got to the point that fails. */
+/** One line of `lab.json`. `not-reached`: the screen never got to the point that fails. */
 export type LabResult = Omit<Observation, 'verdict'> & { verdict: Observation['verdict'] | 'not-reached' };
 
 /** `library`: documents people already had, inside the repositories or loose on someone's machine. */
@@ -321,18 +321,18 @@ export interface Page {
   approval?: { by: string; at: string };
   /** What people sent and this page already took into account: a mark of each excerpt and the file it is in. */
   read?: Record<string, string>;
-  /** Files of `acervo/` that arrived after the page was written and say something about it. */
+  /** Files of `material/` that arrived after the page was written and say something about it. */
   waiting?: string[];
   /** Original file, for pages of the library section. */
   source?: { repo?: string; file: string };
 }
 
 /** A conclusion a page repeats is part of its basis too. It has no address in the code, so its text is the value. */
-export const ANALYSIS = 'analise/';
+export const ANALYSIS = 'analysis/';
 export const isConclusion = (id: string) => id.startsWith(ANALYSIS);
 
-/** Stands in the place of the repository in a citation: `acervo/source/planning.md#L10`. */
-export const ACERVO = 'acervo';
+/** Stands in the place of the repository in a citation: `material/source/planning.md#L10`. */
+export const MATERIAL = 'material';
 
 /** Proof that the text was checked, shown next to the page. A page with an unsupported claim is never saved. */
 export interface Review {
@@ -398,7 +398,7 @@ export interface Atlas {
   recipes: Recipe[];
   questions: OpenQuestion[];
   glossary: Term[];
-  /** What people sent, in `acervo/`. */
+  /** What people sent, in `material/`. */
   material: Material[];
   pages: Page[];
   exam?: Exam;

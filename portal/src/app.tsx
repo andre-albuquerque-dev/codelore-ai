@@ -22,7 +22,7 @@ export function App() {
   const [menu, setMenu] = useState(false);
   const [searching, setSearching] = useState(false);
   const page = pages.get(route.id);
-  const place = route.view === 'pagina' ? (page ? homeOf(page) : 'mapa') : route.view;
+  const place = route.view === 'page' ? (page ? homeOf(page) : 'map') : route.view;
   const drawer = drawerFor(route);
   const covered = useMedia('(max-width: 78rem)') && drawer !== undefined;
 
@@ -31,15 +31,15 @@ export function App() {
   const arrived = useRef<string>(undefined);
   useEffect(() => {
     const first = arrived.current === undefined;
-    document.title = `${page?.title ?? nameOf(route.view) ?? 'Mapa'} | ${atlas.name}`;
+    document.title = `${page?.title ?? nameOf(route.view) ?? 'Map'} | ${atlas.name}`;
     if (arrived.current === address) return;
     arrived.current = address;
     if (first) return;
     setMenu(false);
     main.current?.focus({ preventScroll: true });
     // A new page starts at the top, unless its address names a part of it.
-    const { secao, pergunta } = route.query;
-    const height = savedScroll() ?? (secao || pergunta ? undefined : 0);
+    const { section, question } = route.query;
+    const height = savedScroll() ?? (section || question ? undefined : 0);
     if (height !== undefined) scrollTo(0, height);
   }, [route, address, page]);
 
@@ -56,10 +56,10 @@ export function App() {
   return (
     <div className="app">
       <button type="button" className="skip button button-main" onClick={() => main.current?.focus()}>
-        Ir para o conteúdo
+        Skip to content
       </button>
       <header className="sign" data-open={menu || undefined} inert={covered}>
-        <a className="product" href={formatRoute('mapa')}>
+        <a className="product" href={formatRoute('map')}>
           {atlas.name}
         </a>
         <button
@@ -71,20 +71,20 @@ export function App() {
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M13 13l5 5M14.5 8a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
           </svg>
-          <span>Buscar</span>
+          <span>Search</span>
           <kbd>Ctrl K</kbd>
         </button>
         <button
           type="button"
           className="menu"
           aria-expanded={menu}
-          aria-controls="destinos"
+          aria-controls="destinations"
           onClick={() => setMenu(!menu)}
         >
-          {menu ? 'Fechar' : 'Menu'}
+          {menu ? 'Close' : 'Menu'}
         </button>
-        <div className="sign-body" id="destinos">
-          <nav aria-label="Principal">
+        <div className="sign-body" id="destinations">
+          <nav aria-label="Main">
             <ul>
               {DESTINATIONS.map(([view, name]) => (
                 <li key={view}>
@@ -97,12 +97,12 @@ export function App() {
           </nav>
           <ThemeSwitch />
           <p className="read-at">
-            Código lido em{' '}
-            {new Date(atlas.generatedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
+            Code read on{' '}
+            {new Date(atlas.generatedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
           </p>
         </div>
       </header>
-      <main ref={main} tabIndex={-1} inert={covered} data-view={page ? 'pagina' : route.view}>
+      <main ref={main} tabIndex={-1} inert={covered} data-view={page ? 'page' : route.view}>
         {show(route)}
       </main>
       {drawer && (
@@ -123,41 +123,41 @@ export function App() {
 
 function show(route: Route): ReactNode {
   switch (route.view) {
-    case 'mapa':
+    case 'map':
       return <MapView route={route} />;
-    case 'comece':
+    case 'start':
       return <Start route={route} />;
-    case 'telas':
+    case 'screens':
       return route.id ? <PageView key={route.id} route={route} /> : <Screens />;
-    case 'contratos':
+    case 'contracts':
       return <Contracts route={route} />;
-    case 'repositorios':
+    case 'repos':
       return route.id ? <PageView key={route.id} route={route} /> : <Repos />;
-    case 'acervo':
+    case 'material':
       return <MaterialView />;
-    case 'laboratorio':
+    case 'lab':
       return <Lab route={route} />;
-    case 'painel':
+    case 'dashboard':
       return <Panel />;
-    case 'pagina':
+    case 'page':
       return <PageView key={route.id} route={route} />;
   }
 }
 
 const THEMES: [Theme, string][] = [
-  ['system', 'Sistema'],
-  ['light', 'Claro'],
-  ['dark', 'Escuro'],
+  ['system', 'System'],
+  ['light', 'Light'],
+  ['dark', 'Dark'],
 ];
 
 function ThemeSwitch() {
   const [theme, setTheme] = useTheme();
   return (
     <fieldset className="switch">
-      <legend className="visually-hidden">Cores da tela</legend>
+      <legend className="visually-hidden">Screen colors</legend>
       {THEMES.map(([value, name]) => (
         <label key={value}>
-          <input type="radio" name="tema" checked={theme === value} onChange={() => setTheme(value)} />
+          <input type="radio" name="theme" checked={theme === value} onChange={() => setTheme(value)} />
           <span>{name}</span>
         </label>
       ))}

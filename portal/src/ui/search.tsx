@@ -8,33 +8,33 @@ import { formatRoute } from '../route.ts';
 import { pageLink } from './parts.tsx';
 
 const GROUPS: Record<ResultKind, string> = {
-  page: 'Páginas',
-  contract: 'Contratos',
-  recipe: 'Defeitos para simular',
-  finding: 'Problemas',
-  question: 'Perguntas em aberto',
-  term: 'Glossário',
-  fact: 'No código',
+  page: 'Pages',
+  contract: 'Contracts',
+  recipe: 'Defects to simulate',
+  finding: 'Findings',
+  question: 'Open questions',
+  term: 'Glossary',
+  fact: 'In the code',
 };
 const PER_GROUP = 6;
 
 function addressOf(result: Result): string {
-  const open = { fato: undefined, problema: undefined, repo: undefined, contrato: undefined };
+  const open = { fact: undefined, finding: undefined, repo: undefined, contract: undefined };
   switch (result.kind) {
     case 'page':
-      return pageLink(result.id, result.section ? { secao: slug(result.section) } : {});
+      return pageLink(result.id, result.section ? { section: slug(result.section) } : {});
     case 'contract':
-      return formatRoute('contratos', result.id);
+      return formatRoute('contracts', result.id);
     case 'recipe':
-      return formatRoute('laboratorio', result.id);
+      return formatRoute('lab', result.id);
     case 'question':
-      return formatRoute('painel', '', { pergunta: result.id });
+      return formatRoute('dashboard', '', { question: result.id });
     case 'term':
-      return pageLink('glossario');
+      return pageLink('glossary');
     case 'finding':
-      return withQuery({ ...open, problema: result.id });
+      return withQuery({ ...open, finding: result.id });
     case 'fact':
-      return withQuery({ ...open, fato: result.id });
+      return withQuery({ ...open, fact: result.id });
   }
 }
 
@@ -114,7 +114,7 @@ export function Search({ onClose }: { onClose: () => void }) {
     <dialog
       ref={dialog}
       className="search"
-      aria-label="Buscar na documentação"
+      aria-label="Search the documentation"
       onClose={onClose}
       onClick={(event) => event.target === dialog.current && dialog.current.close()}
     >
@@ -123,7 +123,7 @@ export function Search({ onClose }: { onClose: () => void }) {
           <input
             type="text"
             role="combobox"
-            aria-label="Buscar"
+            aria-label="Search"
             aria-expanded={flat.length > 0}
             aria-controls={`${id}-list`}
             aria-activedescendant={flat.length ? `${id}-${current}` : undefined}
@@ -131,7 +131,7 @@ export function Search({ onClose }: { onClose: () => void }) {
             autoComplete="off"
             spellCheck={false}
             autoFocus
-            placeholder="Tela, repositório, evento, variável ou uma palavra do dia a dia"
+            placeholder="Screen, repository, event, variable or an everyday word"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -140,21 +140,21 @@ export function Search({ onClose }: { onClose: () => void }) {
             onKeyDown={press}
           />
           <button type="button" className="button button-small" onClick={() => dialog.current!.close()}>
-            Fechar
+            Close
           </button>
         </div>
         <p className="search-status" role="status">
           {state === 'failed'
-            ? 'A busca não abriu com estes dados. Use o menu para chegar às páginas.'
+            ? 'Search could not open with this data. Use the menu to reach the pages.'
             : state === 'preparing'
-              ? 'Preparando a busca.'
+              ? 'Getting search ready.'
               : wanted.length < 2
-                ? 'Digite pelo menos duas letras.'
+                ? 'Type at least two letters.'
                 : flat.length
-                  ? `${flat.length === 1 ? '1 resultado' : `${flat.length} resultados`}. Use as setas e Enter.`
-                  : 'Nada encontrado. Tente outra palavra ou o nome exato que aparece no código.'}
+                  ? `${flat.length === 1 ? '1 result' : `${flat.length} results`}. Use the arrow keys and Enter.`
+                  : 'Nothing found. Try another word, or the exact name used in the code.'}
         </p>
-        <div id={`${id}-list`} role="listbox" aria-label="Resultados" className="search-results">
+        <div id={`${id}-list`} role="listbox" aria-label="Results" className="search-results">
           {groups.map(({ kind, list }) => (
             <div key={kind} role="group" aria-labelledby={`${id}-${kind}`}>
               <h2 id={`${id}-${kind}`} role="presentation">

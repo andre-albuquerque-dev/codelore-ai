@@ -115,7 +115,7 @@ function tree(source: string, nameOf: (written: string) => string, empty?: RegEx
     const element: Element = { name, attributes: token.attributes, children: [] };
     open.at(-1)!.children.push(element);
     if (!token.empty && !empty?.test(name)) open.push(element);
-    if (open.length > MAX_DEPTH) throw new UserError('o arquivo tem uma estrutura que não é de documento');
+    if (open.length > MAX_DEPTH) throw new UserError('the file has a structure that no document has');
   }
   return root;
 }

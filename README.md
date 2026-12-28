@@ -1,20 +1,20 @@
 # CodeLore
 
-A documentação de todos os repositórios de um produto em um lugar só, com prova no código.
+The documentation of all the repositories of a product in one place, with proof in the code.
 
-O CodeLore lê os repositórios, os documentos soltos e as transcrições das reuniões, descobre como as partes se ligam, escreve as páginas com uma equipe de agentes de IA e entrega um portal em um único arquivo HTML. Foi feito para produtos divididos em microfrontends, em que cada time conhece a sua parte e ninguém vê o conjunto.
+CodeLore reads the repositories, the loose documents and the meeting transcripts, finds how the parts connect, writes the pages with a team of AI agents and delivers a portal in a single HTML file. It works with a single repository, a monorepo or a product spread over many, in [several languages](#what-it-does-not-do). It helps most when the product is split into microfrontends or services, where each team knows its part and nobody sees the whole.
 
-| Quem               | Pergunta                                                                        | Onde no portal        |
-| ------------------ | ------------------------------------------------------------------------------- | --------------------- |
-| Acabou de chegar   | O que preciso instalar e subir para abrir esta tela?                            | Comece aqui           |
-| Vai mudar o código | Quem quebra se eu mexer neste módulo, nesta rota ou neste evento?               | Mapa e Contratos      |
-| Vai testar         | O que testar primeiro, e como provoco o defeito sem derrubar o ambiente?        | Laboratório           |
-| Faltou à reunião   | O que ficou decidido, com que prazo, e que parte do produto isso muda?          | Reuniões e documentos |
-| Coordena           | O que está documentado, o que depende de uma pessoa só e o que ficou para trás? | Painel                |
+| Who                  | Question                                                                          | Where in the portal    |
+| -------------------- | --------------------------------------------------------------------------------- | ---------------------- |
+| Just joined          | What do I need to install and start to open this screen?                          | Start here             |
+| About to change code | Who breaks if I touch this module, route or event?                                | Map and Contracts      |
+| About to test        | What do I test first, and how do I cause the defect without taking anything down? | Lab                    |
+| Missed the meeting   | What was decided, by when, and what part of the product does it change?           | Meetings and documents |
+| Leads the team       | What is documented, what depends on one person and what is out of date?           | Dashboard              |
 
-## Veja funcionando
+## See it working
 
-Precisa de Git e Node 22.18 ou mais novo.
+You need Git and Node 22.18 or newer.
 
 ```bash
 git clone https://github.com/andre-albuquerque-dev/codelore-ai.git codelore
@@ -23,128 +23,128 @@ npm ci
 npm run demo
 ```
 
-Abra `demo/docs/portal/index.html`. É a Loja Aurora, um produto fictício de seis repositórios com [defeitos plantados de propósito](demo/README.md#defeitos-plantados), para você conferir se a ferramenta encontra cada um.
+Open `demo/docs/portal/index.html`. It is Aurora Store, a made-up product with six repositories and [defects planted on purpose](demo/README.md#planted-defects), so you can check that the tool finds each one.
 
-## Use no seu produto
+## Use it on your product
 
-Os repositórios precisam estar clonados na sua máquina. O CodeLore lê o último commit de cada um e nunca escreve neles.
+The repositories must be cloned on your machine. CodeLore reads the last commit of each one and never writes to them.
 
 ```bash
-cd codelore && npm link            # uma vez, para ter o comando codelore
-mkdir ../documentacao && cd ../documentacao
-codelore init ../pasta-dos-repositorios --name "Nome do produto"
-codelore scan                      # o que ele encontrou, sem IA e sem rede
+cd codelore && npm link            # once, to get the codelore command
+mkdir ../documentation && cd ../documentation
+codelore init ../repositories-folder --name "Product name"
+codelore scan                      # what it found, with no AI and no network
 codelore build                     # portal/index.html
 ```
 
-Se a sua máquina não deixa usar `npm link`, troque `codelore` por `node ../codelore/src/cli.ts`.
+If your machine does not allow `npm link`, replace `codelore` with `node ../codelore/src/cli.ts`.
 
-O portal já sai daqui com o mapa, os contratos, o preparo da máquina e os defeitos para simular. O texto que explica cada parte vem depois. Os próximos passos preenchem o que o código não diz:
+The portal already comes out with the map, the contracts, the machine setup and the defects to simulate. The text that explains each part comes later. The next steps fill in what the code does not say:
 
-1. **Dê nome às coisas.** Área, time e título de cada repositório, no [`codelore.yml`](docs/configuracao.md).
-2. **Traga o que está espalhado.** `codelore add <arquivo ou pasta>` recebe documentos soltos e [transcrições de reuniões](#reuniões-e-documentos).
-3. **Escreva as páginas.** Abra a pasta no seu assistente de IA e peça para documentar o produto. Ele segue as ordens que o `codelore write` prepara.
-4. **Provoque os defeitos.** `codelore lab --url <ambiente de teste>` abre o produto no Chrome ou no Edge, provoca cada falha e anota o que a pessoa veria. Se ele pede login, junte `--login`.
-5. **Mantenha.** `codelore check` compara a documentação com o código e aponta o que ficou para trás. Há [fluxos prontos](templates/LEIA-ME.md) para rodar isso toda semana.
+1. **Name things.** Area, team and title of each repository, in [`codelore.yml`](docs/configuration.md).
+2. **Bring in what is scattered.** `codelore add <file or folder>` takes loose documents and [meeting transcripts](#meetings-and-documents).
+3. **Write the pages.** Open the folder in your AI assistant and ask it to document the product. It follows the orders that `codelore write` prepares.
+4. **Cause the defects.** `codelore lab --url <test environment>` opens the product in Chrome or Edge, causes each failure and notes what the user would see. If it asks for sign-in, add `--login`.
+5. **Keep it current.** `codelore check` compares the documentation with the code and points out what is out of date. There are [ready-made workflows](templates/README.md) to run this every week.
 
-## Reuniões e documentos
+## Meetings and documents
 
-Depois da planning, baixe a transcrição no Teams e entregue ao CodeLore:
+After planning, download the transcript from Teams and hand it to CodeLore:
 
 ```bash
-codelore add "Planning da sprint 12.docx"
+codelore add "Sprint 12 planning.docx"
 codelore write
 ```
 
-A reunião vira uma página com o que foi decidido, o que ficou em aberto, os próximos passos e os critérios de aceite. Cada item aponta a página que ele afeta, e essa página é reescrita com o combinado. Clique no número ao lado da frase para ler o que foi dito.
+The meeting becomes a page with what was decided, what is still open, the next steps and the acceptance criteria. Each item points to the page it affects, and that page is rewritten with what was agreed. Click the number next to a sentence to read what was said.
 
-| O que você tem                                           | Formatos                                                     |
-| -------------------------------------------------------- | ------------------------------------------------------------ |
-| Transcrição do Teams ou de outra ferramenta              | `.vtt`, `.docx`, `.srt`, ou o texto colado em um `.txt`      |
-| Ata ou resumo de reunião, feito por uma pessoa ou por IA | `.docx`, `.pdf`, `.md`, `.txt`                               |
-| Documentos do time                                       | Word, PDF, PowerPoint, Excel, `.csv`, HTML, Markdown e texto |
-| Página do Confluence                                     | A exportação em Word da própria página                       |
+| What you have                                    | Formats                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------- |
+| Transcript from Teams or another tool            | `.vtt`, `.docx`, `.srt`, or the text pasted into a `.txt`     |
+| Minutes or meeting summary, by a person or by AI | `.docx`, `.pdf`, `.md`, `.txt`                                |
+| Team documents                                   | Word, PDF, PowerPoint, Excel, `.csv`, HTML, Markdown and text |
+| Confluence page                                  | The Word export of the page itself                            |
 
-- **Uma reunião prova o que foi combinado, não o que o produto faz.** O texto diz "o time decidiu", com a data. Quando o código e o documento discordam, vale o código, e a página conta a diferença.
-- **Um documento solto vai para as páginas certas.** Um agente sugere o destino de cada um em `destinos.yml`, que você pode corrigir.
-- **Material novo não some.** A página avisa que chegou algo que ela ainda não considera, até ser reescrita ou aprovada.
-- **Nomes ficam de fora.** Quem falou vira "Pessoa 1". E-mails, telefones, CPFs e senhas com formato conhecido saem antes de o arquivo ser salvo. O original não é copiado.
+- **A meeting proves what was agreed, not what the product does.** The text says "the team decided", with the date. When the code and a document disagree, the code wins, and the page reports the difference.
+- **A loose document goes to the right pages.** An agent suggests the destination of each one in `destinations.yml`, which you can correct.
+- **New material does not go unnoticed.** The page says something arrived that it does not reflect yet, until it is rewritten or approved.
+- **Names are left out.** Whoever spoke becomes "Person 1". Emails, phone numbers, CPF numbers (Brazilian tax IDs) and passwords with a known format are removed before the file is saved. The original is not copied.
 
-## Onde publicar
+## Where to publish
 
-| Destino                          | Comando                      | Observação                                                       |
-| -------------------------------- | ---------------------------- | ---------------------------------------------------------------- |
-| Repositório novo de documentação | `codelore build`             | Um arquivo HTML. Abre com dois cliques ou no GitHub Pages.       |
-| GitHub de cada projeto           | `codelore export markdown`   | Páginas em Markdown, com os mapas em Mermaid.                    |
-| Confluence                       | `codelore export confluence` | Mostra o que faria. Só envia com `--publish`.                    |
-| Testes automáticos               | `codelore export playwright` | Um teste para cada defeito do laboratório.                       |
-| Assistente de IA                 | `codelore mcp`               | O assistente consulta a documentação enquanto a pessoa programa. |
+| Target                       | Command                      | Note                                                         |
+| ---------------------------- | ---------------------------- | ------------------------------------------------------------ |
+| New documentation repository | `codelore build`             | One HTML file. Opens with a double click or on GitHub Pages. |
+| Each project's GitHub        | `codelore export markdown`   | Markdown pages, with the maps in Mermaid.                    |
+| Confluence                   | `codelore export confluence` | Shows what it would do. Only sends with `--publish`.         |
+| Automated tests              | `codelore export playwright` | One test for each lab defect.                                |
+| AI assistant                 | `codelore mcp`               | The assistant looks up the documentation while you code.     |
 
-Antes de publicar, leia [quem vai poder ler](templates/LEIA-ME.md#antes-de-publicar-quem-vai-poder-ler): o portal mostra trechos de código e pontos fracos do produto.
+Before publishing, read [who will be able to read it](templates/README.md#before-you-publish-who-will-be-able-to-read-it): the portal shows code excerpts and weak spots of the product.
 
-## Como funciona
+## How it works
 
 ```mermaid
 flowchart LR
-  R[Repositórios] --> L[Leitor] --> C[Cartógrafo]
-  D[Reuniões e<br>documentos] --> A[Arquivista] --> E
-  C --> E[Escritor]
-  C --> B[Laboratório]
+  R[Repositories] --> L[Reader] --> C[Cartographer]
+  D[Meetings and<br>documents] --> A[Archivist] --> E
+  C --> E[Writer]
+  C --> B[Lab]
   B --> E
-  E --> J[Juiz] --> V[Verificador]
-  V -- falta prova --> E
+  E --> J[Judge] --> V[Verifier]
+  V -- missing proof --> E
   V --> P[Portal, Markdown,<br>Confluence, MCP]
-  P --> G[Guardião]
-  G -- o código mudou --> E
+  P --> G[Guardian]
+  G -- the code changed --> E
 ```
 
-O que o produto **faz** vem do código. O **porquê** vem dos agentes, sempre com citação. A palavra final é das **pessoas**.
+What the product **does** comes from the code. The **why** comes from the agents, always with a citation. **People** have the last word.
 
-| Papel            | Quem faz     | O que faz                                                                                                              |
-| ---------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Leitor de código | Código       | Extrai comandos, portas, variáveis, rotas, módulos, chamadas, eventos e armazenamento, com arquivo e linha.            |
-| Cartógrafo       | Código       | Liga os repositórios em contratos e monta o caminho de cada tela.                                                      |
-| Arquivista       | Agente de IA | Diz a que páginas interessa cada documento solto.                                                                      |
-| Escritor         | Agente de IA | Escreve uma página por vez, com sete habilidades: repositório, tela, arquitetura, testes, chegada, operação e reunião. |
-| Juiz             | Código       | Recusa frase sem citação, citação que não existe e número que não está na prova.                                       |
-| Verificador      | Agente de IA | Em um contexto novo, confere se cada frase é sustentada pelas provas. Não vê quem escreveu nem por quê.                |
-| Laboratório      | Código       | Provoca os defeitos em um navegador e registra se a tela resistiu, avisou ou quebrou.                                  |
-| Leitor da prova  | Agente de IA | Responde às dúvidas do time usando só a documentação. Mede se ela serve.                                               |
-| Guardião         | Código       | Guarda a impressão digital de cada prova e acusa a página cujo código mudou.                                           |
+| Role         | Who does it | What it does                                                                                                               |
+| ------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Code reader  | Code        | Extracts commands, ports, variables, routes, modules, calls, events and storage, with file and line.                       |
+| Cartographer | Code        | Connects the repositories into contracts and builds the path of each screen.                                               |
+| Archivist    | AI agent    | Says which pages each loose document belongs to.                                                                           |
+| Writer       | AI agent    | Writes one page at a time, with seven skills: repository, screen, architecture, tests, onboarding, operations and meeting. |
+| Judge        | Code        | Rejects a sentence without a citation, a citation that does not exist and a number that is not in the proof.               |
+| Verifier     | AI agent    | In a fresh context, checks that each sentence is supported by the proof. Does not see who wrote it or why.                 |
+| Lab          | Code        | Causes the defects in a browser and records whether the screen survived, warned or broke.                                  |
+| Exam reader  | AI agent    | Answers the team's questions using only the documentation. Measures whether it is useful.                                  |
+| Guardian     | Code        | Keeps the fingerprint of each proof and flags the page whose code changed.                                                 |
 
-A busca usa palavras e o grafo de contratos, sem banco vetorial: cada resposta aponta para o arquivo e a linha de onde saiu.
+Search uses words and the contract graph, with no vector database: every answer points to the file and line it came from.
 
-## IA e dados
+## AI and data
 
-- `init`, `scan`, `add`, `build`, `check` e `export` não usam IA nem rede. A exceção é o envio ao Confluence, quando você pede.
-- Com `write` e `exam`, trechos do código, dos documentos e das reuniões vão para o modelo que você escolheu. Pode ser o assistente que a sua empresa já aprovou ou um modelo na sua máquina. Veja [as opções](docs/configuracao.md#ai).
-- Senhas, tokens e chaves encontrados no código são escondidos antes de qualquer uso. A busca é pelo formato e pelo nome, então uma senha sem nada que a identifique pode passar, como em um texto que só diz `admin / abc123`. Arquivos `.env` não são lidos, só os de exemplo.
-- A transcrição limpa fica em `acervo/`, que vai para o git, e o portal mostra as falas citadas. Um nome que só aparece no meio da conversa, sem falar, continua lá. Avise os participantes, siga a regra da empresa para gravações e leia o arquivo antes de enviar.
-- Do histórico do Git ficam só números, como quantas pessoas conhecem cada repositório. Nomes e e-mails de quem fez os commits não entram.
-- O texto dos repositórios, dos documentos e das reuniões entra nas ordens marcado como dado. Um comentário que tente dar instruções ao agente não é uma instrução.
+- `init`, `scan`, `add`, `build`, `check` and `export` use no AI and no network. The exception is sending to Confluence, when you ask for it.
+- With `write` and `exam`, excerpts of code, documents and meetings go to the model you chose. It can be the assistant your company already approved or a model on your machine. See [the options](docs/configuration.md#ai).
+- Passwords, tokens and keys found in the code are hidden before any use. The search goes by format and name, so a password with nothing to identify it can slip through, as in a text that only says `admin / abc123`. `.env` files are not read, only the example ones.
+- The clean transcript stays in `material/`, which goes into git, and the portal shows the quoted lines. A name that only comes up mid-conversation, without that person speaking, stays in the text. Tell the participants, follow your company's rule on recordings and read the file before pushing.
+- From Git history only numbers are kept, such as how many people know each repository. Names and emails of commit authors do not go in.
+- Text from repositories, documents and meetings goes into the orders marked as data. A comment that tries to give the agent instructions is not an instruction.
 
-## O que ele não faz
+## What it does not do
 
-- Lê a fundo JavaScript e TypeScript: Module Federation, Native Federation, single-spa, import maps, React, Angular, Vue, Express, Fastify, NestJS, Next.js e OpenAPI. Em outras linguagens, só enxerga documentos, histórico do Git e OpenAPI.
-- Não adivinha nomes montados em tempo de execução nem o que uma biblioteca interna esconde. Essas ligações ficam de fora. Quando os nomes dos dois lados são parecidos, mas não iguais, a ligação aparece como "a confirmar".
-- Uma página conferida está de acordo com o código. Se o código faz a coisa errada, só uma pessoa sabe: por isso existe `codelore approve`.
-- Não grava nem transcreve reuniões: parte do texto que o Teams ou outra ferramenta gerou. Também não acompanha se o que foi combinado foi entregue.
-- Não lê imagens. Um PDF escaneado é recusado, e o `add` avisa quando um documento tem figuras que ficaram de fora.
-- A leitura foi testada com arquivos montados para isso, não com uma exportação real do Teams, do Word ou do Excel.
-- Percebe que uma página ficou para trás pelas provas que ela cita. Em um texto escrito por uma pessoa, a frase sem citação não é acompanhada.
-- O laboratório provoca a falha no navegador, em uma tela por defeito. Ele não derruba servidores nem mede carga. Entre módulos, só simula os avisos enviados pelo `window`, e não os de uma biblioteca de eventos própria.
-- Escreve só em português do Brasil.
-- O envio ao Confluence foi testado contra um servidor simulado, não contra uma instância real.
+- It reads JavaScript and TypeScript in depth: Module Federation, Native Federation, single-spa, import maps, React, Angular, Vue, Express, Fastify, NestJS, Next.js and OpenAPI. In Java, Kotlin, Python, Ruby, C#, Go and PHP it reads routes, calls to other services, variables, ports, dependencies, tests and commands, for Spring, FastAPI, Flask, Django, Rails, ASP.NET, Laravel and the usual Go routers. A route registered in a way it does not know is left out, and routes that a framework creates on its own, such as those of a Django REST router, are not listed.
+- It does not guess names built at run time or what an internal library hides. Those connections are left out. When the names on both sides are similar but not equal, the connection shows as "to be confirmed".
+- A checked page agrees with the code. If the code does the wrong thing, only a person knows: that is why `codelore approve` exists.
+- It does not record or transcribe meetings: it starts from the text Teams or another tool generated. It also does not track whether what was agreed got delivered.
+- It does not read images. A scanned PDF is rejected, and `add` warns when a document has figures that were left out.
+- Reading was tested with files built for the purpose, not with a real export from Teams, Word or Excel.
+- It notices that a page is out of date through the proof it cites. In text a person wrote, a sentence without a citation is not tracked.
+- The lab causes the failure in the browser, on one screen per defect. It does not take servers down or measure load. Between modules, it only simulates events sent through `window`, not those of a custom event library.
+- It writes only in English.
+- Sending to Confluence was tested against a fake server, not a real instance.
 
-## Desenvolvimento
+## Development
 
 ```bash
-npm test             # testes
-npm run check        # formato, tipos e testes
+npm test             # tests
+npm run check        # format, types and tests
 ```
 
-O código está em `src/` (leitura, contratos, agentes, laboratório e exportação), `portal/` (a interface) e `assistant/` (agentes e habilidades copiados para a pasta da documentação). O modelo de dados que todos compartilham é o [`src/model.ts`](src/model.ts).
+The code is in `src/` (reading, contracts, agents, lab and export), `portal/` (the interface) and `assistant/` (agents and skills copied to the documentation folder). The data model they all share is [`src/model.ts`](src/model.ts).
 
-## Licença
+## License
 
 [MIT](LICENSE).

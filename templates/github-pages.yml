@@ -1,8 +1,8 @@
-# Copie para .github/workflows/github-pages.yml no repositório de documentação (onde está o codelore.yml).
-# No GitHub: Settings > Pages > Source: GitHub Actions.
-# Ajuste as três linhas marcadas com AJUSTE. Não usa segredos: só lê repositórios públicos.
-# Se algum repositório for privado, leia o LEIA-ME.md antes.
-name: Publicar documentação
+# Copy to .github/workflows/github-pages.yml in the documentation repository (where codelore.yml is).
+# On GitHub: Settings > Pages > Source: GitHub Actions.
+# Adjust the three lines marked ADJUST. It uses no secrets: it only reads public repositories.
+# If any repository is private, read README.md first.
+name: Publish documentation
 
 on:
   push:
@@ -18,24 +18,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  montar:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
     env:
-      # AJUSTE: repositórios do produto. Eles são clonados ao lado da pasta "documentacao",
-      # então no codelore.yml os caminhos ficam como ../nome-do-repositorio.
-      REPOSITORIOS: minha-org/repositorio-um minha-org/repositorio-dois
+      # ADJUST: the product repositories. They are cloned next to the "documentation" folder,
+      # so in codelore.yml the paths look like ../repository-name.
+      REPOSITORIES: my-org/repository-one my-org/repository-two
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: documentacao
+          path: documentation
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: minha-org/codelore # AJUSTE: onde está o CodeLore
-          ref: 0000000000000000000000000000000000000000 # AJUSTE: SHA do commit do CodeLore
+          repository: my-org/codelore # ADJUST: where CodeLore lives
+          ref: 0000000000000000000000000000000000000000 # ADJUST: CodeLore commit SHA
           path: codelore
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -43,19 +43,19 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
         working-directory: codelore
-      # O histórico completo é necessário: o CodeLore mede quem conhece cada parte e data os documentos.
-      - name: Baixar os repositórios
+      # The full history is needed: CodeLore measures who knows each part and dates the documents.
+      - name: Clone the repositories
         run: |
-          for repositorio in $REPOSITORIOS; do
-            git clone "$GITHUB_SERVER_URL/$repositorio.git" "${repositorio##*/}"
+          for repository in $REPOSITORIES; do
+            git clone "$GITHUB_SERVER_URL/$repository.git" "${repository##*/}"
           done
-      - run: node codelore/src/cli.ts build -C documentacao
+      - run: node codelore/src/cli.ts build -C documentation
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: documentacao/portal
+          path: documentation/portal
 
-  publicar:
-    needs: montar
+  publish:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

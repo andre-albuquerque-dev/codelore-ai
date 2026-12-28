@@ -113,12 +113,12 @@ export function Canvas({
       >
         {layout && children(layout, scale)}
       </div>
-      <div className="canvas-tools" role="group" aria-label="Tamanho do mapa">
+      <div className="canvas-tools" role="group" aria-label="Map size">
         <button
           type="button"
           className="button button-icon"
           onClick={() => zoomTo(scale * 1.3)}
-          aria-label="Aproximar"
+          aria-label="Zoom in"
         >
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M10 4v12M4 10h12" />
@@ -128,14 +128,14 @@ export function Canvas({
           type="button"
           className="button button-icon"
           onClick={() => zoomTo(scale / 1.3)}
-          aria-label="Afastar"
+          aria-label="Zoom out"
         >
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M4 10h12" />
           </svg>
         </button>
         <button type="button" className="button" onClick={() => setZoom(fit)}>
-          Ver tudo
+          Fit all
         </button>
         {tools}
       </div>

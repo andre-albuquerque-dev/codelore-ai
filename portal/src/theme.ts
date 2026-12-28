@@ -8,7 +8,7 @@ const apply = (theme: Theme) => {
   else document.documentElement.dataset.theme = theme;
 };
 const stored = (): Theme => {
-  const theme = load('tema');
+  const theme = load('theme');
   return theme === 'light' || theme === 'dark' ? theme : 'system';
 };
 apply(stored());
@@ -20,7 +20,7 @@ export function useTheme(): [Theme, (theme: Theme) => void] {
     (next) => {
       setTheme(next);
       apply(next);
-      save('tema', next === 'system' ? undefined : next);
+      save('theme', next === 'system' ? undefined : next);
     },
   ];
 }

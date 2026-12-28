@@ -1,0 +1,71 @@
+# Copy to .github/workflows/check.yml in the documentation repository.
+# Opens (or updates) an issue when the code changed and the documentation is out of date.
+#
+# To read private repositories, the automatic Actions token is not enough: it only sees this repository.
+# Create a fine-grained personal access token (or a GitHub App token) with:
+#   - access only to the repositories listed below (and to CodeLore, if it is private);
+#   - the "Contents: Read-only" permission, and no other;
+#   - a short expiration date.
+# Save it in Settings > Secrets and variables > Actions as CODELORE_READ_TOKEN.
+# If everything is public, you do not need the secret.
+name: Check documentation
+
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    env:
+      # ADJUST: the product repositories, cloned next to the "documentation" folder (in codelore.yml: ../name).
+      REPOSITORIES: my-org/repository-one my-org/repository-two
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: documentation
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: my-org/codelore # ADJUST: where CodeLore lives
+          ref: 0000000000000000000000000000000000000000 # ADJUST: CodeLore commit SHA
+          path: codelore
+          token: ${{ secrets.CODELORE_READ_TOKEN || github.token }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+        working-directory: codelore
+      - name: Clone the repositories
+        env:
+          GH_TOKEN: ${{ secrets.CODELORE_READ_TOKEN || github.token }}
+        run: |
+          for repository in $REPOSITORIES; do
+            gh repo clone "$repository" "${repository##*/}"
+          done
+      - name: Check and report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Documentation is out of date
+        run: |
+          code=0
+          node codelore/src/cli.ts check -C documentation > report.md || code=$?
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -eq 0 ]; then exit 0; fi
+          # Exit code 1 with a report: there is something to review. Anything else means the check failed.
+          if [ "$code" -ne 1 ] || [ ! -s report.md ]; then exit 1; fi
+          number=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file report.md
+          else
+            gh issue create --title "$TITLE" --body-file report.md
+          fi

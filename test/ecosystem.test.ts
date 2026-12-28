@@ -44,10 +44,7 @@ test('findings are exactly the ones in the answer key', () => {
 });
 
 test('the lab saw what the answer key says each failure does', () => {
-  const lab = JSON.parse(readFileSync(join(demo, 'docs', 'laboratorio.json'), 'utf8')) as Record<
-    string,
-    Observation
-  >;
+  const lab = JSON.parse(readFileSync(join(demo, 'docs', 'lab.json'), 'utf8')) as Record<string, Observation>;
   const compared = truth.behaviour.flatMap(({ failure, target, verdict }) => {
     const seen = lab[`${failure}:${target}`];
     return seen ? [[`${failure}:${target}`, seen.verdict, verdict]] : [];
@@ -57,7 +54,7 @@ test('the lab saw what the answer key says each failure does', () => {
 });
 
 test('what surrounds every screen counts for all of them', () => {
-  const profile = atlas.journeys.find((journey) => journey.route === '/conta')!;
+  const profile = atlas.journeys.find((journey) => journey.route === '/account')!;
   // The cart is there only because of the counter in the header.
   assert.ok(!profile.contracts.some((id) => id.includes('aurora-cart')));
   assert.ok(neededFor(atlas, profile).includes('aurora-cart'));
@@ -66,18 +63,18 @@ test('what surrounds every screen counts for all of them', () => {
     Object.fromEntries(impactOf(atlas, repo).map(({ journey, effect }) => [journey.route, effect]));
   assert.deepEqual(effects('aurora-cart'), {
     '/': 'broke',
-    '/carrinho': 'broke',
-    '/conta': 'broke',
-    '/produto/:id': 'broke',
+    '/account': 'broke',
+    '/cart': 'broke',
+    '/product/:id': 'broke',
   });
   assert.equal(effects('aurora-catalog')['/'], 'degraded');
-  assert.equal(effects('aurora-catalog')['/conta'], undefined);
+  assert.equal(effects('aurora-catalog')['/account'], undefined);
   // A library is copied when each project is built, so nothing stops when its repository does.
   assert.deepEqual(effects('aurora-ui'), {});
 });
 
 test('a result of the lab counts only for the screen where it was seen', () => {
-  const [id, detail] = ['down:module:catalog', 'Perde uma parte e avisa.'];
+  const [id, detail] = ['down:module:catalog', 'It loses a part and says so.'];
   const seenAt = (screen: string) => {
     const observed: Observation = {
       verdict: 'degraded',
@@ -91,39 +88,36 @@ test('a result of the lab counts only for the screen where it was seen', () => {
     };
     const recipes = atlas.recipes.map((recipe) => (recipe.id === id ? { ...recipe, observed } : recipe));
     const impact = impactOf({ ...atlas, recipes }, 'aurora-catalog');
-    return ['/', '/produto/:id'].map((route) => {
+    return ['/', '/product/:id'].map((route) => {
       const told = impact.find(({ journey }) => journey.route === route)!;
-      return told.observed ? told.because : /error boundary/.test(told.because) && 'código';
+      return told.observed ? told.because : /error boundary/.test(told.because) && 'code';
     });
   };
-  assert.deepEqual(seenAt('/'), [detail, 'código']);
-  assert.deepEqual(seenAt('/produto/:id'), ['código', detail]);
+  assert.deepEqual(seenAt('/'), [detail, 'code']);
+  assert.deepEqual(seenAt('/product/:id'), ['code', detail]);
 });
 
 test('without a repository, every screen tells the worst that was seen', () => {
-  const lab = JSON.parse(readFileSync(join(demo, 'docs', 'laboratorio.json'), 'utf8')) as Record<
-    string,
-    Observation
-  >;
+  const lab = JSON.parse(readFileSync(join(demo, 'docs', 'lab.json'), 'utf8')) as Record<string, Observation>;
   const recipes = atlas.recipes.map((recipe) => ({ ...recipe, observed: lab[recipe.id] }));
   // The cart also changes a number, and its screen has a reading of the code. None matters more than an empty page.
   for (const { because, observed } of impactOf({ ...atlas, recipes }, 'aurora-cart'))
-    assert.deepEqual([observed, /A página inteira fica em branco\.$/.test(because)], [true, true], because);
+    assert.deepEqual([observed, /The whole page goes blank\.$/.test(because)], [true, true], because);
 });
 
 test('an address is recognised as the screen that opens there', () => {
   for (const [route, url, expected = true] of [
-    ['/produto/:id', '/produto/p1'],
-    ['/produto/:id', '/#/produto/p1'],
-    ['/produto/:id', '/produto', false],
-    ['/produto/:id?', '/produto'],
-    ['/:idioma?/ofertas', '/pt/ofertas'],
-    ['/:idioma?/ofertas', '/ofertas'],
-    ['/pedido/:id(\\\\d+)', '/pedido/7'],
-    ['/promoção', '/promo%C3%A7%C3%A3o'],
-    ['/arquivos/*', '/arquivos/a/b'],
+    ['/product/:id', '/product/p1'],
+    ['/product/:id', '/#/product/p1'],
+    ['/product/:id', '/product', false],
+    ['/product/:id?', '/product'],
+    ['/:lang?/offers', '/pt/offers'],
+    ['/:lang?/offers', '/offers'],
+    ['/order/:id(\\\\d+)', '/order/7'],
+    ['/crème-brûlée', '/cr%C3%A8me-br%C3%BBl%C3%A9e'],
+    ['/files/*', '/files/a/b'],
     ['/', '/'],
-    ['/', '/conta', false],
+    ['/', '/account', false],
   ] as [string, string, boolean?][])
     assert.equal(isAt(route, url), expected, `${route} ${url}`);
 });
@@ -134,14 +128,14 @@ test('the steps to add a microfrontend point to where the current ones do it', (
   const examples = block.rows.map(([, example]) => example);
   assert.match(examples[1]!, /3000.*3001.*3002/);
   assert.match(examples[2]!, /aurora-shell.*rspack\.config\.mjs:\d+/);
-  assert.ok(!examples.includes('Nenhum exemplo encontrado'));
+  assert.ok(!examples.includes('No example found'));
 });
 
 test('everyday words and endings do not change what a search finds', () => {
   const search = createSearch(atlas);
   const found = (query: string) => search(query, { limit: 5 }).map((result) => result.id);
-  assert.ok(found('publicar').length);
-  assert.deepEqual(found('como é que eu faço para publicar'), found('publicar'));
-  assert.deepEqual(found('publicação'), found('publicar'));
-  assert.ok(found('pedidos').some((id) => id.includes('order')));
+  assert.ok(found('publish').length);
+  assert.deepEqual(found('how is it that we do the publish'), found('publish'));
+  assert.deepEqual(found('publishing'), found('publish'));
+  assert.ok(found('purchases').some((id) => id.includes('order')));
 });

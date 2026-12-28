@@ -1,4 +1,4 @@
-/** What the readers find in a file, whatever its format, and how it becomes the Markdown that stays in `acervo/`. */
+/** What the readers find in a file, whatever its format, and how it becomes the Markdown that stays in `material/`. */
 import { codeBlock } from '../text.ts';
 
 export type Block =

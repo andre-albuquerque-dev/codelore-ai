@@ -1,5 +1,5 @@
 import {
-  ACERVO,
+  MATERIAL,
   type Atlas,
   type Fact,
   type FactKind,
@@ -32,7 +32,7 @@ export const materials = index(atlas.material, ({ file }) => file);
 export const usedIn = (file: string) =>
   atlas.pages.filter(
     ({ section, basis }) =>
-      section !== 'meetings' && Object.keys(basis).some((id) => id.startsWith(`${ACERVO}/source/${file}#`)),
+      section !== 'meetings' && Object.keys(basis).some((id) => id.startsWith(`${MATERIAL}/source/${file}#`)),
   );
 
 export const titleOf = (repo: string) => repos.get(repo)?.title ?? repo;

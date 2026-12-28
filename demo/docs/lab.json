@@ -1,0 +1,436 @@
+{
+  "down:module:account": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"The account area is unavailable right now\".",
+    "errors": [
+      "[ Federation Runtime ]: Failed to load script resources. #RUNTIME-008"
+    ],
+    "url": "/account",
+    "screen": "/account",
+    "ranAt": "2026-12-26T14:14:06.032Z",
+    "mark": "d6a72ce8a1b6",
+    "code": {
+      "aurora-shell": "ba763239c463",
+      "aurora-account": "f275d993ccf8"
+    }
+  },
+  "down:module:cart": {
+    "verdict": "broke",
+    "detail": "The whole page goes blank.",
+    "errors": [
+      "[ Federation Runtime ]: Failed to load script resources. #RUNTIME-008"
+    ],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:06.341Z",
+    "mark": "8775144c3594",
+    "code": {
+      "aurora-shell": "ba763239c463",
+      "aurora-cart": "2496389e7f28"
+    }
+  },
+  "down:module:catalog": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"The catalog is unavailable right now. Try again in a few minutes\".",
+    "errors": [
+      "[ Federation Runtime ]: Failed to load script resources. #RUNTIME-008"
+    ],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:06.341Z",
+    "mark": "d1884b310b2d",
+    "code": {
+      "aurora-shell": "ba763239c463",
+      "aurora-catalog": "e56a55764b98"
+    }
+  },
+  "duplicate:cart:add": {
+    "verdict": "broke",
+    "detail": "The repeat changed the result: a number went from 1 to 2.",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:45.879Z",
+    "mark": "a300d110af1d",
+    "code": {
+      "aurora-catalog": "e56a55764b98",
+      "aurora-cart": "2496389e7f28"
+    }
+  },
+  "empty:GET /api/products": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"No products available right now\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:08.614Z",
+    "mark": "49454a2e22e2",
+    "code": {
+      "aurora-catalog": "e56a55764b98",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "error:GET /api/account": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"Could not load your account\".",
+    "errors": [],
+    "url": "/account",
+    "screen": "/account",
+    "ranAt": "2026-12-26T14:14:32.735Z",
+    "mark": "6112d190b6a5",
+    "code": {
+      "aurora-account": "f275d993ccf8",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "error:GET /api/products": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"Could not load the products\" and \"Try again\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:06.341Z",
+    "mark": "5375a73ab890",
+    "code": {
+      "aurora-catalog": "e56a55764b98",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "error:GET /api/products/:id": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"Could not load this product\" and \"Try again\".",
+    "errors": [],
+    "url": "/product/p1",
+    "screen": "/product/:id",
+    "ranAt": "2026-12-26T14:14:28.824Z",
+    "mark": "d286f9584644",
+    "code": {
+      "aurora-catalog": "e56a55764b98",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "error:POST /api/orders": {
+    "verdict": "broke",
+    "detail": "The screen stops at \"Sending order…\", with no error message.",
+    "errors": [
+      "Cannot read properties of undefined (reading 'toUpperCase')"
+    ],
+    "url": "/cart",
+    "screen": "/cart",
+    "ranAt": "2026-12-26T14:14:36.026Z",
+    "mark": "82446ae8f140",
+    "code": {
+      "aurora-cart": "2496389e7f28",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "expired:GET /api/account": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"Could not load your account\".",
+    "errors": [],
+    "url": "/account",
+    "screen": "/account",
+    "ranAt": "2026-12-26T14:14:32.735Z",
+    "mark": "eb02d92becef",
+    "code": {
+      "aurora-account": "f275d993ccf8",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "expired:GET /api/products": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"Could not load the products\" and \"Try again\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:06.341Z",
+    "mark": "6cf02f196940",
+    "code": {
+      "aurora-catalog": "e56a55764b98",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "expired:GET /api/products/:id": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"Could not load this product\" and \"Try again\".",
+    "errors": [],
+    "url": "/product/p1",
+    "screen": "/product/:id",
+    "ranAt": "2026-12-26T14:14:28.824Z",
+    "mark": "18e5b954b1c0",
+    "code": {
+      "aurora-catalog": "e56a55764b98",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "expired:POST /api/orders": {
+    "verdict": "broke",
+    "detail": "The screen stops at \"Sending order…\", with no error message.",
+    "errors": [
+      "Cannot read properties of undefined (reading 'toUpperCase')"
+    ],
+    "url": "/cart",
+    "screen": "/cart",
+    "ranAt": "2026-12-26T14:14:36.026Z",
+    "mark": "f792089e0c5f",
+    "code": {
+      "aurora-cart": "2496389e7f28",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "invalid:aurora.cart": {
+    "verdict": "broke",
+    "detail": "The whole page goes blank.",
+    "errors": [
+      "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+    ],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:45.879Z",
+    "mark": "f3e0a371ede3",
+    "code": {
+      "aurora-cart": "2496389e7f28"
+    }
+  },
+  "invalid:aurora.session": {
+    "verdict": "survived",
+    "detail": "The screen opens as if the value did not exist.",
+    "errors": [],
+    "url": "/account",
+    "screen": "/account",
+    "ranAt": "2026-12-26T14:14:32.735Z",
+    "mark": "ca75b1bdff31",
+    "code": {
+      "aurora-shell": "ba763239c463",
+      "aurora-account": "f275d993ccf8"
+    }
+  },
+  "invalid:GET /api/account": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"Could not load your account\".",
+    "errors": [],
+    "url": "/account",
+    "screen": "/account",
+    "ranAt": "2026-12-26T14:14:32.735Z",
+    "mark": "de62ce788014",
+    "code": {
+      "aurora-account": "f275d993ccf8",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "invalid:GET /api/products": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"Could not load the products\" and \"Try again\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:08.614Z",
+    "mark": "191f3387d1e6",
+    "code": {
+      "aurora-catalog": "e56a55764b98",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "invalid:GET /api/products/:id": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"Could not load this product\" and \"Try again\".",
+    "errors": [],
+    "url": "/product/p1",
+    "screen": "/product/:id",
+    "ranAt": "2026-12-26T14:14:28.824Z",
+    "mark": "46a0fcebfd70",
+    "code": {
+      "aurora-catalog": "e56a55764b98",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "invalid:POST /api/orders": {
+    "verdict": "broke",
+    "detail": "The screen stops at \"Sending order…\", with no error message.",
+    "errors": [
+      "Cannot read properties of undefined (reading 'toUpperCase')"
+    ],
+    "url": "/cart",
+    "screen": "/cart",
+    "ranAt": "2026-12-26T14:14:36.026Z",
+    "mark": "7728fd32af65",
+    "code": {
+      "aurora-cart": "2496389e7f28",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "missing:aurora.cart": {
+    "verdict": "survived",
+    "detail": "The screen opens without the stored value and without any error.",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:45.879Z",
+    "mark": "28a2b3c7524d",
+    "code": {
+      "aurora-cart": "2496389e7f28"
+    }
+  },
+  "missing:aurora.session": {
+    "verdict": "survived",
+    "detail": "The screen opens without the stored value and without any error.",
+    "errors": [],
+    "url": "/account",
+    "screen": "/account",
+    "ranAt": "2026-12-26T14:14:32.735Z",
+    "mark": "73f0f6ac48d5",
+    "code": {
+      "aurora-shell": "ba763239c463",
+      "aurora-account": "f275d993ccf8"
+    }
+  },
+  "missing:cart:add": {
+    "verdict": "broke",
+    "detail": "A number ends up wrong, with no warning: it shows 0 instead of 1.",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:45.879Z",
+    "mark": "5775d1b41285",
+    "code": {
+      "aurora-catalog": "e56a55764b98",
+      "aurora-cart": "2496389e7f28"
+    }
+  },
+  "missing:module:account": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"The account area is unavailable right now\".",
+    "errors": [
+      "Loading chunk vendors-node_modules_react_jsx-dev-runtime_js failed."
+    ],
+    "url": "/account",
+    "screen": "/account",
+    "ranAt": "2026-12-26T14:14:06.033Z",
+    "mark": "adc69ce82dcd",
+    "code": {
+      "aurora-shell": "ba763239c463",
+      "aurora-account": "f275d993ccf8"
+    }
+  },
+  "missing:module:cart": {
+    "verdict": "broke",
+    "detail": "The whole page goes blank.",
+    "errors": [
+      "Loading chunk vendors-node_modules_react_jsx-dev-runtime_js failed."
+    ],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:06.341Z",
+    "mark": "62f594856f56",
+    "code": {
+      "aurora-shell": "ba763239c463",
+      "aurora-cart": "2496389e7f28"
+    }
+  },
+  "missing:module:catalog": {
+    "verdict": "degraded",
+    "detail": "Part of the screen is lost, and it says so: \"The catalog is unavailable right now. Try again in a few minutes\".",
+    "errors": [
+      "Loading chunk vendors-node_modules_react_jsx-dev-runtime_js failed."
+    ],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:06.341Z",
+    "mark": "4c379345a64e",
+    "code": {
+      "aurora-shell": "ba763239c463",
+      "aurora-catalog": "e56a55764b98"
+    }
+  },
+  "slow:GET /api/account": {
+    "verdict": "survived",
+    "detail": "It finishes. While waiting, the screen shows \"Loading account…\".",
+    "errors": [],
+    "url": "/account",
+    "screen": "/account",
+    "ranAt": "2026-12-26T14:14:32.735Z",
+    "mark": "8cdd351c8d9e",
+    "code": {
+      "aurora-account": "f275d993ccf8",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "slow:GET /api/products": {
+    "verdict": "survived",
+    "detail": "It finishes. While waiting, the screen shows \"Loading products…\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:08.614Z",
+    "mark": "cf109d3419ae",
+    "code": {
+      "aurora-catalog": "e56a55764b98",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "slow:GET /api/products/:id": {
+    "verdict": "survived",
+    "detail": "It finishes. While waiting, the screen shows \"Loading product…\".",
+    "errors": [],
+    "url": "/product/p1",
+    "screen": "/product/:id",
+    "ranAt": "2026-12-26T14:14:28.824Z",
+    "mark": "3d87ab5cb510",
+    "code": {
+      "aurora-catalog": "e56a55764b98",
+      "aurora-api": "90a44326697d"
+    }
+  },
+  "slow:module:account": {
+    "verdict": "survived",
+    "detail": "It finishes. While waiting, the screen shows \"Loading…\".",
+    "errors": [],
+    "url": "/account",
+    "screen": "/account",
+    "ranAt": "2026-12-26T14:14:06.033Z",
+    "mark": "eefcd03520c7",
+    "code": {
+      "aurora-shell": "ba763239c463",
+      "aurora-account": "f275d993ccf8"
+    }
+  },
+  "slow:module:cart": {
+    "verdict": "survived",
+    "detail": "It finishes. While waiting, the screen shows \"Cart …\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:06.341Z",
+    "mark": "7826b2a86ebf",
+    "code": {
+      "aurora-shell": "ba763239c463",
+      "aurora-cart": "2496389e7f28"
+    }
+  },
+  "slow:module:catalog": {
+    "verdict": "survived",
+    "detail": "It finishes. While waiting, the screen shows \"Loading…\".",
+    "errors": [],
+    "url": "/",
+    "screen": "/",
+    "ranAt": "2026-12-26T14:14:06.341Z",
+    "mark": "b9505647f0cc",
+    "code": {
+      "aurora-shell": "ba763239c463",
+      "aurora-catalog": "e56a55764b98"
+    }
+  },
+  "slow:POST /api/orders": {
+    "verdict": "survived",
+    "detail": "It finishes. While waiting, the screen shows \"Sending order…\".",
+    "errors": [],
+    "url": "/cart",
+    "screen": "/cart",
+    "ranAt": "2026-12-26T14:14:36.026Z",
+    "mark": "d147e73286fd",
+    "code": {
+      "aurora-cart": "2496389e7f28",
+      "aurora-api": "90a44326697d"
+    }
+  }
+}

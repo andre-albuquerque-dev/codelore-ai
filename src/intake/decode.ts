@@ -8,7 +8,7 @@ export function decode(bytes: Buffer): string {
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch {
-    // What older Windows programs write in Portuguese.
+    // What older Windows programs write for Western European languages.
     return new TextDecoder('windows-1252').decode(bytes);
   }
 }

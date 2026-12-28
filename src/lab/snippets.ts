@@ -17,10 +17,10 @@ export function consoleSnippet(inject: Injection): string | undefined {
   if (!inject.url || !inject.method || typeof inject.reply === 'string') return undefined;
   return [
     'const original = window.fetch;',
-    'window.fetch = (alvo, opcoes) =>',
-    `  ${address(inject.url)}.test(String(alvo.url ?? alvo))`,
+    'window.fetch = (input, options) =>',
+    `  ${address(inject.url)}.test(String(input.url ?? input))`,
     `    ? Promise.resolve(new Response(${quote(inject.reply.body)}, { status: ${inject.reply.status} }))`,
-    '    : original(alvo, opcoes);',
+    '    : original(input, options);',
   ].join('\n');
 }
 
@@ -41,10 +41,10 @@ function arrange(inject: Injection, route: string): string[] {
   if (inject.type === 'event')
     return ['await page.addInitScript(() => {', ...listener(inject, true).map((line) => `  ${line}`), '});'];
   const { reply, method, url } = inject;
-  const target = url ? address(url) : "'**/COMPLETE-COM-O-ENDERECO/**'";
+  const target = url ? address(url) : "'**/FILL-IN-THE-ADDRESS/**'";
   const hint = url
     ? []
-    : ['// O endereço deste módulo não está no código. Informe em lab.remotes, no codelore.yml.'];
+    : ['// The code does not have the address of this module. Set it in lab.remotes, in codelore.yml.'];
   const action =
     reply === 'abort'
       ? 'route.abort()'
@@ -73,13 +73,13 @@ function listener({ name, how }: Extract<Injection, { type: 'event' }>, typed: b
   if (how === 'drop')
     return [`window.addEventListener(${quote(name)}, (event) => event.stopImmediatePropagation(), true);`];
   const [event, detail] = typed
-    ? ['(event as Event & { repetido?: boolean })', '(event as CustomEvent)']
+    ? ['(event as Event & { repeated?: boolean })', '(event as CustomEvent)']
     : ['event', 'event'];
   return [
     `window.addEventListener(${quote(name)}, (event) => {`,
-    `  if (${event}.repetido) return;`,
-    `  const copia = new CustomEvent(${quote(name)}, { detail: ${detail}.detail, bubbles: event.bubbles });`,
-    `  ${typed ? 'event.target!' : 'event.target'}.dispatchEvent(Object.assign(copia, { repetido: true }));`,
+    `  if (${event}.repeated) return;`,
+    `  const copy = new CustomEvent(${quote(name)}, { detail: ${detail}.detail, bubbles: event.bubbles });`,
+    `  ${typed ? 'event.target!' : 'event.target'}.dispatchEvent(Object.assign(copy, { repeated: true }));`,
     '}, true);',
   ];
 }

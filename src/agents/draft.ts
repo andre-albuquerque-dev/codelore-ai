@@ -11,12 +11,12 @@ export type Draft = z.infer<typeof Draft>;
 
 export function parseDraft(text: string): Draft | string {
   const [, head, body] = /^\s*---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(text) ?? [];
-  if (head === undefined) return 'Comece o arquivo com title e summary entre duas linhas `---`.';
+  if (head === undefined) return 'Start the file with title and summary between two `---` lines.';
   try {
     const parsed = Draft.safeParse({ ...parse(head), body: body!.trim() });
-    return parsed.success ? parsed.data : `Corrija o cabeçalho: ${z.prettifyError(parsed.error)}`;
+    return parsed.success ? parsed.data : `Fix the header: ${z.prettifyError(parsed.error)}`;
   } catch {
-    return 'O cabeçalho não é um YAML válido. Ponha title e summary entre aspas.';
+    return 'The header is not valid YAML. Put title and summary in quotes.';
   }
 }
 
@@ -27,9 +27,9 @@ export interface Claim {
   proof: string[];
 }
 
-/** `Vale para o [Carrinho](page:x).` sends the item to a page and says nothing about the product. */
+/** `Applies to [Cart](page:x).` sends the item to a page and says nothing about the product. */
 const POINTER =
-  /(?<=^|\s)Vale para (?:(?:,? e |, )?(?:[oa]s? )?\[[^\]\n]*\]\(page:[^)\s]*\))+(?:\.(?=\s|$)|$)/gm;
+  /(?<=^|\s)Applies to (?:(?:,? and |, )?(?:the )?\[[^\]\n]*\]\(page:[^)\s]*\))+(?:\.(?=\s|$)|$)/gm;
 
 /** Every sentence a reader of the page sees, titles included. What is not here was not checked. */
 export function claimsOf({ title, summary, body }: Draft): Claim[] {

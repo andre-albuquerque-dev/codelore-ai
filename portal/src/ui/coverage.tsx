@@ -10,11 +10,11 @@ export function CoverageMatrix({ repos }: { repos: Repo[] }) {
   return (
     <>
       <AnswerKey />
-      <Scroll label="Quem responde cada pergunta, por repositório">
+      <Scroll label="Who answers each question, by repository">
         <table className="matrix">
           <thead>
             <tr>
-              <th scope="col">Repositório</th>
+              <th scope="col">Repository</th>
               {QUESTIONS.map((question) => (
                 <th key={question} scope="col">
                   {QUESTION_TEXT[question]}
@@ -45,20 +45,20 @@ export function CoverageMatrix({ repos }: { repos: Repo[] }) {
 const AnswerKey = () => (
   <dl className="answer-key">
     <div data-answer="docs">
-      <dt>Documento</dt>
-      <dd>alguém escreveu, no próprio repositório</dd>
+      <dt>Document</dt>
+      <dd>someone wrote it, in the repository itself</dd>
     </div>
     <div data-answer="person">
-      <dt>Pessoa</dt>
-      <dd>alguém respondeu à pergunta do CodeLore</dd>
+      <dt>Person</dt>
+      <dd>someone answered CodeLore's question</dd>
     </div>
     <div data-answer="code">
-      <dt>Código</dt>
-      <dd>ninguém escreveu, o CodeLore encontrou</dd>
+      <dt>Code</dt>
+      <dd>nobody wrote it, CodeLore found it</dd>
     </div>
     <div data-answer="nobody">
-      <dt>Ninguém</dt>
-      <dd>ainda sem resposta</dd>
+      <dt>Nobody</dt>
+      <dd>no answer yet</dd>
     </div>
   </dl>
 );
@@ -68,7 +68,7 @@ function Cell({ answer }: { answer: Answer }) {
   return (
     <td data-answer={answer.by}>
       {answer.facts[0] ? (
-        <DetailLink open="fato" id={answer.facts[0]} label={`${text}, ver a prova`}>
+        <DetailLink open="fact" id={answer.facts[0]} label={`${text}, see the proof`}>
           {text}
         </DetailLink>
       ) : (
