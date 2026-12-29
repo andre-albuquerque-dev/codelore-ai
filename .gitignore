@@ -4,4 +4,5 @@ portal/dist/
 out/
 .env
 *.log
-demo/docs/portal/
+# What `npm start` reads and writes: the repositories of whoever uses it
+workspace/

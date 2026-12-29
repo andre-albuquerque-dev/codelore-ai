@@ -7,15 +7,23 @@ const VIEWS: Record<string, View> = {
   lab: 'lab',
   panel: 'dashboard',
   start: 'start',
+  features: 'features',
+  changes: 'changes',
   screens: 'screens',
   contracts: 'contracts',
   repos: 'repos',
   documents: 'material',
 };
 
-/** Pages of screens and repositories live under their own destination. */
+/** These groups of pages live under their own destination. */
+const UNDER: Partial<Record<Page['section'], View>> = {
+  features: 'screens',
+  capabilities: 'features',
+  changes: 'changes',
+  repos: 'repos',
+};
 export const addressOf = ({ id, section }: Pick<Page, 'id' | 'section'>, query?: Query) =>
-  formatRoute(section === 'features' ? 'screens' : section === 'repos' ? 'repos' : 'page', id, query);
+  formatRoute(UNDER[section] ?? 'page', id, query);
 
 /** The only addresses the text of a page may open. Anything else stays as plain text. */
 export function openable(

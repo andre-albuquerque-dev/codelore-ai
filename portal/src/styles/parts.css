@@ -80,6 +80,27 @@
   stroke-width: 2.5;
   stroke-linecap: round;
 }
+/* The three guides of a repository, side by side. */
+.guides ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  border-block-end: 1px solid var(--color-rule);
+}
+.guides a {
+  display: block;
+  padding-block: var(--space-2xs);
+  border-block-end: 3px solid transparent;
+  text-decoration: none;
+}
+.guides a:hover {
+  border-color: var(--color-rule-strong);
+}
+.guides a[aria-current] {
+  border-color: var(--color-ink);
+  font-weight: 700;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

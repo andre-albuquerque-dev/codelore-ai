@@ -221,7 +221,7 @@ test('a sentence without a citation rests on a conclusion, and gets old with it'
   const path = (name: string) => workspace.cache('work', 'repo-store', name);
   const { atlas, planned } = await plannedFor('repo-store');
   const next = () => advance(workspace, atlas, planned, 'test');
-  workspace.write(path('draft.md'), draftOf(planned.page, `${GOOD}\n\nIt has no tests yet.`));
+  workspace.write(path('draft.md'), draftOf(planned.page, `${GOOD}\n\nNothing ships it by itself.`));
   assert.equal(next().do, 'review');
   const order = readFileSync(path('review.md'), 'utf8');
   const answer = JSON.parse(verdictFor(order, 'supported'));
@@ -229,16 +229,19 @@ test('a sentence without a citation rests on a conclusion, and gets old with it'
   Object.assign(claim, { verdict: 'supported' });
   workspace.write(path('verdict.json'), JSON.stringify(answer));
   assert.match((next() as { problems: string[] }).problems[0]!, /List in "by"/);
-  claim.by = [/^(C\d+) No automated tests/m.exec(order)![1]];
+  claim.by = [/^(C\d+) No pipeline was found/m.exec(order)![1]];
   workspace.write(path('verdict.json'), JSON.stringify(answer));
   assert.equal(next().do, 'saved');
 
   const page = async () => (await atlasNow()).pages.find(({ id }) => id === 'repo-store')!;
   assert.equal((await page()).status, 'draft');
-  put('store/src/shipping.test.ts', "test('shipping', () => {});\n");
+  put(
+    'store/.github/workflows/ci.yml',
+    'name: CI\non: push\njobs:\n  test:\n    steps:\n      - run: npm test\n',
+  );
   assert.equal((await page()).status, 'stale');
-  assert.match(checkHealth(await atlasNow()).report, /The code changed[\s\S]*No automated tests/);
-  rmSync(join(root, 'store/src/shipping.test.ts'));
+  assert.match(checkHealth(await atlasNow()).report, /The code changed[\s\S]*No pipeline was found/);
+  rmSync(join(root, 'store/.github'), { recursive: true });
   rmSync(workspace.path('docs', 'repo-store.md'));
   forget();
 });
@@ -401,10 +404,10 @@ test('any program or compatible server can be the model', async () => {
 
 test('the exam accepts only complete answers', () => {
   assert.ok(
-    isRight('It listens on port **4000**, through the `aurora-api`.', ['4000', 'aurora-api|store API']),
+    isRight('It listens on port **4000**, through the `store-api`.', ['4000', 'store-api|store API']),
   );
   assert.ok(!isRight('It listens on port 14000.', ['4000']));
-  assert.ok(!isRight('On port 4000.', ['4000', 'aurora-api']));
+  assert.ok(!isRight('On port 4000.', ['4000', 'store-api']));
   assert.ok(isRight('The résumé expires.', ['resume']));
   assert.ok(isRight('The script was removed.', ['remov*']));
   assert.ok(!isRight('The script was removed.', ['remov']));

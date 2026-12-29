@@ -19,7 +19,7 @@ const KIND_OF = new Map(
   Object.entries(CONTRACT_TEXT).map(([kind, text]) => [text, kind as Contract['kind']]),
 );
 
-/** What a line such as `{{commands aurora-cart}}` becomes in the middle of a page. */
+/** What a line such as `{{commands cart}}` becomes in the middle of a page. */
 export function PageBlock({ block, handlers }: { block: Block; handlers: Handlers }) {
   switch (block.type) {
     case 'table':

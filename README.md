@@ -7,12 +7,15 @@ CodeLore reads the repositories, the loose documents and the meeting transcripts
 | Who                  | Question                                                                          | Where in the portal    |
 | -------------------- | --------------------------------------------------------------------------------- | ---------------------- |
 | Just joined          | What do I need to install and start to open this screen?                          | Start here             |
+| Looks for a feature  | Which repositories, screens, tests and meetings are about it?                     | Features               |
+| Back from a break    | What is new in the code, and what was agreed?                                     | What changed           |
+| New in a repository  | What does it do, how do I run it alone and how do I test it?                      | Repositories           |
 | About to change code | Who breaks if I touch this module, route or event?                                | Map and Contracts      |
 | About to test        | What do I test first, and how do I cause the defect without taking anything down? | Lab                    |
 | Missed the meeting   | What was decided, by when, and what part of the product does it change?           | Meetings and documents |
 | Leads the team       | What is documented, what depends on one person and what is out of date?           | Dashboard              |
 
-## See it working
+## Start
 
 You need Git and Node 22.18 or newer.
 
@@ -20,24 +23,46 @@ You need Git and Node 22.18 or newer.
 git clone https://github.com/andre-albuquerque-dev/codelore-ai.git codelore
 cd codelore
 npm ci
-npm run demo
+npm start
 ```
 
-Open `demo/docs/portal/index.html`. It is Aurora Store, a made-up product with six repositories and [defects planted on purpose](demo/README.md#planted-defects), so you can check that the tool finds each one.
+CodeLore opens in the browser. Paste the addresses of the repositories, one per line, and click **Read the repositories**. It downloads them, finds how they connect and builds the documentation.
 
-## Use it on your product
+To try it with a real public product, use these six repositories of a microfrontend example:
 
-The repositories must be cloned on your machine. CodeLore reads the last commit of each one and never writes to them.
+```text
+https://github.com/react-microfrontends/root-config
+https://github.com/react-microfrontends/navbar
+https://github.com/react-microfrontends/people
+https://github.com/react-microfrontends/planets
+https://github.com/react-microfrontends/api
+https://github.com/react-microfrontends/styleguide
+```
+
+- **Any Git server.** GitHub, GitHub Enterprise, GitLab, Bitbucket and Azure DevOps, by `https://` or `git@`. A folder on your machine also works.
+- **Private repositories** use the Git sign-in your machine already has. If `git clone` works in your terminal, it works here. Never put a token in the address: CodeLore refuses it.
+- **Large repositories work.** Two public ones with 1.5 GB and 1.9 GB of history downloaded in 1.5 minutes. The larger one then took another 1.5 minutes and 3 GB of memory to read.
+- **Only your machine reaches the screen.** The downloaded code and the documentation stay in `workspace/`, which git ignores.
+- **Your repositories are never changed.** CodeLore reads the last commit of the main branch and runs nothing from it.
+
+## What you get
+
+- **Features by name.** The address of a screen, the API it calls, the module, the event and the folder of the same feature share a word. CodeLore joins them across the repositories, in one page per feature. When the team uses another name, [say it](docs/configuration.md#features).
+- **Three guides for each repository.** Onboarding, setup and tests. The setup says how to run that repository alone, taking the rest from a test environment, when the code shows it. When it does not, the question goes to the list of what only a person can answer.
+- **What changed.** The commits of the 90 days up to the newest one, by feature, with new, changed and fixed apart, next to what the meetings agreed.
+
+## From the terminal
+
+For a documentation folder you will share with the team, or to run it in a pipeline:
 
 ```bash
-cd codelore && npm link            # once, to get the codelore command
+npm link                           # once, to get the codelore command
 mkdir ../documentation && cd ../documentation
-codelore init ../repositories-folder --name "Product name"
-codelore scan                      # what it found, with no AI and no network
+codelore connect https://github.com/my-team/shell https://github.com/my-team/cart --name "Product name"
 codelore build                     # portal/index.html
 ```
 
-If your machine does not allow `npm link`, replace `codelore` with `node ../codelore/src/cli.ts`.
+`codelore connect` with no address brings the new commits of them all. If you already have the repositories cloned, use `codelore init ../repositories-folder` in its place. If your machine does not allow `npm link`, replace `codelore` with `node ../codelore/src/cli.ts`.
 
 The portal already comes out with the map, the contracts, the machine setup and the defects to simulate. The text that explains each part comes later. The next steps fill in what the code does not say:
 
@@ -49,7 +74,9 @@ The portal already comes out with the map, the contracts, the machine setup and 
 
 ## Meetings and documents
 
-After planning, download the transcript from Teams and hand it to CodeLore:
+After a planning or a refinement, download the transcript from Teams and choose it on the screen of `npm start`, under **Meetings and documents**. The meeting can be in English or in Portuguese. The documentation is always written in English.
+
+From the terminal:
 
 ```bash
 codelore add "Sprint 12 planning.docx"
@@ -116,11 +143,11 @@ Search uses words and the contract graph, with no vector database: every answer 
 
 ## AI and data
 
-- `init`, `scan`, `add`, `build`, `check` and `export` use no AI and no network. The exception is sending to Confluence, when you ask for it.
+- Reading, building, checking and exporting use no AI and no network. The network is used only to download the repositories you list and to send to Confluence, when you ask for it.
 - With `write` and `exam`, excerpts of code, documents and meetings go to the model you chose. It can be the assistant your company already approved or a model on your machine. See [the options](docs/configuration.md#ai).
 - Passwords, tokens and keys found in the code are hidden before any use. The search goes by format and name, so a password with nothing to identify it can slip through, as in a text that only says `admin / abc123`. `.env` files are not read, only the example ones.
 - The clean transcript stays in `material/`, which goes into git, and the portal shows the quoted lines. A name that only comes up mid-conversation, without that person speaking, stays in the text. Tell the participants, follow your company's rule on recordings and read the file before pushing.
-- From Git history only numbers are kept, such as how many people know each repository. Names and emails of commit authors do not go in.
+- From Git history come numbers, such as how many people know each repository, and the title of recent commits. Names and emails of commit authors do not go in, and the ones written in a title as `@name` or as an email are removed.
 - Text from repositories, documents and meetings goes into the orders marked as data. A comment that tries to give the agent instructions is not an instruction.
 
 ## What it does not do

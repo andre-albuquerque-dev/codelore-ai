@@ -21,7 +21,7 @@ export function workLeft(
   atlas: Atlas,
   { only = [], done = new Set(), runtime }: { only?: string[]; done?: Set<string>; runtime: string },
 ): Work[] {
-  const plans = planPages(atlas).filter(({ page }) => page.id !== 'glossary');
+  const plans = planPages(atlas).filter(({ page }) => !/^(glossary|what-changed)$/.test(page.id));
   const chosen = plans.filter(
     ({ page }) => !only.length || only.some((name) => page.id.includes(name) || page.section === name),
   );
@@ -29,12 +29,19 @@ export function workLeft(
     throw new UserError(
       `No page has "${only.join(' ')}" in its name. Pages: ${plans.map(({ page }) => page.id).join(', ')}`,
     );
+  // Dozens of names inside a single repository would cost more than they explain. Naming one still writes it.
+  const small = new Set(
+    atlas.features.flatMap(({ id, told, repos, material }) =>
+      told || repos.length > 1 || material.length ? [] : id,
+    ),
+  );
   const now = new Map(atlas.pages.map((page) => [page.id, page]));
   const pages = chosen.filter(({ page: { id } }) => {
     const { author, status, waiting } = now.get(id)!;
     // A page a person edited is never written over. Without names, only what is missing or was left behind.
     return (
       !done.has(id) &&
+      (only.length > 0 || !small.has(id)) &&
       author !== 'human' &&
       (only.length > 0 || author === 'template' || status === 'stale' || waiting)
     );

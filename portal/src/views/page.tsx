@@ -9,7 +9,7 @@ import { withQuery } from '../location.ts';
 import { renderInline, renderMarkdown, renderText, type Handlers } from '../markdown.ts';
 import { formatRoute, type Route } from '../route.ts';
 import { ResultMark } from '../ui/marks.tsx';
-import { Cite, Command, DetailLink, Scroll } from '../ui/parts.tsx';
+import { Cite, Command, DetailLink, pageLink, Scroll } from '../ui/parts.tsx';
 import { kindOf } from '../ui/proof.tsx';
 import { day } from '../words.ts';
 import { UsedIn } from './material.tsx';
@@ -86,6 +86,7 @@ function Reading({ page, section }: { page: Page; section?: string }) {
         {page.summary && <p className="lead">{summary}</p>}
         <State page={page} />
         <Shortcuts page={page} />
+        <Guides page={page} />
       </header>
       {outline.length >= LONG && (
         <nav className="outline" aria-labelledby="outline-title">
@@ -205,10 +206,40 @@ function Changed({ id, was }: { id: string; was: string }) {
   );
 }
 
+const GUIDES = [
+  ['repo', 'Onboarding'],
+  ['setup', 'Setup'],
+  ['tests', 'Tests'],
+] as const;
+const repoOf = (page: Page) =>
+  page.section === 'repos' ? repos.get(page.id.replace(/^(repo|setup|tests)-/, '')) : undefined;
+
+/** The three guides every repository has. */
+function Guides({ page }: { page: Page }) {
+  const repo = repoOf(page);
+  if (!repo) return null;
+  return (
+    <nav className="guides" aria-label={`Guides of ${repo.title}`}>
+      <ul>
+        {GUIDES.map(([kind, name]) => {
+          const id = `${kind}-${repo.id}`;
+          return (
+            <li key={kind}>
+              <a href={pageLink(id)} aria-current={id === page.id ? 'page' : undefined}>
+                {name}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 /** From reading to doing: the same subject in the other destinations. */
 function Shortcuts({ page }: { page: Page }) {
   const journey = atlas.journeys.find((other) => other.page === page.id);
-  const repo = page.section === 'repos' ? repos.get(page.id.replace(/^repo-/, '')) : undefined;
+  const repo = repoOf(page);
   if (journey)
     return (
       <p className="actions">

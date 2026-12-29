@@ -9,6 +9,7 @@ const FACT_TEXT: Record<FactKind, string> = {
   runtime: 'Required version',
   dependency: 'Dependency',
   use: 'Shared part',
+  target: 'Address used in development',
   port: 'Port',
   container: 'Name across repositories',
   expose: 'Published module',

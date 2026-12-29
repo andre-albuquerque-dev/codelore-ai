@@ -15,6 +15,8 @@ const HELP = `CodeLore: the documentation of all your repositories in one place,
 Usage: codelore <command> [options]
 
 Get started
+  start                    opens CodeLore in the browser: paste the repository addresses, get the documentation
+  connect [addresses...]   the same from the terminal. Downloads each repository, or updates them all
   init [folders...]        creates the documentation folder. Takes repositories or a folder full of them
   scan                     reads the repositories and shows what it found (no AI, no network)
   build                    builds the portal as a single HTML file
@@ -52,6 +54,26 @@ const [command = 'help', ...args] = positionals;
 
 const commands: Record<string, () => Promise<void> | void> = {
   help: () => console.log(HELP),
+
+  async start() {
+    const { startApp } = await import('./app.ts');
+    const { address } = await startApp(resolve(values.folder), { open: true });
+    console.log(`CodeLore is open at ${address}\nOnly this machine can reach it. Press Ctrl+C to close it.`);
+  },
+
+  async connect() {
+    const { connect } = await import('./connect.ts');
+    const results = await connect(resolve(values.folder), args, {
+      name: values.name,
+      onRepo: (source, step) => console.error(`${step}: ${source}`),
+    });
+    if (!results.length)
+      throw new UserError('Say which repository: codelore connect https://github.com/owner/name');
+    const failed = results.filter(({ problem }) => problem);
+    for (const { source, problem } of failed) console.error(`\n${source}\n  ${problem}`);
+    if (failed.length) process.exitCode = 1;
+    if (failed.length < results.length) console.log('\nNext step: codelore build');
+  },
 
   init() {
     const root = resolve(values.folder);

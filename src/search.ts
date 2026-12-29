@@ -64,7 +64,7 @@ function stem(word: string): string {
   return one.replace(/^(.{4,}?)(?:ment|ations?|ing|ed|er|e)$/, '$1').replace(/([b-df-hj-np-rtv-z])\1$/, '$1');
 }
 
-/** `aurora.cart`, `cartStore` and `cart/Badge` are found by any of their parts and by the whole name. */
+/** `store.cart`, `cartStore` and `cart/Badge` are found by any of their parts and by the whole name. */
 export function tokenize(text: string): string[] {
   const whole = text.match(/[\p{L}\d][\p{L}\d_.:/@-]*[\p{L}\d]|[\p{L}\d]/gu) ?? [];
   const parts = whole.flatMap((word) => word.replace(/([a-z\d])([A-Z])/g, '$1 $2').split(/[^\p{L}\d]+/u));

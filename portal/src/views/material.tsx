@@ -73,8 +73,9 @@ export function MaterialView() {
       <section>
         <h2>Add another</h2>
         <p>
-          Run this in the documentation folder, with the path of a file or a folder. Passwords and the names
-          of people who spoke in a meeting are removed from the text.
+          Send it on the screen that opens with <code>npm start</code>, or run this in the documentation
+          folder, with the path of a file or a folder. Meetings can be in English or in Portuguese. Passwords
+          and the names of people who spoke in a meeting are removed from the text.
         </p>
         <Command>{'codelore add "Planning.docx"'}</Command>
       </section>
@@ -87,7 +88,7 @@ function Item({ material: { file, title, date, kind, page: id } }: { material: M
   const written = kind === 'meeting' && page?.author !== 'template';
   return (
     <li>
-      <a href={pageLink(id)}>{title}</a>
+      <a href={pageLink(id)}>{written ? page!.title : title}</a>
       {written && <p>{renderText(page!.summary)}</p>}
       <p>
         {date ? `${day(date)}. ` : ''}

@@ -1,4 +1,2 @@
 * text=auto eol=lf
 *.png binary
-# As pessoas enviam os arquivos assim, e o CodeLore reconhece cada um pelos bytes.
-demo/files/* -text

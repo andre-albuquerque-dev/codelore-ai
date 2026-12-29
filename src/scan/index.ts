@@ -5,7 +5,7 @@ import { readRepo } from '../files.ts';
 import { headInfo, isShallow, readHistory, type History } from '../git.ts';
 import { shortHash } from '../hash.ts';
 import type { Fact, Repo, RepoRole } from '../model.ts';
-import { calleeName, isScript, Project, property, walk, type Module } from './ast.ts';
+import { calleeName, isScript, keyOf, Project, property, walk, type Module } from './ast.ts';
 import { Collector } from './collector.ts';
 import { firstParagraph, scanDocs } from './docs.ts';
 import { scanLanguages } from './languages.ts';
@@ -68,8 +68,8 @@ export async function scanRepo(source: RepoSource): Promise<ScannedRepo> {
   const found = scanSource(project, facts, manifest.dependencies, manifest.name ?? id);
   const other = scanLanguages(files, facts, (path) => existsSync(join(source.root, path)));
   scanTemplates(files, facts);
-  scanPorts(project, facts);
-  await scanDocs(source.root, files, facts, history);
+  scanPorts(project, files, facts);
+  scanDocs(files, facts, history);
   // Test files are full of invented passwords, so only formats that are certainly credentials count there.
   for (const { path, line, level } of secrets)
     if (level === 'certain' || !TEST_FILE.test(path))
@@ -165,8 +165,11 @@ function pathAliases(files: Map<string, string>): [string, string][] {
   ]);
 }
 
-/** Development ports, from the bundler configuration, the scripts and `listen()`. */
-function scanPorts(project: Project, facts: Collector) {
+/** Development ports and what the development server points to, from the configuration, the scripts and `listen()`. */
+function scanPorts(project: Project, files: Map<string, string>, facts: Collector) {
+  const addTarget = (url: string | undefined, file: string, line: number) => {
+    if (url && URL.canParse(url)) facts.add('target', url, { url }, file, line);
+  };
   const add = (value: string | undefined, file: string, line: number) => {
     const port = Number(value);
     if (Number.isInteger(port) && port > 0 && port < 65536)
@@ -190,6 +193,12 @@ function scanPorts(project: Project, facts: Collector) {
         const port = options && property(options.node, 'port');
         if (port) addFrom(port, options.module);
       }
+      // `proxy: { '/api': 'https://test.example' }` and `proxy: [{ context, target }]`
+      if (node.type === 'ObjectProperty' && CONFIG_FILE.test(module.path) && keyOf(node.key) === 'proxy')
+        walk(node.value, (inner: Node) => {
+          if (inner.type === 'StringLiteral' && /^https?:\/\//.test(inner.value))
+            addTarget(inner.value, module.path, inner.loc?.start.line ?? 1);
+        });
       if (
         node.type === 'CallExpression' &&
         calleeName(node.callee as Node) === 'listen' &&
@@ -202,6 +211,15 @@ function scanPorts(project: Project, facts: Collector) {
         if (port) addFrom(port, options?.module ?? module);
       }
     });
+  }
+  for (const [path, text] of files) {
+    // Angular keeps the proxy in a file of its own, and Create React App in package.json.
+    const wanted = /(^|\/)proxy\.conf\w*\.(json|js|mjs)$/.test(path)
+      ? /["']?target["']?\s*:\s*["'](https?:\/\/[^"']+)/
+      : /(^|\/)package\.json$/.test(path)
+        ? /^\s*"proxy"\s*:\s*"(https?:\/\/[^"]+)/
+        : undefined;
+    if (wanted) text.split('\n').forEach((line, i) => addTarget(wanted.exec(line)?.[1], path, i + 1));
   }
   for (const command of facts.all('command')) {
     const port = /(?:--port[= ]|-p |PORT=)(\d{2,5})/.exec(command.data.run)?.[1];

@@ -84,6 +84,8 @@ const atlas: Atlas = {
   ],
   contracts: [],
   journeys: [],
+  features: [],
+  changes: [],
   findings: [],
   recipes: [
     recipe('down:/a b', { type: 'request', url: '^http://x/', reply: { status: 500, body: NASTY } }),

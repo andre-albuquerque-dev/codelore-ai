@@ -1,5 +1,7 @@
 import { cpus } from 'node:os';
 import { measureCoverage, askPeople } from './coverage.ts';
+import { readChanges } from './changes.ts';
+import { findFeatures, isAbout, wordsIn } from './features.ts';
 import { findProblems } from './findings.ts';
 import { measureKnowledge } from './git.ts';
 import { traceJourneys } from './journeys.ts';
@@ -63,6 +65,8 @@ export async function buildAtlas(
     return { ...recipe, observed: { ...seen, verdict } };
   });
   tellApart(recipes, first);
+  const features = findFeatures(scans, contracts, journeys, config);
+  for (const feature of features) feature.summary ||= named.get(feature.id)?.summary ?? '';
   const answers = workspace.answers;
   const questions = askPeople(repos, facts, findings).map((question) => {
     const given = answers[question.id];
@@ -84,6 +88,8 @@ export async function buildAtlas(
     facts,
     contracts,
     journeys,
+    features,
+    changes: readChanges(scans, features),
     findings,
     recipes,
     questions,
@@ -94,6 +100,10 @@ export async function buildAtlas(
   };
   await workspace.readMaterial();
   const notes = [...workspace.notes.values()];
+  for (const { file, title, body } of notes) {
+    const [name, said] = [wordsIn(title), wordsIn(body)];
+    for (const feature of features) if (isAbout(feature, name, said)) feature.material.push(file);
+  }
   const library = [
     ...scans.flatMap(({ repo, documents }) =>
       documents.map(({ file, text }) => libraryPage(file, text, { repo: repo.id })),

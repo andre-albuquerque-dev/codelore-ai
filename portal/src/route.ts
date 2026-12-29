@@ -5,6 +5,8 @@ import { decoded } from '../../src/text.ts';
 export const VIEWS = [
   'map',
   'start',
+  'features',
+  'changes',
   'screens',
   'contracts',
   'repos',

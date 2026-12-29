@@ -120,7 +120,9 @@ function partsAbout(atlas: Atlas, page: Page, body: string, start: number) {
 
 /** Pages that may take in what people send. */
 export const homes = (atlas: Atlas) =>
-  atlas.pages.filter(({ section, id }) => !/^(library|meetings)$/.test(section) && id !== 'glossary');
+  atlas.pages.filter(
+    ({ section, id }) => !/^(library|meetings)$/.test(section) && !/^(glossary|what-changed)$/.test(id),
+  );
 /** What each one is, in one line, for whoever has to choose. */
 export const pageList = (atlas: Atlas) =>
   homes(atlas)
@@ -275,8 +277,12 @@ function documents(
 }
 
 /** The files behind the page, most relevant first, and the local modules they import: business rules live there. */
-function code(workspace: Workspace, atlas: Atlas, { facts: ids, repos, journeys }: PlannedPage): string {
-  if (repos.length > 1 && !journeys.length) return '';
+function code(
+  workspace: Workspace,
+  atlas: Atlas,
+  { page, facts: ids, repos, journeys }: PlannedPage,
+): string {
+  if (repos.length > 1 && !journeys.length && page.section !== 'capabilities') return '';
   const scope = new Set(ids);
   const told = atlas.facts.filter((fact) => scope.has(fact.id) && CODE_FACTS.test(fact.kind));
   const steps = atlas.journeys.filter((j) => journeys.includes(j.id)).flatMap((j) => j.steps);

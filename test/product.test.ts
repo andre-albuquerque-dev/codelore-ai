@@ -61,7 +61,9 @@ test('a product with single-spa and Vue is told in its own words', async () => {
     ],
   );
 
-  const screen = atlas.pages.find(({ title }) => title.toLowerCase().includes('orders'))!;
+  const screen = atlas.pages.find(
+    ({ section, title }) => section === 'features' && title.toLowerCase().includes('orders'),
+  )!;
   assert.match(screen.body, /shell opens this address.*, and the screen comes from orders/);
   assert.doesNotMatch(screen.body, /For the whole screen to work,[^.]*orders[^.]*to be running/);
 

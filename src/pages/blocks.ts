@@ -3,8 +3,11 @@ import { neededFor } from '../impact.ts';
 import {
   QUESTIONS,
   type Atlas,
+  type Change,
+  type ChangeKind,
   type Contract,
   type Fact,
+  type Feature,
   type FactKind,
   type FactOf,
   type Finding,
@@ -17,7 +20,7 @@ import {
 import { codeSpan as code, day, listed, literal } from '../text.ts';
 
 /**
- * A page is prose with blocks in the middle. A block is a line such as `{{commands aurora-cart}}`: it says what
+ * A page is prose with blocks in the middle. A block is a line such as `{{commands cart}}`: it says what
  * to show, and the data comes from the atlas at the moment of display. That keeps tables right without asking
  * any person or model to copy them. This file is safe to use in the browser.
  */
@@ -46,6 +49,13 @@ export const CONTRACT_TEXT: Record<Contract['kind'], string> = {
   storage: 'Browser storage',
 };
 
+export const CHANGE_TEXT: Record<ChangeKind, string> = {
+  new: 'New',
+  change: 'Change',
+  fix: 'Fix',
+  upkeep: 'Upkeep',
+};
+
 /** Undefined when the block does not exist or its target is not in the atlas. An empty table means "nothing to show". */
 export function resolveBlock(atlas: Atlas, name: string, target = ''): Block | undefined {
   const [prefix, rest] = target.includes(':')
@@ -56,14 +66,16 @@ export function resolveBlock(atlas: Atlas, name: string, target = ''): Block | u
       ? atlas.journeys.find((j) => j.id === (name === 'journey' ? target : rest))
       : undefined;
   const repo = !prefix && target && name !== 'journey' ? atlas.repos.find((r) => r.id === target) : undefined;
-  if (target && !journey && !repo && prefix !== 'kind') return undefined;
+  const feature = prefix === 'feature' ? atlas.features.find(({ id }) => id === rest) : undefined;
+  if (target && !journey && !repo && !feature && prefix !== 'kind') return undefined;
 
   const facts = <K extends FactKind>(kind: K) =>
     atlas.facts.filter(
       (fact): fact is FactOf<K> =>
         fact.kind === kind &&
         (!repo || fact.repo === repo.id) &&
-        (!journey || journey.steps.some((step) => step.facts.includes(fact.id))),
+        (!journey || journey.steps.some((step) => step.facts.includes(fact.id))) &&
+        (!feature || feature.facts.includes(fact.id) || feature.tests.includes(fact.id)),
     );
   const table = (columns: string[], rows: string[][]): Block => ({ type: 'table', columns, rows });
   const from = (fact: Fact) => (repo ? [] : [link(fact.repo)]);
@@ -79,7 +91,10 @@ export function resolveBlock(atlas: Atlas, name: string, target = ''): Block | u
       return {
         type: 'recipes',
         recipes: atlas.recipes.filter(
-          (recipe) => touches(recipe.repos) && (!journey || recipe.journeys.includes(journey.id)),
+          (recipe) =>
+            touches(recipe.repos) &&
+            (!journey || recipe.journeys.includes(journey.id)) &&
+            (!feature || causes(feature, recipe)),
         ),
       };
     case 'findings':
@@ -104,21 +119,23 @@ export function resolveBlock(atlas: Atlas, name: string, target = ''): Block | u
     case 'setup':
       return table(
         ['Order', 'Repository', 'Once', 'To start', 'Address'],
-        startOrder(atlas).map((step, i) => [
-          String(i + 1),
-          link(step.repo),
-          step.install.split('\n').map(code).join(', then '),
-          code(step.command),
-          step.port
-            ? code(`http://localhost:${step.port}`)
-            : 'The code does not say which port. Check the terminal',
-        ]),
+        startOrder(atlas)
+          .filter((step) => !repo || nearby(atlas, repo.id).has(step.repo))
+          .map((step, i) => [
+            String(i + 1),
+            link(step.repo),
+            step.install.split('\n').map(code).join(', then '),
+            code(step.command),
+            step.port
+              ? code(`http://localhost:${step.port}`)
+              : 'The code does not say which port. Check the terminal',
+          ]),
       );
     case 'screens':
       return table(
         ['Screen', 'What has to be running'],
         atlas.journeys
-          .filter((j) => j.route !== '*')
+          .filter((j) => j.route !== '*' && touches(j.repos) && (!feature || feature.journeys.includes(j.id)))
           .map((j) => [`[${literal(j.title)}](page:${j.page})`, listed(neededFor(atlas, j).map(link))]),
       );
     case 'uses':
@@ -148,7 +165,10 @@ export function resolveBlock(atlas: Atlas, name: string, target = ''): Block | u
     case 'contracts': {
       const kinds = prefix === 'kind' ? atlas.contracts.filter((c) => c.kind === rest) : atlas.contracts;
       const mine = kinds.filter(
-        (c) => touches([c.from, c.to ?? '']) && (!journey || journey.contracts.includes(c.id)),
+        (c) =>
+          touches([c.from, c.to ?? '']) &&
+          (!journey || journey.contracts.includes(c.id)) &&
+          (!feature || feature.contracts.includes(c.id)),
       );
       return table(
         ['Type', 'Name', 'From', 'To', 'In a test'],
@@ -234,6 +254,91 @@ export function resolveBlock(atlas: Atlas, name: string, target = ''): Block | u
           ),
         ]),
       );
+    case 'testcommands':
+      return table(
+        [...column, 'Command', 'What it runs'],
+        facts('command')
+          .filter(({ data }) => data.purpose === 'test')
+          .map((fact) => [...from(fact), code(typed(atlas, fact)), code(fact.data.run)]),
+      );
+    case 'alone':
+      return repo && table(['What you can point elsewhere', 'Where'], pointers(atlas, repo.id));
+    case 'features':
+      return table(
+        ['Feature', 'Where it lives', 'Screens', 'Last change'],
+        atlas.features
+          .filter(({ repos }) => touches(repos))
+          .map(({ id, name: called, repos, journeys }) => [
+            `[${literal(called)}](page:${id})`,
+            listed(repos.map(link)),
+            String(journeys.length),
+            dayOf(atlas.changes.find(({ features }) => features.includes(id))),
+          ]),
+      );
+    case 'places':
+      return feature && table(['Repository', 'What it has', 'Where'], placesOf(atlas, feature));
+    case 'changes':
+      return table(
+        [
+          'Date',
+          'What changed',
+          ...(prefix === 'kind' ? [] : ['Kind']),
+          ...column,
+          ...(feature ? [] : ['Feature']),
+          'Commit',
+        ],
+        atlas.changes
+          .filter(
+            (change) =>
+              touches([change.repo]) &&
+              (!feature || change.features.includes(feature.id)) &&
+              // A list of everything hides the news behind version bumps.
+              (prefix === 'kind' ? change.kind === rest : change.kind !== 'upkeep'),
+          )
+          .map((change) => [
+            day(change.at),
+            literal(change.title),
+            ...(prefix === 'kind' ? [] : [CHANGE_TEXT[change.kind]]),
+            ...(repo ? [] : [link(change.repo)]),
+            ...(feature ? [] : [featureLinks(atlas, change.features)]),
+            commit(atlas, change),
+          ]),
+      );
+    case 'activity':
+      return table(
+        ['Feature', 'New', 'Changes', 'Fixes', 'Last change'],
+        atlas.features
+          .map((one) => ({ one, own: atlas.changes.filter(({ features }) => features.includes(one.id)) }))
+          .filter(({ own }) => own.length)
+          .toSorted((a, b) => b.own.length - a.own.length)
+          .map(({ one, own }) => [
+            `[${literal(one.name)}](page:${one.id})`,
+            ...(['new', 'change', 'fix'] as const).map((kind) =>
+              String(own.filter((change) => change.kind === kind).length),
+            ),
+            dayOf(own[0]),
+          ]),
+      );
+    case 'meetings':
+      return table(
+        ['Meeting or document', 'Date', ...(feature ? [] : ['Features it mentions'])],
+        atlas.material
+          .filter(({ kind, file }) => (feature ? feature.material.includes(file) : kind === 'meeting'))
+          .toSorted((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
+          .map(({ file, title, date, page }) => [
+            // The summary has its title in English, whatever the language of the meeting.
+            `[${literal(atlas.pages.find(({ id, author }) => id === page && author !== 'template')?.title ?? title)}](page:${page})`,
+            date ? day(date) : 'No date',
+            ...(feature
+              ? []
+              : [
+                  featureLinks(
+                    atlas,
+                    atlas.features.filter(({ material }) => material.includes(file)).map(({ id }) => id),
+                  ),
+                ]),
+          ]),
+      );
     case 'glossary':
       return table(
         ['Term', 'Meaning', 'Also called'],
@@ -242,6 +347,97 @@ export function resolveBlock(atlas: Atlas, name: string, target = ''): Block | u
     default:
       return undefined;
   }
+}
+
+const dayOf = (change?: Change) => (change ? day(change.at) : 'No recent change');
+
+const featureLinks = (atlas: Atlas, ids: string[]) =>
+  listed(
+    atlas.features
+      .filter(({ id }) => ids.includes(id))
+      .slice(0, 4)
+      .map(({ id, name }) => `[${literal(name)}](page:${id})`),
+  );
+
+function commit(atlas: Atlas, { repo, hash }: Change): string {
+  const url = atlas.repos.find(({ id }) => id === repo)?.url;
+  return url && /^https?:/.test(url) ? `[${hash}](${url.replace(/\/$/, '')}/commit/${hash})` : code(hash);
+}
+
+const causes = (feature: Feature, recipe: Recipe) =>
+  (recipe.contract !== undefined && feature.contracts.includes(recipe.contract)) ||
+  recipe.facts.some((id) => feature.facts.includes(id));
+
+/** What each repository has of a feature, in the words of whoever looks for it. */
+function placesOf(atlas: Atlas, feature: Feature): string[][] {
+  const says: Partial<Record<FactKind, string>> = {
+    route: 'Screen',
+    endpoint: 'API',
+    call: 'Request',
+    expose: 'Module it offers',
+    import: 'Module it loads',
+    mount: 'Module it shows',
+    remote: 'Module it uses',
+    publish: 'Event it sends',
+    subscribe: 'Event it hears',
+    storage: 'Browser storage',
+    flag: 'Feature flag',
+  };
+  const own = new Set(feature.facts);
+  const known = atlas.facts.filter(({ id, kind }) => own.has(id) && says[kind]);
+  return feature.repos.flatMap((repo) => {
+    const rows = known
+      .filter((fact) => fact.repo === repo)
+      .map((fact) => {
+        const { data } = fact;
+        const name = 'method' in data ? `${data.method} ${data.path}` : 'key' in data ? data.key : fact.name;
+        return [link(repo), `${says[fact.kind]} ${code(name)}`, place(fact)];
+      });
+    const folders = feature.folders
+      .filter((one) => one.repo === repo)
+      .map(({ folder }) => [link(repo), 'Folder', code(folder)]);
+    const all = [...new Map([...rows, ...folders].map((row) => [row[1]! + row[2], row])).values()];
+    return all.length ? all : [[link(repo), 'The repository itself', '']];
+  });
+}
+
+/** What has to be running, or somewhere else, for this repository to work: itself and what it uses. */
+const nearby = (atlas: Atlas, repo: string) =>
+  new Set([repo, ...atlas.contracts.flatMap(({ from, to }) => (from === repo && to ? to : []))]);
+
+const LOCAL = /\/\/(localhost|127\.|0\.0\.0\.0|\[::1\]|host\.docker)/;
+const SHARED =
+  /(^|[\s:=_-])(qa\d*|stag(e|ing)?|stg|uat|hml|homolog\w*|sandbox|preprod|test-?env|standalone|isolated)(?=$|[\s:=_.-])/i;
+const ADDRESS = /(^|_)(URL|URI|HOST|HOSTNAME|ENDPOINT|ORIGIN|DOMAIN|BASE|SERVER|GATEWAY|PROXY|BACKEND)(_|$)/i;
+
+/** The places where the code lets someone run one repository and take the rest from a test environment. */
+export function pointers(atlas: Pick<Atlas, 'facts'>, repo: string): string[][] {
+  return atlas.facts
+    .flatMap((fact): [number, string, string][] => {
+      if (fact.repo !== repo) return [];
+      const at = place(fact);
+      if (
+        fact.kind === 'command' &&
+        fact.data.purpose === 'dev' &&
+        SHARED.test(`${fact.name} ${fact.data.run}`)
+      )
+        return [[0, `The command ${code(typed(atlas, fact))}, which runs ${code(fact.data.run)}`, at]];
+      if (fact.kind === 'target')
+        return [[1, `Requests of the development server, which go to ${code(fact.data.url)}`, at]];
+      if (fact.kind === 'remote' && fact.data.url)
+        return [
+          [
+            LOCAL.test(fact.data.url) ? 3 : 2,
+            `The module ${code(fact.data.container)}, which comes from ${code(fact.data.url)}`,
+            at,
+          ],
+        ];
+      if (fact.kind === 'env' && ADDRESS.test(fact.name.replace(/([a-z])([A-Z])/g, '$1_$2')))
+        return [[4, `The variable ${code(fact.name)}`, at]];
+      return [];
+    })
+    .sort((a, b) => a[0] - b[0])
+    .map(([, what, where]) => [what, where]);
 }
 
 const link = (repo: string) => `[${repo}](page:repo-${repo})`;
@@ -371,9 +567,9 @@ export function startOrder(
 }
 
 /** What a person types to run a command. */
-const typed = (atlas: Atlas, { repo, name, data }: FactOf<'command'>) =>
+const typed = (atlas: Pick<Atlas, 'facts'>, { repo, name, data }: FactOf<'command'>) =>
   data.type ?? `${managerOf(atlas, repo)} run ${name}`;
 
-const managerOf = (atlas: Atlas, repo: string) =>
+const managerOf = (atlas: Pick<Atlas, 'facts'>, repo: string) =>
   atlas.facts.find((f) => f.repo === repo && f.kind === 'runtime' && /^(yarn|pnpm|bun)$/.test(f.name))
     ?.name ?? 'npm';

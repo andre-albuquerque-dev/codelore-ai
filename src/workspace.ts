@@ -29,6 +29,8 @@ const Config = z.strictObject({
     .array(
       z.strictObject({
         path: z.string().min(1),
+        /** Where `codelore connect` downloads it from. */
+        url: z.string().optional(),
         id: z
           .string()
           .regex(/^[\w.-]+$/, 'use only letters, numbers, dots, hyphens and underscores')
@@ -46,6 +48,16 @@ const Config = z.strictObject({
   glossary: z
     .array(
       z.strictObject({ term: z.string(), meaning: z.string(), aliases: z.array(z.string()).default([]) }),
+    )
+    .default([]),
+  /** What the team calls each feature. Found by name in the code, on top of the ones CodeLore recognises. */
+  features: z
+    .array(
+      z.strictObject({
+        name: z.string().min(1),
+        aliases: z.array(z.string()).default([]),
+        summary: z.string().optional(),
+      }),
     )
     .default([]),
   lab: z
@@ -109,7 +121,11 @@ export class Workspace {
     for (const repo of this.config.repos) {
       const folder = this.path(repo.path);
       if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory())
-        throw new UserError(`The repository "${repo.path}" in codelore.yml is not a folder: ${folder}`);
+        throw new UserError(
+          repo.url
+            ? `The repository "${repo.path}" is not on this machine yet. Run: codelore connect`
+            : `The repository "${repo.path}" in codelore.yml is not a folder: ${folder}`,
+        );
       if (this.inside(folder) === '') throw sharedRoot(folder);
       repo.id ??= basename(folder).replace(/[^\w.-]+/g, '-');
       if (repo.id === MATERIAL)
@@ -231,7 +247,7 @@ export class Workspace {
   }
 }
 
-const sharedRoot = (folder: string) =>
+export const sharedRoot = (folder: string) =>
   new UserError(
     `The documentation cannot live at the root of the repository it describes (${folder}), because the files of the two would mix. Give it its own folder: codelore init . -C documentation`,
   );
@@ -242,33 +258,39 @@ const readYaml = (file: string) => parseYaml(basename(file), readFileSync(file, 
 const ASSISTANT = fileURLToPath(new URL('../assistant/', import.meta.url));
 const CLI = fileURLToPath(new URL('./cli.ts', import.meta.url));
 
+const PROJECT = [
+  '.git',
+  'package.json',
+  'pom.xml',
+  'build.gradle',
+  'build.gradle.kts',
+  'pyproject.toml',
+  'requirements.txt',
+  'Gemfile',
+  'go.mod',
+  'composer.json',
+];
+
+/** A repository, or the ones inside a folder full of them. */
+export function reposIn(path: string, root: string): string[] {
+  const isRepo = (folder: string) => PROJECT.some((file) => existsSync(join(folder, file)));
+  const folder = resolve(path);
+  if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory())
+    throw new UserError(`"${path}" is not a folder.`);
+  if (isRepo(folder)) return [folder];
+  const own = [resolve(root), dirname(ASSISTANT)];
+  const found = readdirSync(folder)
+    .map((child) => join(folder, child))
+    .filter((child) => isRepo(child) && !own.includes(child));
+  return found.length ? found : [folder];
+}
+
 /**
  * Creates the workspace files. Never overwrites one that already exists. A path to a folder full of repositories
  * stands for all of them.
  */
 export function createWorkspace(root: string, name: string, paths: string[]): string[] {
-  const isRepo = (folder: string) =>
-    [
-      '.git',
-      'package.json',
-      'pom.xml',
-      'build.gradle',
-      'build.gradle.kts',
-      'pyproject.toml',
-      'requirements.txt',
-      'Gemfile',
-      'go.mod',
-      'composer.json',
-    ].some((file) => existsSync(join(folder, file)));
-  const repos = paths.flatMap((path) => {
-    const folder = resolve(path);
-    if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory())
-      throw new UserError(`"${path}" is not a folder.`);
-    const inside = readdirSync(folder).map((child) => join(folder, child));
-    const own = [resolve(root), dirname(ASSISTANT)];
-    const found = isRepo(folder) ? [folder] : inside.filter((child) => isRepo(child) && !own.includes(child));
-    return found.length ? found : [folder];
-  });
+  const repos = paths.flatMap((path) => reposIn(path, root));
   if (repos.includes(resolve(root))) throw sharedRoot(root);
   // Relative paths, so the file works for whoever clones the repositories side by side.
   const fromRoot = (path: string) => relative(root, path).replaceAll('\\', '/');
