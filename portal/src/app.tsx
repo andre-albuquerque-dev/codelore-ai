@@ -7,6 +7,7 @@ import { useTheme, type Theme } from './theme.ts';
 import { Drawer, drawerFor } from './ui/drawer.tsx';
 import { Search } from './ui/search.tsx';
 import { Contracts } from './views/contracts.tsx';
+import { Features } from './views/features.tsx';
 import { Lab } from './views/lab.tsx';
 import { MapView } from './views/map.tsx';
 import { MaterialView } from './views/material.tsx';
@@ -129,6 +130,10 @@ function show(route: Route): ReactNode {
       return <Start route={route} />;
     case 'screens':
       return route.id ? <PageView key={route.id} route={route} /> : <Screens />;
+    case 'features':
+      return route.id ? <PageView key={route.id} route={route} /> : <Features />;
+    case 'changes':
+      return <PageView route={{ ...route, id: route.id || 'what-changed' }} />;
     case 'contracts':
       return <Contracts route={route} />;
     case 'repos':

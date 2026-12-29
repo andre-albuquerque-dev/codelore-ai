@@ -4,6 +4,8 @@ import type { View } from './route.ts';
 export const DESTINATIONS: [Exclude<View, 'page'>, string][] = [
   ['map', 'Map'],
   ['start', 'Start here'],
+  ['features', 'Features'],
+  ['changes', 'What changed'],
   ['screens', 'Screens'],
   ['contracts', 'Contracts'],
   ['repos', 'Repositories'],
@@ -16,6 +18,8 @@ export const DESTINATIONS: [Exclude<View, 'page'>, string][] = [
 const HOME: Record<Section, View> = {
   start: 'start',
   operation: 'start',
+  capabilities: 'features',
+  changes: 'changes',
   features: 'screens',
   architecture: 'contracts',
   repos: 'repos',

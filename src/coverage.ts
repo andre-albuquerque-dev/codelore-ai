@@ -10,6 +10,7 @@ import {
   type Recipe,
   type Repo,
 } from './model.ts';
+import { pointers } from './pages/blocks.ts';
 
 /** How each of the eight questions reads for a person. */
 export const QUESTION_TEXT: Record<Question, string> = {
@@ -84,7 +85,7 @@ export function askPeople(repos: Repo[], facts: Fact[], findings: Finding[]): Op
     proof: string[],
     about?: Question,
   ) => questions.push({ id: `${repo}:${id}`, repo, question, because, facts: proof, about });
-  for (const { id, summary } of repos) {
+  for (const { id, summary, role } of repos) {
     const has = (rule: string) =>
       findings.some((finding) => finding.rule === rule && finding.repos.includes(id));
     if (!summary)
@@ -95,6 +96,18 @@ export function askPeople(repos: Repo[], facts: Fact[], findings: Finding[]): Op
         'No file in the repository says what it is for.',
         [],
         'purpose',
+      );
+    if (
+      /^(shell|microfrontend)$/.test(role) &&
+      !pointers({ facts }, id).length &&
+      facts.some((fact) => fact.repo === id && fact.kind === 'command' && fact.data.purpose === 'dev')
+    )
+      ask(
+        id,
+        'alone',
+        `How do you run ${id} alone, pointing at a test environment?`,
+        'The code does not show where to change the addresses it uses.',
+        [],
       );
     if (has('repo-without-owner'))
       ask(

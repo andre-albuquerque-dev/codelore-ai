@@ -50,6 +50,16 @@ const Config = z.strictObject({
       z.strictObject({ term: z.string(), meaning: z.string(), aliases: z.array(z.string()).default([]) }),
     )
     .default([]),
+  /** What the team calls each feature. Found by name in the code, on top of the ones CodeLore recognises. */
+  features: z
+    .array(
+      z.strictObject({
+        name: z.string().min(1),
+        aliases: z.array(z.string()).default([]),
+        summary: z.string().optional(),
+      }),
+    )
+    .default([]),
   lab: z
     .strictObject({
       url: z.url().optional(),

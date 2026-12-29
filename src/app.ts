@@ -1,12 +1,26 @@
 import { spawn } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
+import {
+  createReadStream,
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { basename, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { basename, join, resolve } from 'node:path';
+import { Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import type { AddressInfo } from 'node:net';
 import { buildAtlas } from './atlas.ts';
 import { connect, disconnect } from './connect.ts';
+import { addFiles, MAX_FILE } from './intake/add.ts';
 import type { AppState, Atlas, Connected } from './model.ts';
 import { buildPortal, connectScreen } from './portal.ts';
+import { decoded } from './text.ts';
 import { UserError } from './user-error.ts';
 import { Workspace } from './workspace.ts';
 
@@ -47,6 +61,8 @@ type App = ReturnType<typeof createApp>;
 function createApp(root: string) {
   const portal = resolve(root, 'portal', 'index.html');
   const steps = new Map<string, string>();
+  /** Files sent by the screen wait here until they are read, and then they are gone. */
+  let sent: string | undefined;
   let busy: string | null = null;
   let problems: Connected[] = [];
   let error: string | null = null;
@@ -127,15 +143,61 @@ function createApp(root: string) {
     connect: (sources: string[], name?: string) =>
       connect(root, sources, { name, onRepo: (source, step) => steps.set(source, step) }),
     disconnect: (path: string) => disconnect(root, path),
+    async receive(name: string, file: IncomingMessage) {
+      const safe = basename(name.replaceAll('\\', '/')).replace(/[<>:"|?*\p{Cc}]/gu, '_');
+      if (!safe.replace(/[. ]/g, '')) throw new UserError('The file has no name.');
+      const folder = (sent ??= mkdtempSync(join(tmpdir(), 'codelore-')));
+      let size = 0;
+      const limit = new Transform({
+        transform(chunk: Buffer, _, next) {
+          size += chunk.length;
+          next(size > MAX_FILE ? new UserError(`${safe} is over 60 MB. Split it into parts.`) : null, chunk);
+        },
+      });
+      try {
+        await pipeline(file, limit, createWriteStream(join(folder, safe)));
+      } catch (error) {
+        rmSync(join(folder, safe), { force: true });
+        throw error;
+      }
+    },
+    /** Takes in what was sent. The original goes away, and the text stays in `material/`. */
+    async addSent(): Promise<Connected[]> {
+      const current = workspace();
+      const folder = sent;
+      sent = undefined;
+      if (!folder) throw new UserError('Choose at least one file.');
+      try {
+        if (!current) throw new UserError('Connect a repository first.');
+        const added = await addFiles(
+          current,
+          readdirSync(folder).map((file) => join(folder, file)),
+        );
+        return added.map(({ from, file, note }) => ({ source: from, ...(!file && { problem: note }) }));
+      } finally {
+        rmSync(folder, { recursive: true, force: true });
+      }
+    },
   };
 }
 
-const summary = ({ generatedAt, repos, contracts, journeys, recipes }: Atlas) => ({
+const summary = ({
+  generatedAt,
+  repos,
+  contracts,
+  journeys,
+  recipes,
+  features,
+  material,
+}: Atlas): AppState['found'] => ({
   at: generatedAt,
   repos: repos.length,
   contracts: contracts.length,
   screens: journeys.length,
   defects: recipes.length,
+  // Documentation from an older version has neither.
+  features: features?.length ?? 0,
+  material: (material ?? []).map(({ title, kind, date }) => ({ title, kind, date })),
 });
 
 async function answer(app: App, screen: string, request: IncomingMessage, response: ServerResponse) {
@@ -154,6 +216,13 @@ async function answer(app: App, screen: string, request: IncomingMessage, respon
     return void createReadStream(app.portal).pipe(html(response));
   }
   if (request.method !== 'POST') return send(response, 404, { error: 'Not found.' });
+  if (pathname.startsWith('/files/')) {
+    // A page of another site cannot send this type without asking first, and nobody answers.
+    if (request.headers['content-type'] !== 'application/octet-stream')
+      return send(response, 415, { error: 'Send the bytes of the file.' });
+    await app.receive(decoded(pathname.slice('/files/'.length)), request);
+    return send(response, 200, app.state());
+  }
   if (!request.headers['content-type']?.startsWith('application/json'))
     return send(response, 415, { error: 'Send JSON.' });
 
@@ -164,6 +233,7 @@ async function answer(app: App, screen: string, request: IncomingMessage, respon
     const name = typeof body.name === 'string' ? body.name : undefined;
     app.run('Downloading the repositories', () => app.connect(sources, name));
   } else if (pathname === '/update') app.run('Looking for new commits', () => app.connect([]));
+  else if (pathname === '/files') app.run('Reading the files', () => app.addSent());
   else if (pathname === '/remove') {
     const { path } = body;
     if (typeof path !== 'string') throw new UserError('Say which repository.');

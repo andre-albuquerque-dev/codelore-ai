@@ -187,7 +187,10 @@ export interface History {
   files: Map<string, Map<string, Authorship>>;
   lastChange: Map<string, number>;
   lastSeen: Map<string, number>;
-  commits: { author: string; at: number }[];
+  /** Paths that a commit deleted or renamed. */
+  gone: Set<string>;
+  /** Newest first. */
+  commits: { author: string; at: number; hash: string; subject: string; files: string[] }[];
 }
 
 export const isShallow = async (root: string) =>
@@ -207,21 +210,30 @@ export async function readHistory(root: string): Promise<History | undefined> {
       renames,
       '--relative',
       '--name-status',
-      '--format=%x00%aE%x09%at',
+      '--format=%x00%aE%x09%at%x09%h%x09%s',
       '--',
       '.',
     ]);
   // Similar files are only comparable when their content is here. Identical ones can be matched by hash.
   const log = (await read('-M')) ?? (await read('-M100%'));
   if (!log) return undefined;
-  const history: History = { files: new Map(), lastChange: new Map(), lastSeen: new Map(), commits: [] };
+  const history: History = {
+    files: new Map(),
+    lastChange: new Map(),
+    lastSeen: new Map(),
+    gone: new Set(),
+    commits: [],
+  };
   const currentName = new Map<string, string>();
   for (const block of log.split('\0').slice(1)) {
     const [head = '', ...changes] = block.split('\n');
-    const [author = '', seconds = '0'] = head.toLowerCase().split('\t');
-    if (author.includes('[bot]')) continue;
+    const [email = '', seconds = '0', hash = '', ...subject] = head.split('\t');
+    const author = email.toLowerCase();
     const at = Number(seconds) * 1000;
-    history.commits.push({ author, at });
+    for (const change of changes) if (/^[DR]/.test(change)) history.gone.add(change.split('\t')[1]!);
+    if (author.includes('[bot]')) continue;
+    const files: string[] = [];
+    history.commits.push({ author, at, hash, subject: subject.join(' '), files });
     if (!history.lastSeen.has(author)) history.lastSeen.set(author, at);
     for (const change of changes) {
       const [status = '', first, second] = change.split('\t');
@@ -229,6 +241,7 @@ export async function readHistory(root: string): Promise<History | undefined> {
       const file = currentName.get(second ?? first) ?? second ?? first;
       // The log runs from newest to oldest, so an older name points to the name the file has today.
       if (second && status.startsWith('R')) currentName.set(first, file);
+      files.push(file);
       if (!history.lastChange.has(file)) history.lastChange.set(file, at);
       const people = history.files.get(file) ?? new Map<string, Authorship>();
       const work = people.get(author) ?? { commits: 0, created: false };

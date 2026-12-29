@@ -16,7 +16,18 @@ import { planPages, type PlannedPage } from './plan.ts';
 const FrontMatter = z.object({
   id: z.string().optional(),
   section: z
-    .enum(['start', 'features', 'architecture', 'repos', 'tests', 'operation', 'meetings', 'library'])
+    .enum([
+      'start',
+      'capabilities',
+      'changes',
+      'features',
+      'architecture',
+      'repos',
+      'tests',
+      'operation',
+      'meetings',
+      'library',
+    ])
     .default('start'),
   title: z.string(),
   summary: z.string().default(''),

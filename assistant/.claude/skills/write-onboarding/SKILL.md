@@ -26,6 +26,14 @@ Here order is everything. The reader will follow it line by line.
 3. Before each block, one sentence saying what to do with it. After it, how to tell it worked: the address that opens, the message that shows in the terminal. Say it only if the order shows it.
 4. **`## Where people get stuck`**: each item is a symptom ("The port is already in use"), the cause and the way out. Rewrite the problems from the analysis from the point of view of whoever is stuck.
 
+## Setup of one repository
+
+The order says `setup-...` in the page. The reader has this repository cloned and wants its screen open, without cloning the others.
+
+1. **Opening**: what opens at the end, and the shortest way there. If the code shows how to use a test environment, that is the way to recommend.
+2. **`## Run it alone, with a test environment`**: for each place in the block, what to change and what changes with it. If the code does not say the address, tell the reader to ask the team. Never guess one.
+3. The other blocks, in the order they are used, and **`## Where people get stuck`** as above.
+
 ## Care
 
 - One step per item. The command comes from the block, never from the text.

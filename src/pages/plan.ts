@@ -1,8 +1,10 @@
 import type {
   Atlas,
   Audience,
+  ChangeKind,
   Contract,
   Fact,
+  Feature,
   FactKind,
   Finding,
   Journey,
@@ -14,7 +16,7 @@ import type {
 } from '../model.ts';
 import { neededFor } from '../impact.ts';
 import { count, day, listed } from '../text.ts';
-import { concerns, CONTRACT_TEXT, ROLE_TEXT } from './blocks.ts';
+import { concerns, CONTRACT_TEXT, pointers, ROLE_TEXT, startOrder } from './blocks.ts';
 
 /** Which writing skill fits the page. The names are folders in `skills/`. */
 export type Skill =
@@ -87,9 +89,11 @@ export function planPages(atlas: Atlas): PlannedPage[] {
     overview(),
     setup(),
     ...(atlas.glossary.length ? [glossary()] : []),
+    changes(),
+    ...atlas.features.map(capability),
     ...atlas.journeys.map(feature),
     architecture(),
-    ...atlas.repos.map(repository),
+    ...atlas.repos.flatMap((repo) => [repository(repo), repoSetup(repo), repoTests(repo)]),
     testing(),
     troubleshooting(),
     releases(),
@@ -124,9 +128,64 @@ export function planPages(atlas: Atlas): PlannedPage[] {
         '## What each part does',
         '{{repos}}',
         '## Where to start',
-        '- **Writing code?** Start with [Run it locally](page:run-locally).\n- **Testing?** See [What to test first](page:what-to-test) and pick a defect in the [lab](view:lab).\n- **Making a call?** The [dashboard](view:panel) shows what is documented and where the risks are.',
+        '- **Looking for a feature?** The [list of features](view:features) shows where each one lives.\n- **Back from a break?** See [what changed](page:what-changed).\n- **Writing code?** Start with [Run it locally](page:run-locally).\n- **Testing?** See [What to test first](page:what-to-test) and pick a defect in the [lab](view:lab).\n- **Making a call?** The [dashboard](view:panel) shows what is documented and where the risks are.',
       ],
       { facts: ofKind('container', 'expose', 'route', 'mount') },
+    );
+  }
+
+  function changes() {
+    const some = (kind: ChangeKind) => atlas.changes.some((change) => change.kind === kind);
+    return plan(
+      'what-changed',
+      'changes',
+      'write-operations',
+      'What changed',
+      'What is new in the code, in the 90 days up to the newest commit, and in the meetings.',
+      ['dev', 'qa', 'manager'],
+      [
+        'Each line is a commit, as the team wrote it. The meetings show what was agreed, which may not be in the code yet.',
+        atlas.material.some(({ kind }) => kind === 'meeting') ? '## Agreed in meetings\n\n{{meetings}}' : '',
+        some('new') ? '## New\n\n{{changes kind:new}}' : '',
+        atlas.changes.some(({ features }) => features.length)
+          ? '## Features that changed the most\n\n{{activity}}'
+          : '',
+        some('change') ? '## Changed\n\n{{changes kind:change}}' : '',
+        some('fix') ? '## Fixed\n\n{{changes kind:fix}}' : '',
+      ],
+      { facts: [] },
+    );
+  }
+
+  function capability(one: Feature) {
+    const { id, name, summary, repos, journeys, contracts, tests, material } = one;
+    const target = `feature:${id}`;
+    const recipes = atlas.recipes.some(
+      ({ contract, facts }) =>
+        (contract !== undefined && contracts.includes(contract)) ||
+        facts.some((fact) => one.facts.includes(fact)),
+    );
+    return plan(
+      id,
+      'capabilities',
+      'write-feature',
+      name,
+      summary || `Where ${name} lives, how it is tested and what changed.`,
+      ['dev', 'qa', 'manager'],
+      [
+        `${repos.length === 1 ? 'One repository works' : 'These repositories work'} on this feature: ${listed(repos.map((repo) => `[${repo}](page:repo-${repo})`))}. ${one.told ? 'The team named it, and the code uses that name in the places below.' : 'CodeLore recognized it because the code uses the same name in the places below.'}`,
+        journeys.length ? `## Screens\n\n{{screens ${target}}}` : '',
+        `## Where it lives\n\n{{places ${target}}}`,
+        contracts.length ? `## Contracts it depends on\n\n{{contracts ${target}}}` : '',
+        '## How it is tested',
+        tests.length ? `{{tests ${target}}}` : 'No automated test mentions it.',
+        recipes ? `## Defects to simulate\n\n{{recipes ${target}}}` : '',
+        atlas.changes.some(({ kind, features }) => kind !== 'upkeep' && features.includes(id))
+          ? `## Latest changes\n\n{{changes ${target}}}`
+          : '',
+        material.length ? `## Meetings and documents that mention it\n\n{{meetings ${target}}}` : '',
+      ],
+      { facts: [...one.facts, ...tests], repos, journeys },
     );
   }
 
@@ -283,16 +342,20 @@ export function planPages(atlas: Atlas): PlannedPage[] {
       [
         repo.summary || UNDESCRIBED,
         `${gives.length ? `Who depends on it: ${names(gives, 'from')}.` : 'No other analyzed repository depends on it.'} ${uses.length ? `What it depends on: ${names(uses, 'to')}.` : 'It does not depend on any other.'}`,
-        has('command') ? '## Commands' : '',
-        has('command') ? `{{commands ${repo.id}}}` : '',
-        '## What to configure',
-        has('env') ? `{{env ${repo.id}}}` : 'The code reads no environment variables.',
+        `To run it, see [${repo.title}: setup](page:setup-${repo.id}). To test it, see [${repo.title}: tests](page:tests-${repo.id}).`,
+        atlas.features.some(({ repos }) => repos.includes(repo.id))
+          ? `## Features it takes part in\n\n{{features ${repo.id}}}`
+          : '',
+        atlas.journeys.some(({ route, repos }) => route !== '*' && repos.includes(repo.id))
+          ? `## Screens it appears on\n\n{{screens ${repo.id}}}`
+          : '',
         '## Contracts with other repositories',
         `{{contracts ${repo.id}}}`,
         given.length ? '## Who uses each part' : '',
         given.length ? `{{uses ${repo.id}}}` : '',
-        '## Existing tests',
-        has('test') ? `{{tests ${repo.id}}}` : 'No automated tests were found.',
+        atlas.changes.some((change) => change.kind !== 'upkeep' && change.repo === repo.id)
+          ? `## Latest changes\n\n{{changes ${repo.id}}}`
+          : '',
         '## How a change ships',
         has('pipeline')
           ? `{{pipelines ${repo.id}}}`
@@ -320,6 +383,99 @@ export function planPages(atlas: Atlas): PlannedPage[] {
             gives.flatMap((c) => c.facts),
             uses.flatMap((c) => c.facts),
           ),
+        repos: [repo.id],
+      },
+    );
+  }
+
+  function repoSetup(repo: Repo) {
+    const own = atlas.facts.filter((fact) => fact.repo === repo.id && fact.kind !== 'source');
+    const has = (...kinds: FactKind[]) => own.some((fact) => kinds.includes(fact.kind));
+    const starts = startOrder(atlas).some((step) => step.repo === repo.id);
+    const traps = atlas.findings.filter(
+      (f) =>
+        f.repos.includes(repo.id) &&
+        /^(port-conflict|remote-port-mismatch|runtime-mismatch|env-undocumented|env-file-ignored|doc-broken-reference)$/.test(
+          f.rule,
+        ),
+    );
+    const needs = atlas.contracts.some((c) => c.from === repo.id && c.to && c.kind !== 'package');
+    return plan(
+      `setup-${repo.id}`,
+      'repos',
+      'write-onboarding',
+      `${repo.title}: setup`,
+      `How to run ${repo.title} on your machine, alone or with what it needs.`,
+      ['dev', 'qa'],
+      [
+        has('runtime') ? `## What to install first\n\n{{runtime ${repo.id}}}` : '',
+        '## Run it',
+        repo.role === 'library'
+          ? 'This is a library: other repositories import it, so you do not start it.'
+          : starts
+            ? `${needs ? 'The table also has the repositories it uses. You can start them too, or take them from a test environment, as the next section shows.' : 'It does not need any other repository running.'}\n\n{{setup ${repo.id}}}`
+            : 'The code does not show a command that starts it.',
+        ...(repo.role === 'library'
+          ? []
+          : [
+              '## Run it alone, with a test environment',
+              pointers(atlas, repo.id).length
+                ? `Start only this repository and take the rest from a test environment. These are the places where the code lets you choose the address.\n\n{{alone ${repo.id}}}`
+                : 'The code does not show how to point it at a test environment. Ask the team, and record the answer in the [repository page](page:repo-' +
+                  repo.id +
+                  ').',
+            ]),
+        '## What to configure',
+        has('env') ? `{{env ${repo.id}}}` : 'The code reads no environment variables.',
+        has('command') ? `## Every command\n\n{{commands ${repo.id}}}` : '',
+        traps.length ? '## Where people get stuck' : '',
+        traps.map((f) => `- **${f.title}.** ${f.fix}${cite(byId.get(f.facts[0] ?? ''))}`).join('\n'),
+      ],
+      {
+        facts: own
+          .filter(({ kind }) => /^(command|runtime|env|port|target|remote|doc)$/.test(kind))
+          .map(({ id }) => id),
+        repos: [repo.id],
+      },
+    );
+  }
+
+  function repoTests(repo: Repo) {
+    const own = atlas.facts.filter((fact) => fact.repo === repo.id && fact.kind !== 'source');
+    const has = (kind: FactKind) => own.some((fact) => fact.kind === kind);
+    const links = atlas.contracts.filter(
+      (c) => c.kind !== 'package' && c.to && (c.from === repo.id || c.to === repo.id),
+    );
+    return plan(
+      `tests-${repo.id}`,
+      'repos',
+      'write-tests',
+      `${repo.title}: tests`,
+      `What is tested in ${repo.title}, how to run it and what to simulate.`,
+      ['qa', 'dev'],
+      [
+        '## Run the tests',
+        own.some((fact) => fact.kind === 'command' && fact.data.purpose === 'test')
+          ? `{{testcommands ${repo.id}}}`
+          : 'The code does not show a command that runs tests.',
+        `To open it on your machine first, see [${repo.title}: setup](page:setup-${repo.id}).`,
+        '## What is tested',
+        has('test') ? `{{tests ${repo.id}}}` : 'No automated tests were found.',
+        links.length
+          ? `## Links to other repositories\n\nThese break when only one side changes. The last column shows which ones a test covers.\n\n{{contracts ${repo.id}}}`
+          : '',
+        has('testid') ? `## Elements to find on the screen\n\n{{testids ${repo.id}}}` : '',
+        atlas.recipes.some(({ repos }) => repos.includes(repo.id))
+          ? `## Defects to simulate\n\n{{recipes ${repo.id}}}`
+          : '',
+      ],
+      {
+        facts: own
+          .filter(({ kind }) =>
+            /^(test|testid|pipeline|command|call|import|storage|publish|subscribe)$/.test(kind),
+          )
+          .map(({ id }) => id)
+          .concat(links.flatMap((c) => c.facts)),
         repos: [repo.id],
       },
     );

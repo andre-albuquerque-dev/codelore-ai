@@ -6,7 +6,18 @@ import { piecesOf } from '../pages/markdown.ts';
 import { decoded } from '../text.ts';
 import { claimsOf, type Draft } from './draft.ts';
 
-const VIEWS = ['map', 'lab', 'panel', 'start', 'screens', 'contracts', 'repos', 'documents'];
+const VIEWS = [
+  'map',
+  'lab',
+  'panel',
+  'start',
+  'features',
+  'changes',
+  'screens',
+  'contracts',
+  'repos',
+  'documents',
+];
 const INLINE_CODE = /`([^`\n]+)`/g;
 const EMPTY_WORDS =
   /\b(simply|easily|obviously|seamless(?:ly)?|robust|powerful|worth noting|it is important to (?:note|remember)|in summary|in this document|on this page)\b/i;

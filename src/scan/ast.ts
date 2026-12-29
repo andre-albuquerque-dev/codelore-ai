@@ -197,6 +197,14 @@ export class Project {
 
   /** Path of the repository file an import points to, or undefined when it leaves the repository. */
   locate(source: string, from: string): string | undefined {
+    const key = `${source.startsWith('.') ? posix.dirname(from) : ''}\0${source}`;
+    if (!this.located.has(key)) this.located.set(key, this.find(source, from));
+    return this.located.get(key);
+  }
+  /** The same import is followed many times. */
+  private located = new Map<string, string | undefined>();
+
+  private find(source: string, from: string): string | undefined {
     const bases = source.startsWith('.')
       ? [posix.join(posix.dirname(from), source)]
       : this.aliases

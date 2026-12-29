@@ -51,6 +51,19 @@ repos:
 | `team`     | Team responsible.                                                                                                                                                                                                                                     |
 | `provides` | Names other repositories use for this one, when the code does not say. Examples: `orders`, a remote that exists only in the environment, and `/api/v1`, the prefix the gateway adds to the API routes. Also confirms a link marked "to be confirmed". |
 
+### `features`
+
+CodeLore finds features by the names that repeat in the code. Use this when the team calls one something else, or when a name it found needs a sentence.
+
+```yaml
+features:
+  - name: Checkout
+    aliases: [payment, pagamento] # other names, in the code or in the meetings, in any language
+    summary: Where the customer pays.
+```
+
+A named feature comes before the ones found by CodeLore, and takes every place with one of its names. One mention is enough to link a meeting to it.
+
 ### `glossary`
 
 The team's words. They go into the glossary page and search: whoever searches for the nickname finds the name in the code.
@@ -124,7 +137,7 @@ The file name is the page id. `codelore edit <page>` copies a page assembled fro
 ---
 title: Team decisions
 summary: What was decided and why.
-section: architecture # or start, features, repos, tests, operation
+section: architecture # or start, capabilities, features, repos, tests, operation
 ---
 
 The cart is kept in the browser. [[cart/source/src/store/cartStore.ts#L5-L9]]

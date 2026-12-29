@@ -13,13 +13,12 @@ The title is the name of the product part ("Cart"), not of the repository. The s
 
 1. **Opening**, with no heading: what this repository delivers to the product and what the user would lose without it. Then, who depends on it and what it depends on, in one sentence.
 2. **`## Where things live`**: three to six items. Each states a task ("Change how the total is calculated") and the place where it is done, citing the lines. Pick by the most likely changes, not by the folder tree.
-3. **`## Commands`** and **`## What to configure`**: the blocks of the current version. Comment only on what is not obvious: a default value in the code, a variable nobody documented, a command that depends on another repository.
+3. **`## Features it takes part in`**: the block, after two to four sentences that tell someone new what this repository does in each main feature. Setup and tests have their own pages: keep the links to them.
 4. **`## Contracts with other repositories`**: what cannot change on its own. Say who breaks and how: "Changing the event format breaks the counter in the header, and nothing warns you".
 5. **`## Before you change it`**: the traps the code proves. Shared state, order that matters, errors nobody handles. If there are none, do not create the section.
-6. The other sections of the current version, with their blocks: tests, shipping, owners, documents, things to watch, questions for people.
+6. The other sections of the current version, with their blocks: latest changes, shipping, owners, documents, things to watch, questions for people.
 
 ## Care
 
 - "Where things live" is not a file index. If an item does not help make a change, cut it.
-- Under tests, say what is protected and what is not, based on the listed cases.
 - When only a person can answer, let the questions block speak. Do not try to guess the answer.

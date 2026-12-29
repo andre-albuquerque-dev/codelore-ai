@@ -64,3 +64,20 @@
 .connected code {
   color: var(--color-ink-2);
 }
+input[type='file'] {
+  inline-size: 100%;
+  min-block-size: var(--control);
+  font: inherit;
+}
+input[type='file']::file-selector-button {
+  min-block-size: var(--control);
+  margin-inline-end: var(--space-sm);
+  padding-inline: var(--space-md);
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

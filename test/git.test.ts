@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { readRepo } from '../src/files.ts';
 import { headInfo, readHistory, toWebUrl, truckFactor } from '../src/git.ts';
 import { UserError } from '../src/user-error.ts';
+import { scanRepo } from '../src/scan/index.ts';
 import { commit, folder, git, put } from './fixtures/repo.ts';
 
 test('remote addresses lose credentials', () => {
@@ -81,4 +82,18 @@ test('a folder that is not under git has no history', async () => {
 
 test('truck factor', () => {
   assert.equal(truckFactor([new Set(['a']), new Set(['a']), new Set(['b'])]), 1);
+});
+
+test('a document that points to a deleted file is found in the history', async () => {
+  const root = folder({ 'src/old.ts': 'one', 'README.md': 'See `src/old.ts` and `src/never.ts`.\n' });
+  commit(root);
+  git(root, 'rm', '-q', 'src/old.ts');
+  commit(root, 'feat: drop it');
+  const { facts } = await scanRepo({ root, id: 'app' });
+  assert.deepEqual(facts.find((fact) => fact.kind === 'doc')?.data, {
+    ...(facts.find((fact) => fact.kind === 'doc')?.data as object),
+    broken: ['src/old.ts'],
+  });
+  const [newest] = (await readHistory(root))!.commits;
+  assert.deepEqual([newest!.subject, newest!.files], ['feat: drop it', ['src/old.ts']]);
 });

@@ -119,6 +119,8 @@ const atlas: Atlas = {
       ],
     },
   ],
+  features: [],
+  changes: [],
   findings: ['remote-port-mismatch', 'env-file-ignored', 'contract-untested'].map((rule) => ({
     id: `${rule}:api`,
     rule,

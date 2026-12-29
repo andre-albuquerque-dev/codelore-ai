@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -128,15 +128,44 @@ test('the screen reads repositories, and answers only to itself', async (t) => {
 
   assert.equal((await post('/connect', { sources, name: 'Product' })).status, 202);
   assert.equal((await post('/update', {})).status, 400, 'one request at a time');
-  let state: AppState;
-  do {
-    await new Promise((next) => setTimeout(next, 100));
-    state = (await (await fetch(`${address}/state`)).json()) as AppState;
-  } while (state.busy);
+  const settled = async () => {
+    for (;;) {
+      await new Promise((next) => setTimeout(next, 100));
+      const now = (await (await fetch(`${address}/state`)).json()) as AppState;
+      if (!now.busy) return now;
+    }
+  };
+  let state = await settled();
   assert.equal(state.error, null);
   assert.deepEqual(
     [state.name, state.repos.map(({ name }) => name), state.problems.length, state.found?.repos],
     ['Product', ['web'], 1, 1],
   );
   assert.match(await (await fetch(`${address}/documentation`)).text(), /Product: product documentation/);
+
+  const sendFile = (name: string, body: string, type = 'application/octet-stream') =>
+    fetch(`${address}/files/${encodeURIComponent(name)}`, {
+      method: 'POST',
+      headers: { 'content-type': type },
+      body,
+    });
+  assert.equal((await sendFile('a.txt', 'x', 'text/plain')).status, 415);
+  assert.equal((await sendFile(' ', 'x')).status, 400);
+  const spoken = `WEBVTT\n\n00:00:01.000 --> 00:00:04.000\n<v Ana Souza>Vamos planejar a sprint. O carrinho vai mostrar o frete.</v>\n\n00:00:05.000 --> 00:00:08.000\n<v Rui Lima>Combinado, entra nesta sprint.</v>\n`;
+  assert.equal((await sendFile('..\\..\\Planejamento 2026-12-10.vtt', spoken)).status, 200);
+  assert.equal((await sendFile('photo.png', 'x')).status, 200);
+  assert.equal((await post('/files', {})).status, 202);
+  state = await settled();
+  assert.deepEqual(
+    state.problems.map(({ source }) => source),
+    ['photo.png'],
+  );
+  assert.deepEqual(
+    state.found?.material.map(({ kind, date }) => [kind, date]),
+    [['meeting', '2026-12-10']],
+  );
+  const [saved] = readdirSync(join(root, 'material')).filter((file) => file.endsWith('.md'));
+  const text = readFileSync(join(root, 'material', saved!), 'utf8');
+  assert.match(text, /O carrinho vai mostrar o frete/);
+  assert.doesNotMatch(text, /Ana|Souza|Rui/);
 });

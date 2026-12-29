@@ -1,4 +1,4 @@
-import { git, type History } from '../git.ts';
+import type { History } from '../git.ts';
 import type { DocSection, Question } from '../model.ts';
 import { escapeRegExp } from '../text.ts';
 import type { Collector } from './collector.ts';
@@ -32,12 +32,7 @@ const INTRODUCTION = /^(\.github\/|docs?\/)?(readme|index)\.\w+$/i;
 const REFERENCE = /(^|\/)(functions|interfaces|type-aliases|classes|variables|enumerations|modules)\/[^/]+$/;
 const MINIMUM_ANSWER = 40;
 
-export async function scanDocs(
-  root: string,
-  files: Map<string, string>,
-  facts: Collector,
-  history: History | undefined,
-) {
+export function scanDocs(files: Map<string, string>, facts: Collector, history: History | undefined) {
   // Scripts of every package in the repository: a README may tell to run one inside a folder.
   const scripts = new Set(
     [...files]
@@ -61,7 +56,7 @@ export async function scanDocs(
       path,
       1,
     );
-    for (const { text, line } of await brokenReferences(root, content, files, scripts)) {
+    for (const { text, line } of brokenReferences(content, files, scripts, history?.gone)) {
       fact.data.broken.push(text);
       facts.add('doc', path, fact.data, path, line);
     }
@@ -112,11 +107,11 @@ export function firstParagraph(markdown: string): string {
 }
 
 /** Only what can be proven: a script that is not in any package.json, a file git says was deleted. */
-async function brokenReferences(
-  root: string,
+function brokenReferences(
   content: string,
   files: Map<string, string>,
   scripts: Set<string>,
+  gone?: Set<string>,
 ) {
   const found: { text: string; line: number }[] = [];
   for (const [index, row] of content.split('\n').entries()) {
@@ -124,8 +119,7 @@ async function brokenReferences(
     for (const [, script] of row.matchAll(/\b(?:npm run|pnpm run|yarn run)\s+(\w[\w:.-]*)/g))
       if (scripts.size && !scripts.has(script!)) found.push({ text: `npm run ${script}`, line: index + 1 });
     for (const [, path] of row.matchAll(/`\.?\/?([\w@.-]+(?:\/[\w@.[\]-]+)+\.\w{1,5})`/g)) {
-      const exists = [...files.keys()].some((file) => file === path || file.endsWith(`/${path}`));
-      if (!exists && (await git(root, ['log', '-1', '--diff-filter=D', '--format=%h', '--', path!]))?.trim())
+      if (gone?.has(path!) && ![...files.keys()].some((file) => file === path || file.endsWith(`/${path}`)))
         found.push({ text: path!, line: index + 1 });
     }
   }

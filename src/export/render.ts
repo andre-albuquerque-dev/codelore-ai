@@ -6,6 +6,8 @@ import { codeSpan, day, decoded, literal, oneLine, slug } from '../text.ts';
 
 export const SECTION_TEXT: Record<Section, string> = {
   start: 'Start here',
+  capabilities: 'Features',
+  changes: 'What changed',
   features: 'Screens',
   architecture: 'Architecture',
   repos: 'Repositories',

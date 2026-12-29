@@ -18,7 +18,7 @@ export interface Added {
   people: string[];
 }
 
-const MAX_FILE = 60_000_000;
+export const MAX_FILE = 60_000_000;
 
 /** Without paths, it takes what is waiting in `material/`. The original files are never changed, moved or copied. */
 export async function addFiles(workspace: Workspace, paths: string[]): Promise<Added[]> {

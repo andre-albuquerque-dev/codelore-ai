@@ -44,6 +44,8 @@ export interface FactData {
   /** A piece imported from a package that another repository of the product publishes. `*`: the package as a whole. */
   use: { package: string; piece: string };
   port: { port: number };
+  /** Another address that the project uses while it runs on a machine, as in the proxy of the development server. */
+  target: { url: string };
   /** The name this repository answers to inside the ecosystem. */
   container: { tech: FederationTech; entry?: string };
   /** A module other repositories may import. */
@@ -203,6 +205,40 @@ export interface Journey {
   steps: JourneyStep[];
 }
 
+/** Something the product does, recognised by the names that several repositories share. */
+export interface Feature {
+  /** Also the id of its page. */
+  id: string;
+  name: string;
+  summary: string;
+  /** A person named it in `codelore.yml`. */
+  told: boolean;
+  /** The words of each of its names, in the singular. */
+  words: string[][];
+  repos: string[];
+  facts: string[];
+  /** Folders with its name. */
+  folders: { repo: string; folder: string }[];
+  contracts: string[];
+  journeys: string[];
+  /** Facts of the tests that mention it. */
+  tests: string[];
+  /** Meetings and documents that mention it. */
+  material: string[];
+}
+
+export type ChangeKind = 'new' | 'change' | 'fix' | 'upkeep';
+/** One commit, without who made it. The title is what the team wrote. */
+export interface Change {
+  repo: string;
+  hash: string;
+  /** `2026-12-31` */
+  at: string;
+  title: string;
+  kind: ChangeKind;
+  features: string[];
+}
+
 export type Severity = 'high' | 'medium' | 'low';
 
 export interface Finding {
@@ -293,9 +329,21 @@ export interface Observation {
 /** One line of `lab.json`. `not-reached`: the screen never got to the point that fails. */
 export type LabResult = Omit<Observation, 'verdict'> & { verdict: Observation['verdict'] | 'not-reached' };
 
-/** `library`: documents people already had, inside the repositories or loose on someone's machine. */
+/**
+ * `capabilities`: what the product does, whatever the repository. `features`: its screens.
+ * `library`: documents people already had, inside the repositories or loose on someone's machine.
+ */
 export type Section =
-  'start' | 'features' | 'architecture' | 'repos' | 'tests' | 'operation' | 'meetings' | 'library';
+  | 'start'
+  | 'capabilities'
+  | 'changes'
+  | 'features'
+  | 'architecture'
+  | 'repos'
+  | 'tests'
+  | 'operation'
+  | 'meetings'
+  | 'library';
 export type Audience = 'dev' | 'qa' | 'manager';
 
 export interface Page {
@@ -394,6 +442,9 @@ export interface Atlas {
   facts: Fact[];
   contracts: Contract[];
   journeys: Journey[];
+  features: Feature[];
+  /** Of the last months, newest first. */
+  changes: Change[];
   findings: Finding[];
   recipes: Recipe[];
   questions: OpenQuestion[];
@@ -423,5 +474,13 @@ export interface AppState {
   /** The sources of the last request that did not work. */
   problems: Connected[];
   error: string | null;
-  found: { at: string; repos: number; contracts: number; screens: number; defects: number } | null;
+  found: {
+    at: string;
+    repos: number;
+    contracts: number;
+    screens: number;
+    defects: number;
+    features: number;
+    material: Pick<Material, 'title' | 'kind' | 'date'>[];
+  } | null;
 }
